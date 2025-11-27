@@ -13,7 +13,7 @@ namespace FinTrack.Models
 
         public int UserId { get; set; }
 
-        public int ParentCategoryId { get; set; }
+        public int? ParentCategoryId { get; set; }
 
         public string Name { get; set; }
 
@@ -39,7 +39,7 @@ namespace FinTrack.Models
             Reminders = new List<Reminder>();
         }
 
-        public Category(int userId, int parentCategoryId, string name, TypeOperation type)
+        public Category(int userId, int? parentCategoryId, string name, TypeOperation type)
         {
             UserId = userId;
             ParentCategoryId = parentCategoryId;

@@ -49,6 +49,7 @@ namespace FinTrack.Models
             Name = name;
             Type = type;
             CurrentBalance = currentBalance;
+            IsActive = true;
             OperationsFrom = new List<Operation>();
             OperationsTo = new List<Operation>();
             Budgets = new List<Budget>();

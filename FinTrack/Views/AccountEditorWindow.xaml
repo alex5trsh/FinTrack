@@ -1,0 +1,49 @@
+﻿<Window x:Class="FinTrack.Views.AccountEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:FinTrack.Views"
+        xmlns:local1="clr-namespace:FinTrack.Services" 
+        xmlns:viewmodels="clr-namespace:FinTrack.ViewModels" 
+        d:DataContext="{d:DesignInstance Type=viewmodels:AccountEditorViewModel}"
+        mc:Ignorable="d"
+        Title="Счет" Height="340" Width="400" ResizeMode="NoResize">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <local1:EqualsConverter x:Key="EqualsConverter"/>
+    </Window.Resources>
+    <DockPanel>
+        <TextBlock Text="{Binding NameWork, UpdateSourceTrigger=PropertyChanged}"  Margin="5"
+                   TextAlignment="Center" FontWeight="Bold" FontSize="16" DockPanel.Dock="Top" />
+        <Grid DockPanel.Dock="Bottom">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition></ColumnDefinition>
+                <ColumnDefinition></ColumnDefinition>
+            </Grid.ColumnDefinitions>
+            <Button Grid.Column="0" x:Name="CancelButton" Content="Отмена"  Margin="5" Command="{Binding CancelCommand}"
+        Visibility="{Binding IsVisibleSaveButtons, Converter={StaticResource BoolToVis}}"/>
+            <Button Grid.Column="1" x:Name="SaveButton" Content="Сохранить"  Margin="5" Command="{Binding SaveCommand}"
+        Visibility="{Binding IsVisibleSaveButtons, Converter={StaticResource BoolToVis}}" />
+        </Grid>
+        <StackPanel DockPanel.Dock="Right">
+            <Button Margin="5" Content="Редактировать" Command="{Binding EditCommand}" Visibility="{Binding IsVisibleEditButtons, Converter={StaticResource BoolToVis}}" />
+            <Button Margin="5" Content="Удалить" Command="{Binding DeleteCommand}" Visibility="{Binding IsVisibleEditButtons, Converter={StaticResource BoolToVis}}"/>
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Left">
+            <TextBlock Text="Название" Margin="5" TextAlignment="Left" />
+            <TextBox MaxLength="250"  Margin="5" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" 
+                 IsReadOnly="{Binding IsReadOnlyTextBox}"/>
+            <TextBlock Text="Тип"  Margin="5" TextAlignment="Left" />
+            <ComboBox Margin="5" ItemsSource ="{Binding TypeAccounts}" SelectedItem="{Binding Type, UpdateSourceTrigger=PropertyChanged}"
+                  IsEnabled="{Binding IsEnabledType}"/>
+            <TextBlock Text="Текущий баланс" Margin="5" TextAlignment="Left" />
+            <TextBox MaxLength="250"  Margin="5" Text="{Binding CurrentBalance, UpdateSourceTrigger=PropertyChanged}"
+                     IsReadOnly="{Binding IsReadOnlyBalanceTextBox}"/>
+            <StackPanel Visibility="{Binding IsVisibleActivityAccount, Converter={StaticResource BoolToVis}}" IsEnabled="{Binding IsEnabledActivityAccount}">
+                <CheckBox Content="Счет активен" IsChecked="{Binding IsActive, Mode=TwoWay}" Margin="5" />
+            </StackPanel>
+        </StackPanel>
+
+    </DockPanel>
+</Window>

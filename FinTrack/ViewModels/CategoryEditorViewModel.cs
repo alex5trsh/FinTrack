@@ -1,9 +1,11 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using Azure;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FinTrack.Data;
 using FinTrack.Models;
 using FinTrack.Models.Enums;
 using FinTrack.Services;
+using Microsoft.EntityFrameworkCore;
 using SQLitePCL;
 using System;
 using System.Collections.Generic;
@@ -18,16 +20,20 @@ namespace FinTrack.ViewModels
 {
     public partial class CategoryEditorViewModel: ObservableObject
     {
-        [ObservableProperty]
-        private Category _parentCategory;
+        private readonly FinTrackContext _context;
 
-        partial void OnParentCategoryChanged(Category value) => AddParentType();
+        private readonly Category _category;
+
+        private readonly Category _oldCategory;
+
+        [ObservableProperty]
+        private Category? _parentCategory;
 
         [ObservableProperty]
         private string _name;
 
         [ObservableProperty]
-        private TypeOperation _type;
+        private TypeCategory _type;
 
         [ObservableProperty]
         private bool _isVisibleSaveButtons;
@@ -49,57 +55,56 @@ namespace FinTrack.ViewModels
 
         private bool _isEditMode;
 
-        private readonly Category _category;
+        partial void OnParentCategoryChanged(Category? value)
+        {
+            _category.ParentCategoryId = value?.Id;
+            AddParentType();
+        }
 
-        private int? _parentCategoryId = null;
+        partial void OnNameChanged(string value)
+        {
+            _category.Name = value;
+        }
 
-        private readonly FinTrackContext _context;
+        partial void OnTypeChanged(TypeCategory value)
+        {
+            _category.Type = value;
+        }
 
         public ObservableCollection<Category> ParentCategories { get; }=new ObservableCollection<Category>();
 
-        public Array TypeOperations => Enum.GetValues(typeof(TypeOperation));
+        public Array TypeCategories => Enum.GetValues(typeof(TypeCategory));
 
         public event Action<bool>? RequestClose;
 
         public CategoryEditorViewModel(Category? category)
         {   
             _context = new FinTrackContext();
+            _category = new Category();
+            _category.UserId=Session.CurrentUser.Id;
             if (category == null)
             {
-                _category = new Category();
-                ChangeAccessFields(false);
-                IsVisibleEditButtons = false;
-                IsVisibleSaveButtons = true;
+                SetAccessControl(true);
                 NameWork = "Добавление новой категории";
             }
             else 
             {
-                _category = _context.Categories.First(c => c.Id == category.Id);
-                Name = category.Name;
-                Type= category.Type;
-                ParentCategory= _context.Categories.FirstOrDefault(c => c.Id == category.ParentCategoryId);
-                ChangeAccessFields(true);
-                IsVisibleEditButtons = true;
-                IsVisibleSaveButtons = false;
+                _oldCategory= _context.Categories.First(o => o.Id == category.Id);
+                _category.CopyCategory(category);
+                Name = _category.Name;
+                Type= _category.Type;
+                ParentCategory= _context.Categories.FirstOrDefault(c => c.Id == _category.ParentCategoryId);
+                SetAccessControl(false);
                 NameWork = "Редактирование категории";
             }
-            var noParent = new Category(Session.CurrentUser.Id, null, "Без родителя", TypeOperation.Доход);
-            noParent.Id = -1;
-            ParentCategories.Add(noParent);
-            var parents=_context.Categories.Where(c => c.ParentCategoryId == null && c.Id != _category.Id).ToList();
-            foreach (var p in parents)
-            {
-                ParentCategories.Add(p);
-            }
+            LoadParentCategories();
         }
 
         [RelayCommand]
         private void Edit()
         {
             _isEditMode = true;
-            ChangeAccessFields(false);
-            IsVisibleEditButtons = true;
-            IsVisibleSaveButtons = true;
+            SetAccessControl(true);
             AddParentType();
         }
 
@@ -118,7 +123,7 @@ namespace FinTrack.ViewModels
             {
                 if (_category != null)
                 {
-                    _context.Categories.Remove(_category);
+                    _context.Categories.Remove(_oldCategory);
                     _context.SaveChanges();
                     RequestClose?.Invoke(true);
                 }
@@ -128,60 +133,43 @@ namespace FinTrack.ViewModels
         [RelayCommand]
         private void Save()
         {
-            if (Name != null)
+            if (Name == null)
             {
+                MessageBox.Show("Заполните все поля!");
+                return;
+            }
 
-                if (ParentCategory != null && ParentCategory.Id >= 0)
-                {
-                    _parentCategoryId = ParentCategory.Id;
-                }
+            if (_category.ParentCategoryId == -1)
+            {
+                _category.ParentCategory = null;
+                _category.ParentCategoryId = null;
+            }
 
-                if (_isEditMode)
-                {
-                    if (_category.ParentCategoryId != _parentCategoryId)
-                    {
-                        _category.ParentCategoryId = _parentCategoryId;
-                    }
-                    if (_category.Name != Name)
-                    {
-                        _category.Name = Name;
-                    }
-                    if (_category.Type != Type)
-                    {
-                        _category.Type = Type;
-                    }
-                    _context.Categories.Update(_category);
-                }
-                else
-                {
-                    var category = _context.Categories.FirstOrDefault(u => u.Name == Name && u.ParentCategoryId == _parentCategoryId && u.Type == Type);
-
-                    if (category != null)
-                    {
-                        MessageBox.Show("Такая категория уже существует.");
-                        return;
-                    }
-                    else
-                    {
-                        var newCategory = new Category(Session.CurrentUser.Id, _parentCategoryId, Name, Type);
-                        _context.Categories.Add(newCategory);
-                    }
-                }
-                _context.SaveChanges();
-                RequestClose?.Invoke(true);
-
+            if (_isEditMode)
+            {
+                _oldCategory.CopyCategory(_category);
+                _context.Categories.Update(_oldCategory);
             }
             else
             {
-                MessageBox.Show("Заполните все поля!");
+                var category = _context.Categories.AsNoTracking().FirstOrDefault(u => u.Name == _category.Name 
+                && u.ParentCategoryId == _category.ParentCategoryId && u.Type == _category.Type);
+
+                if (category != null)
+                {
+                    MessageBox.Show("Такая категория уже существует.");
+                    return;
+                }
+                _context.Categories.Add(_category);
             }
+            _context.SaveChanges();
+            RequestClose?.Invoke(true);
         }
 
 
         [RelayCommand]
         private void Cancel()
         {
-
             string messageBoxText = "При отмене все введенные изменения не будут сохранены. Продолжить?";
             string caption = "Word Processor";
             MessageBoxButton button = MessageBoxButton.YesNo;
@@ -199,7 +187,7 @@ namespace FinTrack.ViewModels
 
         private void AddParentType()
         {
-            if (ParentCategory!=null && ParentCategory.Id != -1)
+            if (ParentCategory != null && ParentCategory.Id != -1)
             {
                 Type = ParentCategory.Type;
                 IsEnabledType = false;
@@ -210,11 +198,35 @@ namespace FinTrack.ViewModels
             }
         }
 
-        private void ChangeAccessFields(bool value)
+        private void SetAccessControl(bool isEdit)
         {
-            IsReadOnlyName = value;
-            IsEnabledParentCategory = !value;
-            IsEnabledType = !value;
+            IsReadOnlyName = !isEdit;
+            IsEnabledParentCategory = isEdit;
+            IsEnabledType = isEdit;
+            IsVisibleEditButtons = !isEdit;
+            IsVisibleSaveButtons = isEdit;
+        }
+
+        private void LoadParentCategories()
+        {
+            ParentCategories.Clear();
+            var noParent = new Category(Session.CurrentUser.Id, null, "Без родителя", TypeCategory.Доход);
+            noParent.Id = -1;
+            ParentCategories.Add(noParent);
+
+            var query = _context.Categories.AsQueryable();
+            query = _context.Categories.Where(c => c.ParentCategoryId == null);
+            if (_oldCategory != null)
+            {
+                query = query.Where(c => c.Id != _oldCategory.Id);
+            }
+
+            var parents = query.ToList();
+
+            foreach (var parent in parents)
+            {
+                ParentCategories.Add(parent);
+            }
 
         }
     }

@@ -40,8 +40,6 @@
                     Converter={StaticResource EqualsConverter}, ConverterParameter=Income, Mode=TwoWay}" Margin="5"/>
                 <RadioButton GroupName="TypeFilter" Content="Расходы" IsChecked="{Binding SelectedTypeFilter,
                     Converter={StaticResource EqualsConverter}, ConverterParameter=Expense, Mode=TwoWay}" Margin="5"/>
-                <RadioButton GroupName="TypeFilter" Content="Переводы" IsChecked="{Binding SelectedTypeFilter,
-                    Converter={StaticResource EqualsConverter}, ConverterParameter=Transfer, Mode=TwoWay}" Margin="5"/>
             </StackPanel>
             <StackPanel Grid.Column="1" Margin="5,0,5,5">
                 <TextBlock Text="Фильтр по родителю:" Margin="5" TextAlignment="Left" />
@@ -72,11 +70,7 @@
                 <ListView.ItemTemplate>
                     <DataTemplate >
                         <StackPanel>
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="{Binding ParentCategory.Name, TargetNullValue=Нет_родителя}" FontWeight="Bold" FontSize="14"/>
-                                <TextBlock Text=" - " FontWeight="Bold" FontSize="14"/>
-                                <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="14"/>
-                            </StackPanel>
+                            <TextBlock Text="{Binding FullName}" FontWeight="Bold" FontSize="14"/>
                             <TextBlock Text="{Binding Type}" FontSize="14"/>
                         </StackPanel>
                     </DataTemplate>

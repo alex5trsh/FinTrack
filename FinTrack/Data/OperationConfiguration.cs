@@ -23,8 +23,11 @@ namespace FinTrack.Data
                 (Type='Расход' AND AccountFromId IS NOT NULL AND AccountToId IS NULL) OR
                 (Type='Перевод' AND AccountFromId IS NOT NULL AND AccountToId IS NOT NULL)");
 
+                table.HasCheckConstraint("CK_Operations_Accounts", "AccountFromId <> AccountToId");
+
                 table.HasCheckConstraint("CK_Operations_Sum", "[Sum] >0");
 
+                table.HasCheckConstraint("CK_Operations_Date", "Date <= DATE('now', 'localtime')");
             });
 
             builder.HasKey(u => u.Id);
@@ -37,7 +40,6 @@ namespace FinTrack.Data
                 .IsRequired()
                 .HasConversion<string>()
                 .HasMaxLength(10);
-
 
             builder.Property(u => u.Sum)
                 .IsRequired()

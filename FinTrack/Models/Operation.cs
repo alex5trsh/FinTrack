@@ -1,9 +1,11 @@
 ﻿using FinTrack.Models.Enums;
+using Microsoft.Identity.Client;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace FinTrack.Models
 {
@@ -17,7 +19,7 @@ namespace FinTrack.Models
 
         public TypeOperation Type { get; set; }
 
-        public int CategoryId { get; set; }
+        public int? CategoryId { get; set; }
 
         public  decimal Sum { get; set; }
 
@@ -35,13 +37,12 @@ namespace FinTrack.Models
 
         public Account? AccountTo { get; set; }
 
-        public Operation(int userId, DateTime date, TypeOperation type, int categoryId, decimal sum, 
-            int? accountFromId, int? accountToId, string description)
+        public Operation(int userId, DateTime date, TypeOperation type, decimal sum, 
+            int accountFromId, int accountToId, string description)
         {
             UserId = userId;
             Date = date;
             Type = type;
-            CategoryId = categoryId;
             Sum = sum;
             AccountFromId = accountFromId;
             AccountToId= accountToId;
@@ -49,7 +50,7 @@ namespace FinTrack.Models
         }
 
         public Operation(int userId, DateTime date, TypeOperation type, int categoryId, decimal sum,
-            int? accountId, string description)
+            int accountId, string? description)
         {
             UserId = userId;
             Date = date;
@@ -67,6 +68,23 @@ namespace FinTrack.Models
                 AccountFromId = accountId;
                 AccountToId = null;
             }
+        }
+
+        public Operation()
+        {
+
+        }
+
+        public void CopyOperation(Operation operation)
+        {
+            UserId = operation.UserId;
+            Date = operation.Date;
+            Type = operation.Type;
+            Sum = operation.Sum;
+            Category = operation.Category;
+            AccountFromId = operation.AccountFromId;
+            AccountToId = operation.AccountToId;
+            Description = operation.Description;
         }
     }
 }

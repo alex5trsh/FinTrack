@@ -1,4 +1,5 @@
 ﻿using FinTrack.Models.Enums;
+using Microsoft.Identity.Client;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -31,6 +32,10 @@ namespace FinTrack.Models
 
         public Account Account { get; set; }
 
+        public FinancialGoal()
+        {
+        }
+
         public FinancialGoal(int userId, int accountId, string name, DateTime dateOfStart,
             DateTime dateOfEnd, decimal sum, string? description)
         {
@@ -42,6 +47,18 @@ namespace FinTrack.Models
             Sum = sum;
             Status = Status.В_процессе;
             Description = description;
+        }    
+        
+        public void CopyFinancialGoal(FinancialGoal financialGoal)
+        {
+            UserId = financialGoal.UserId;
+            AccountId = financialGoal.AccountId;
+            Name = financialGoal.Name;
+            DateOfStart = financialGoal.DateOfStart;
+            DateOfEnd = financialGoal.DateOfEnd;
+            Sum = financialGoal.Sum;
+            Status = financialGoal.Status;
+            Description = financialGoal.Description;
 
         }
     }

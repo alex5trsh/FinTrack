@@ -8,16 +8,15 @@ namespace FinTrack.Services
 {
     public  class ValueValidator
     {
-
-        public static bool CheckStringForMaxLength(string value, int maxLength)
+        public static bool CheckStringInRange(string value, int min, int max)
         {
-            if (value.Length > maxLength)
+            if (value.Length <= max && value.Length>=min)
             {
-                return false;
+                return true;
             }
             else
             {
-                return true;
+                return false;
             }
         }
     }

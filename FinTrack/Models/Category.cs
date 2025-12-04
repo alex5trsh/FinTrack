@@ -12,7 +12,7 @@ namespace FinTrack.Models
 {
     public class Category
     {
-        public int Id { get; set; }
+        public int Id { get; private set; }
 
         public int UserId { get; set; }
 
@@ -38,20 +38,17 @@ namespace FinTrack.Models
             }
         }
 
-        public ICollection<Category> Subcategories { get; set; }
+        public ICollection<Category> Subcategories { get; set; } = new List<Category>();
 
-        public ICollection<Operation> Operations { get; set; }
+        public ICollection<Operation> Operations { get; set; } = new List<Operation>();
 
-        public ICollection<Budget> Budgets { get; set; }
+        public ICollection<Budget> Budgets { get; set; } = new List<Budget>();
 
-        public ICollection<Reminder> Reminders { get; set; }
+        public ICollection<Reminder> Reminders { get; set; } = new List<Reminder>();
 
         public Category()
         {
-            Subcategories = new List<Category>();
-            Operations = new List<Operation>();
-            Budgets = new List<Budget>();
-            Reminders = new List<Reminder>();
+
         }
 
         public Category(int userId, int? parentCategoryId, string name, TypeCategory type)
@@ -60,10 +57,6 @@ namespace FinTrack.Models
             ParentCategoryId = parentCategoryId;
             Name = name;
             Type = type;
-            Subcategories = new List<Category>();
-            Operations = new List<Operation>();
-            Budgets = new List<Budget>();
-            Reminders = new List<Reminder>();
         }
 
         public void CopyCategory(Category category)
@@ -72,11 +65,6 @@ namespace FinTrack.Models
             ParentCategoryId = category.ParentCategoryId;
             Name = category.Name;
             Type = category.Type;
-        }
-
-        internal object AsNoTracking()
-        {
-            throw new NotImplementedException();
         }
     }
 }

@@ -8,7 +8,6 @@
       xmlns:local1="clr-namespace:FinTrack.Services"
       d:DataContext="{d:DesignInstance Type=viewmodels:CategoriesViewModel}"
       xmlns:i="http://schemas.microsoft.com/xaml/behaviors" 
-      xmlns:i1="clr-namespace:Microsoft.VisualBasic;assembly=Microsoft.VisualBasic"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
       Title="CategoryPage">
@@ -24,58 +23,56 @@
                 <ColumnDefinition Width="*"></ColumnDefinition>
             </Grid.ColumnDefinitions>
             <TextBox Grid.Column="0" MaxLength="50"  Margin="5" Text="{Binding FindCategory, UpdateSourceTrigger=PropertyChanged }"/>
-            <Button Grid.Column="2" Margin="5" Content="Добавить категорию" Command="{Binding AddCategoryCommand}"  />
+            <Button Grid.Column="1" Margin="5" Content="Добавить категорию" Command="{Binding AddCategoryCommand}"  />
         </Grid>
-        <Grid DockPanel.Dock="Bottom">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition></ColumnDefinition>
-                <ColumnDefinition></ColumnDefinition>
-                <ColumnDefinition></ColumnDefinition>
-            </Grid.ColumnDefinitions>
-            <StackPanel Grid.Column="0" Margin="5,0,5,5">
-                <TextBlock Text="Фильтр по типу:" Margin="5" TextAlignment="Left" />
-                <RadioButton GroupName="TypeFilter" Content="Все" IsChecked="{Binding SelectedTypeFilter,
-                    Converter={StaticResource EqualsConverter}, ConverterParameter=All}" Margin="5"/>
-                <RadioButton GroupName="TypeFilter" Content="Доходы" IsChecked="{Binding SelectedTypeFilter,
+        <Expander DockPanel.Dock="Bottom" Header="Фильтры" Margin="5" IsEnabled="True">
+            <Grid >
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition></ColumnDefinition>
+                    <ColumnDefinition></ColumnDefinition>
+                    <ColumnDefinition></ColumnDefinition>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Margin="5,0,5,5">
+                    <TextBlock Text="Фильтр по типу:" Margin="5" TextAlignment="Left" />
+                    <RadioButton GroupName="TypeFilter" Content="Все" IsChecked="{Binding SelectedTypeFilter,
+                    Converter={StaticResource EqualsConverter}, ConverterParameter=All,  Mode=TwoWay}" Margin="5"/>
+                    <RadioButton GroupName="TypeFilter" Content="Доходы" IsChecked="{Binding SelectedTypeFilter,
                     Converter={StaticResource EqualsConverter}, ConverterParameter=Income, Mode=TwoWay}" Margin="5"/>
-                <RadioButton GroupName="TypeFilter" Content="Расходы" IsChecked="{Binding SelectedTypeFilter,
+                    <RadioButton GroupName="TypeFilter" Content="Расходы" IsChecked="{Binding SelectedTypeFilter,
                     Converter={StaticResource EqualsConverter}, ConverterParameter=Expense, Mode=TwoWay}" Margin="5"/>
-            </StackPanel>
-            <StackPanel Grid.Column="1" Margin="5,0,5,5">
-                <TextBlock Text="Фильтр по родителю:" Margin="5" TextAlignment="Left" />
-                <RadioButton GroupName="ParentFilter" Content="Все" IsChecked="{Binding SelectedParentFilter,
+                </StackPanel>
+                <StackPanel Grid.Column="1" Margin="5,0,5,5">
+                    <TextBlock Text="Фильтр по родителю:" Margin="5" TextAlignment="Left" />
+                    <RadioButton GroupName="ParentFilter" Content="Все" IsChecked="{Binding SelectedParentFilter,
                     Converter={StaticResource EqualsConverter}, ConverterParameter=All, Mode=TwoWay}" Margin="5" />
-                <RadioButton GroupName="ParentFilter" Content="С родителем" IsChecked="{Binding SelectedParentFilter,
+                    <RadioButton GroupName="ParentFilter" Content="С родителем" IsChecked="{Binding SelectedParentFilter,
                     Converter={StaticResource EqualsConverter}, ConverterParameter=WithParent, Mode=TwoWay}" Margin="5" />
-                <RadioButton GroupName="ParentFilter" Content="Без родителя" IsChecked="{Binding SelectedParentFilter,
+                    <RadioButton GroupName="ParentFilter" Content="Без родителя" IsChecked="{Binding SelectedParentFilter,
                     Converter={StaticResource EqualsConverter}, ConverterParameter=WithoutParent, Mode=TwoWay}" Margin="5" />
-            </StackPanel>
-            <StackPanel Grid.Column="2" Margin="5,0,5,5">
-                <TextBlock Text="Фильтр:" Margin="5" TextAlignment="Left" />
-                <CheckBox Content="По алфавиту" IsChecked="{Binding FilterByAlphabet, Mode=TwoWay}" Margin="5" />
-            </StackPanel>
-
-        </Grid>
-        <ScrollViewer>
-            <ListView DockPanel.Dock="Bottom" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory, Mode=TwoWay}" 
+                </StackPanel>
+                <StackPanel Grid.Column="2" Margin="5,0,5,5">
+                    <TextBlock Text="Фильтр:" Margin="5" TextAlignment="Left" />
+                    <CheckBox Content="По алфавиту" IsChecked="{Binding FilterByAlphabet, Mode=TwoWay}" Margin="5" />
+                </StackPanel>
+            </Grid>
+        </Expander>
+        <ListView DockPanel.Dock="Bottom" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory, Mode=TwoWay}" 
                    Margin="5">
-                <i:Interaction.Triggers>
-                    <i:EventTrigger EventName="MouseDoubleClick">
-                        <i:InvokeCommandAction 
+            <i:Interaction.Triggers>
+                <i:EventTrigger EventName="MouseDoubleClick">
+                    <i:InvokeCommandAction 
                 Command="{Binding EditCategoryCommand}"
                 CommandParameter="{Binding SelectedCategory}" />
-                    </i:EventTrigger>
-                </i:Interaction.Triggers>
-               
-                <ListView.ItemTemplate>
-                    <DataTemplate >
-                        <StackPanel>
-                            <TextBlock Text="{Binding FullName}" FontWeight="Bold" FontSize="14"/>
-                            <TextBlock Text="{Binding Type}" FontSize="14"/>
-                        </StackPanel>
-                    </DataTemplate>
-                </ListView.ItemTemplate>
-            </ListView>
-        </ScrollViewer>
+                </i:EventTrigger>
+            </i:Interaction.Triggers>
+            <ListView.ItemTemplate>
+                <DataTemplate >
+                    <StackPanel>
+                        <TextBlock Text="{Binding FullName}" FontWeight="Bold" FontSize="14" />
+                        <TextBlock Text="{Binding Type}" FontSize="14" Foreground="Gray"/>
+                    </StackPanel>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
     </DockPanel>
 </Page>

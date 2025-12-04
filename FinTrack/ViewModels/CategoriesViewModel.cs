@@ -23,15 +23,6 @@ namespace FinTrack.ViewModels
         private Category _selectedCategory;
 
         [ObservableProperty]
-        private Category _parentCategory;
-
-        [ObservableProperty] 
-        private string _name;
-
-        [ObservableProperty]
-        private TypeCategory _type;
-
-        [ObservableProperty]
         private string _selectedTypeFilter = "All";       
 
         [ObservableProperty]
@@ -42,8 +33,6 @@ namespace FinTrack.ViewModels
 
         [ObservableProperty]
         private string _findCategory;       
-
-        private FinTrackContext _context;
 
         partial void OnSelectedTypeFilterChanged(string value) => ApplyFilter();
 
@@ -56,7 +45,7 @@ namespace FinTrack.ViewModels
         public ObservableCollection<Category> Categories { get; } = new ObservableCollection<Category>();
 
         public CategoriesViewModel()
-        {
+        {            
             LoadCategories();
         }
 
@@ -88,29 +77,20 @@ namespace FinTrack.ViewModels
 
         private void LoadCategories()
         {
-            _context = new FinTrackContext();
-            var categories = _context.Categories.Include(c => c.ParentCategory).ToList();
-            Categories.Clear();
-            var parents = categories.Where(c => c.ParentCategoryId == null).OrderBy(c => c.Name).ToList();
-            var children = categories.Where(c => c.ParentCategoryId != null).OrderBy(c => c.Name).ToList();
-            foreach (var parent in parents)
-            {
-                Categories.Add(parent);
-                var sub = children.Where(c => c.ParentCategoryId == parent.Id).ToList();
-                foreach (var child in sub)
-                {
-                    Categories.Add(child);
-                }
-            }
+            using var context = new FinTrackContext();
+            var categories = context.Categories.Include(c => c.ParentCategory)
+                .Where(c => c.UserId==Session.CurrentUserId).ToList();
+            SortByParents(categories);
         }
 
         private void ApplyFilter()
         {
-            var query = _context.Categories.AsQueryable();
+            using var context = new FinTrackContext();
+            var query = context.Categories.Where(c => c.UserId==Session.CurrentUserId).Include(c => c.ParentCategory).AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(FindCategory))
             {
-                query = _context.Categories.Where(c => c.Name.Contains(FindCategory)
+                query = query.Where(c => c.Name.Contains(FindCategory)
                 || (c.ParentCategory != null && c.ParentCategory.Name.Contains(FindCategory)));
             }
 
@@ -138,14 +118,38 @@ namespace FinTrack.ViewModels
                 query = query.OrderBy(c => c.Name);
 
             var filteredCategories = query
-                .Include(c => c.ParentCategory)
                 .ToList();
 
-            Categories.Clear();
-            foreach (var c in filteredCategories)
+            if(SelectedTypeFilter!="WithParent" && FilterByAlphabet)
             {
-                Categories.Add(c);
+                SortByParents(filteredCategories);
             }
-        }        
+            else
+            {
+                Categories.Clear();
+                foreach (var c in filteredCategories)
+                {
+                    Categories.Add(c);
+                }
+            }   
+        } 
+        
+        public void SortByParents(List<Category> categories)
+        {
+            Categories.Clear();
+            var parents = categories.Where(c => c.ParentCategoryId == null && c.UserId == Session.CurrentUserId)
+                .OrderBy(c => c.Name).ToList();
+            var children = categories.Where(c => c.ParentCategoryId != null && c.UserId == Session.CurrentUserId)
+                .OrderBy(c => c.Name).ToList();
+            foreach (var parent in parents)
+            {
+                Categories.Add(parent);
+                var sub = children.Where(c => c.ParentCategoryId == parent.Id).ToList();
+                foreach (var child in sub)
+                {
+                    Categories.Add(child);
+                }
+            }
+        }
     }
 }

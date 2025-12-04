@@ -5,26 +5,32 @@ using FinTrack.Data;
 using FinTrack.Models;
 using FinTrack.Models.Enums;
 using FinTrack.Services;
+using FinTrack.Views;
 using Microsoft.EntityFrameworkCore;
 using SQLitePCL;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace FinTrack.ViewModels
 {
-    public partial class CategoryEditorViewModel: ObservableObject
+    public partial class CategoryEditorViewModel: ObservableObject, INotifyDataErrorInfo
     {
         private readonly FinTrackContext _context;
 
         private readonly Category _category;
 
         private readonly Category _oldCategory;
+
+        private readonly Dictionary<string, List<string>> _errors = new();
 
         [ObservableProperty]
         private Category? _parentCategory;
@@ -55,20 +61,28 @@ namespace FinTrack.ViewModels
 
         private bool _isEditMode;
 
+        private void OnErrorsChanged(string propertyName)
+        {
+            ErrorsChanged?.Invoke(this, new DataErrorsChangedEventArgs(propertyName));
+        }
+
         partial void OnParentCategoryChanged(Category? value)
         {
             _category.ParentCategoryId = value?.Id;
+            ValidateParentCategory();
             AddParentType();
         }
 
         partial void OnNameChanged(string value)
         {
             _category.Name = value;
+            ValidateName();
         }
 
         partial void OnTypeChanged(TypeCategory value)
         {
             _category.Type = value;
+            ValidateType();
         }
 
         public ObservableCollection<Category> ParentCategories { get; }=new ObservableCollection<Category>();
@@ -77,11 +91,25 @@ namespace FinTrack.ViewModels
 
         public event Action<bool>? RequestClose;
 
+        public bool HasErrors => _errors.Any();
+
+        public event EventHandler<DataErrorsChangedEventArgs>? ErrorsChanged;
+
+        public IEnumerable GetErrors(string? propertyName)
+        {
+            if (string.IsNullOrEmpty(propertyName)) 
+                return _errors.SelectMany(e => e.Value);
+            return _errors.ContainsKey(propertyName) 
+                ? _errors[propertyName] : Enumerable.Empty<string>();
+        }
+
         public CategoryEditorViewModel(Category? category)
         {   
             _context = new FinTrackContext();
-            _category = new Category();
-            _category.UserId=Session.CurrentUser.Id;
+            _category = new Category
+            {
+                UserId = Session.CurrentUserId
+            };
             if (category == null)
             {
                 SetAccessControl(true);
@@ -89,11 +117,11 @@ namespace FinTrack.ViewModels
             }
             else 
             {
-                _oldCategory= _context.Categories.First(o => o.Id == category.Id);
+                _oldCategory= _context.Categories.First(o => o.Id == category.Id && o.UserId == Session.CurrentUserId);
                 _category.CopyCategory(category);
                 Name = _category.Name;
                 Type= _category.Type;
-                ParentCategory= _context.Categories.FirstOrDefault(c => c.Id == _category.ParentCategoryId);
+                ParentCategory= _context.Categories.FirstOrDefault(c => c.Id == _category.ParentCategoryId && c.UserId == Session.CurrentUserId);
                 SetAccessControl(false);
                 NameWork = "Редактирование категории";
             }
@@ -126,6 +154,7 @@ namespace FinTrack.ViewModels
                     _context.Categories.Remove(_oldCategory);
                     _context.SaveChanges();
                     RequestClose?.Invoke(true);
+                    _context.Dispose();
                 }
             }
         }
@@ -133,13 +162,15 @@ namespace FinTrack.ViewModels
         [RelayCommand]
         private void Save()
         {
-            if (Name == null)
+            ValidateName();
+            ValidateType();
+            if (HasErrors)
             {
-                MessageBox.Show("Заполните все поля!");
+                MessageBox.Show("Проверьте ошибки перед сохранением.");
                 return;
             }
 
-            if (_category.ParentCategoryId == -1)
+            if (_category.ParentCategoryId == 0 )
             {
                 _category.ParentCategory = null;
                 _category.ParentCategoryId = null;
@@ -153,7 +184,7 @@ namespace FinTrack.ViewModels
             else
             {
                 var category = _context.Categories.AsNoTracking().FirstOrDefault(u => u.Name == _category.Name 
-                && u.ParentCategoryId == _category.ParentCategoryId && u.Type == _category.Type);
+                && u.ParentCategoryId == _category.ParentCategoryId && u.Type == _category.Type && u.UserId == Session.CurrentUserId);
 
                 if (category != null)
                 {
@@ -164,6 +195,7 @@ namespace FinTrack.ViewModels
             }
             _context.SaveChanges();
             RequestClose?.Invoke(true);
+            _context.Dispose();
         }
 
 
@@ -181,13 +213,36 @@ namespace FinTrack.ViewModels
             if (result == MessageBoxResult.Yes)
             {
                 RequestClose?.Invoke(false);
+                _context.Dispose();
             }
         }
 
+        private void ValidateName()
+        {
+            ClearErrors(nameof(Name));
+            if (string.IsNullOrWhiteSpace(Name))
+                AddError(nameof(Name), "Название категории не должно быть пустым.");
+            else if (!ValueValidator.CheckStringInRange(Name, 1, 50))
+                AddError(nameof(Name), "Длина названия должна быть от 1 до 50 символов.");
+        }
+
+        private void ValidateType()
+        {
+            ClearErrors(nameof(Type));
+            if (!Enum.IsDefined(typeof(TypeCategory), Type))
+                AddError(nameof(Type), "Выберите корректный тип категории.");
+        }
+
+        private void ValidateParentCategory()
+        {
+            ClearErrors(nameof(ParentCategory));
+            if (ParentCategory != null && ParentCategory.Id == _category.Id)
+                AddError(nameof(Name), "Категория не может быть родителем самой себя.");
+        }
 
         private void AddParentType()
         {
-            if (ParentCategory != null && ParentCategory.Id != -1)
+            if (ParentCategory != null && ParentCategory.Id != 0)
             {
                 Type = ParentCategory.Type;
                 IsEnabledType = false;
@@ -210,8 +265,7 @@ namespace FinTrack.ViewModels
         private void LoadParentCategories()
         {
             ParentCategories.Clear();
-            var noParent = new Category(Session.CurrentUser.Id, null, "Без родителя", TypeCategory.Доход);
-            noParent.Id = -1;
+            var noParent = new Category {Name = "Без родителя"};
             ParentCategories.Add(noParent);
 
             var query = _context.Categories.AsQueryable();
@@ -227,8 +281,29 @@ namespace FinTrack.ViewModels
             {
                 ParentCategories.Add(parent);
             }
-
         }
+
+        private void AddError(string propertyName, string error)
+        {
+            if (!_errors.ContainsKey(propertyName))
+                _errors[propertyName] = new List<string>();
+
+            if (!_errors[propertyName].Contains(error))
+            {
+                _errors[propertyName].Add(error);
+                OnErrorsChanged(propertyName);
+            }
+        }
+
+        private void ClearErrors(string propertyName)
+        {
+            if (_errors.ContainsKey(propertyName))
+            {
+                _errors.Remove(propertyName);
+                OnErrorsChanged(propertyName);
+            }
+        }
+
     }
 }
 

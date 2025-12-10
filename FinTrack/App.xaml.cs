@@ -32,13 +32,10 @@ namespace FinTrack
                 //Database.Migrate();     
             }
 
-            var mainWindow=new MainWindow();
             var loginWindow = new LoginWindow();
-            loginWindow.DataContext = new LoginViewModel(mainWindow);
+            loginWindow.DataContext = new LoginViewModel();
+
             loginWindow.Show();
-
-        
-
         }
     }
 

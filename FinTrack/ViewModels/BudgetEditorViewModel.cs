@@ -6,8 +6,10 @@ using FinTrack.Models;
 using FinTrack.Models.Enums;
 using Microsoft.EntityFrameworkCore;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
 using System.Security.Principal;
@@ -17,13 +19,15 @@ using System.Windows;
 
 namespace FinTrack.ViewModels
 {
-    public partial class BudgetEditorViewModel: ObservableObject
+    public partial class BudgetEditorViewModel: ObservableObject, INotifyDataErrorInfo
     {
         private readonly FinTrackContext _context;
 
         private readonly Budget _budget;
 
         private readonly Budget _oldBudget;
+
+        private readonly Dictionary<string, List<string>> _errors = new();
 
         [ObservableProperty]
         private Category _category;
@@ -32,10 +36,10 @@ namespace FinTrack.ViewModels
         private Account _account;
 
         [ObservableProperty]
-        private DateTime _StartOfPeriod;
+        private DateTime _startOfPeriod;
 
         [ObservableProperty]
-        private DateTime _EndOfPeriod;
+        private DateTime _endOfPeriod;
 
         [ObservableProperty]
         private string _limitAmount;
@@ -48,9 +52,6 @@ namespace FinTrack.ViewModels
 
         [ObservableProperty]
         private bool _isVisibleDeleteButton;
-
-        [ObservableProperty]
-        private bool _isVisibleProgressBar;
 
         [ObservableProperty]
         private bool _isReadOnlyTextBox;
@@ -66,36 +67,34 @@ namespace FinTrack.ViewModels
 
         private bool _isEditMode;
 
+        private void OnErrorsChanged(string propertyName)
+        {
+            ErrorsChanged?.Invoke(this, new DataErrorsChangedEventArgs(propertyName));
+        }
+
         partial void OnCategoryChanged(Category? value)
         {
-            _budget.CategoryId = value?.Id;
-            _budget.Category = value;
+            ValidateCategoryAndAccount();
         }
 
         partial void OnAccountChanged(Account? value)
         {
-            _budget.AccountId = value?.Id;
-            _budget.Account = value;
+            ValidateCategoryAndAccount();
         }
-
 
         partial void OnStartOfPeriodChanged(DateTime value)
         {
-            _budget.StartOfPeriod = value;
+            ValidateStartOfPeriod();
         }
 
         partial void OnEndOfPeriodChanged(DateTime value)
         {
-            _budget.EndOfPeriod = value;
+            ValidateEndOfPeriod();
         }
 
         partial void OnLimitAmountChanged(string value)
         {
-
-            if (decimal.TryParse(value, out decimal d))
-            {
-                _budget.LimitAmount = d;
-            }
+            ValidateLimitAmount();
         }
 
         public ObservableCollection<Category> Categories { get; } = new ObservableCollection<Category>();
@@ -104,29 +103,42 @@ namespace FinTrack.ViewModels
 
         public event Action<bool>? RequestClose;
 
+        public bool HasErrors => _errors.Any();
+
+        public event EventHandler<DataErrorsChangedEventArgs>? ErrorsChanged;
+
+        public IEnumerable GetErrors(string? propertyName)
+        {
+            if (string.IsNullOrEmpty(propertyName))
+                return _errors.SelectMany(e => e.Value);
+            return _errors.ContainsKey(propertyName)
+                ? _errors[propertyName] : Enumerable.Empty<string>();
+        }
+
         public BudgetEditorViewModel(Budget? budget)
         {
             _context = new FinTrackContext();
-            _budget = new Budget();
-            _budget.UserId = Session.CurrentUser.Id;
+            _budget = new Budget
+            {
+                UserId = Session.CurrentUserId
+            };
             if (budget == null)
             {
                 StartOfPeriod = DateTime.Today;
                 EndOfPeriod = DateTime.Today.AddDays(1);
                 SetAccessControl(true);
-                NameWork = "Добавление новой финансовой цели";
+                NameWork = "Добавление нового бюджета";
             }
             else
             {
-                _oldBudget = _context.Budgets.AsNoTracking().First(o => o.Id == budget.Id);
+                _oldBudget = _context.Budgets.First(o => o.Id == budget.Id && o.UserId == Session.CurrentUserId);
                 _budget.CopyBudget(budget);
-                Category = _context.Categories.FirstOrDefault(c => c.Id == budget.CategoryId);
-                Account = _context.Accounts.FirstOrDefault(c => c.Id == budget.AccountId);
+                Category = _context.Categories.FirstOrDefault(c => c.Id == budget.CategoryId && c.UserId == Session.CurrentUserId);
+                Account = _context.Accounts.FirstOrDefault(c => c.Id == budget.AccountId && c.UserId == Session.CurrentUserId);
                 StartOfPeriod = _budget.StartOfPeriod;
                 EndOfPeriod = _budget.EndOfPeriod;
                 LimitAmount = _budget.LimitAmount.ToString("F2", CultureInfo.CurrentCulture);
-                NameWork = "Редактирование финансовой цели";
-                //CheckFinancialGoalAchieved();
+                NameWork = "Редактирование бюджета";
                 SetAccessControl(false);
             }
             LoadCollections();
@@ -155,31 +167,25 @@ namespace FinTrack.ViewModels
                 _context.Budgets.Remove(_oldBudget);
                 _context.SaveChanges();
                 RequestClose?.Invoke(true);
+                _context.Dispose();
             }
         }
 
         [RelayCommand]
         private void Save()
         {
-            if (LimitAmount == null)
+            ValidateCategoryAndAccount();
+            ValidateStartOfPeriod();
+            ValidateEndOfPeriod();
+            ValidateLimitAmount();
+
+            if (HasErrors)
             {
-                MessageBox.Show("Заполните все поля!");
+                MessageBox.Show("Проверьте ошибки перед сохранением.");
                 return;
             }
 
-            if (StartOfPeriod.Date >= EndOfPeriod.Date)
-            {
-                MessageBox.Show("Дата начала не может быть позже даты окончания!");
-                return;
-            }
-
-            if(Category==null && Account == null)
-            {
-                MessageBox.Show("Должно быть заполнено одно из полей: категория или счет.");
-                return;
-            }
-
-            var query = _context.Budgets.AsQueryable();
+            var query = _context.Budgets.Where(c => c.UserId == Session.CurrentUserId).AsQueryable();
 
             if (Category != null)
             {
@@ -197,6 +203,10 @@ namespace FinTrack.ViewModels
             else
             {
                 query = query.Where(b => b.AccountId == null);
+            }
+            if (_oldBudget != null)
+            {
+                query = query.Where(b => b.Id != _oldBudget.Id);
             }
 
             query = query.Where(b =>
@@ -222,6 +232,7 @@ namespace FinTrack.ViewModels
             }
             _context.SaveChanges();
             RequestClose?.Invoke(true);
+            _context.Dispose();
         }
 
         [RelayCommand]
@@ -238,6 +249,7 @@ namespace FinTrack.ViewModels
             if (result == MessageBoxResult.Yes)
             {
                 RequestClose?.Invoke(false);
+                _context.Dispose();
             }
         }
 
@@ -249,12 +261,10 @@ namespace FinTrack.ViewModels
             SetVisibilityByDate(isEdit);
             if (_oldBudget != null)
             {
-                IsVisibleProgressBar = true;
                 IsEnabledStartOfPeriod = false;
             }
             else
             {
-                IsVisibleProgressBar = false;
                 IsEnabledStartOfPeriod = true;
             }
         }
@@ -262,20 +272,22 @@ namespace FinTrack.ViewModels
         private void LoadCollections()
         {
             Categories.Clear();
-            var noCategory = new Category(Session.CurrentUser.Id, null, "Без категории", TypeCategory.Доход);
-            noCategory.Id = -1;
+            var noCategory = new Category {Name= "Без категории" };
             Categories.Add(noCategory);
-            var categories = _context.Categories.Where(c => c.ParentCategoryId == null && c.Type==TypeCategory.Расход).ToList();
+            var categories = _context.Categories.Where(c => c.UserId == Session.CurrentUserId 
+            && c.ParentCategoryId == null 
+            && c.Type==TypeCategory.Расход).ToList();
             foreach (var category in categories)
             {
                 Categories.Add(category);
             }
 
             Accounts.Clear();
-            var noAccount = new Account(Session.CurrentUser.Id, "Без счета", TypeAccount.Наличные, 0);
-            noAccount.Id = -1;
+            var noAccount = new Account { Name = "Без счета" };
             Accounts.Add(noAccount);
-            var accounts = _context.Accounts.Where(c => c.IsActive == true && c.Type!=TypeAccount.Финансовая_цель).ToList();
+            var accounts = _context.Accounts.Where(c => c.UserId == Session.CurrentUserId 
+            && c.IsActive == true 
+            && c.Type!=TypeAccount.Финансовая_цель).ToList();
             foreach (var account in accounts)
             {
                 Accounts.Add(account);
@@ -299,25 +311,98 @@ namespace FinTrack.ViewModels
             }
         }
 
-        //private void CheckFinancialGoalAchieved()
-        //{
+        private void ValidateCategoryAndAccount()
+        {
+            ClearErrors(nameof(Category));
+            ClearErrors(nameof(Account));
+            if ((Category == null || Category.Id == 0) && (Account == null || Account.Id == 0))
+            {
+                AddError(nameof(Category), "Укажите категорию или счет.");
+                AddError(nameof(Account), "Укажите категорию или счет.");
+                return;
+            }
+            _budget.CategoryId = Category?.Id;
+            _budget.Category = Category;
+            _budget.AccountId = Account?.Id;
+            _budget.Account = Account;
+        }
 
-        //    if (_oldFinancialGoal.Sum == Account.CurrentBalance)
-        //    {
-        //        string messageBoxText = "Ваша цель достигнута, подтвердите достижение цели.";
-        //        string caption = "Word Processor";
-        //        MessageBoxButton button = MessageBoxButton.OKCancel;
-        //        MessageBoxImage icon = MessageBoxImage.Question;
-        //        MessageBoxResult result;
+        //TODO: добавить валидатор
+        private void ValidateStartOfPeriod()
+        {
+            ClearErrors(nameof(StartOfPeriod));
+            if(StartOfPeriod == default)
+            {
+                AddError(nameof(StartOfPeriod), "Введите дату начала.");
+                return;
+            }
+            if (EndOfPeriod != default && StartOfPeriod >= EndOfPeriod)
+            {
+                AddError(nameof(StartOfPeriod), "Начало периода не может быть больше конца периода.");
+                return;
+            }
+            _budget.StartOfPeriod = StartOfPeriod;
+        }
 
-        //        result = MessageBox.Show(messageBoxText, caption, button, icon, MessageBoxResult.No);
+        //TODO: добавить валидатор
+        private void ValidateEndOfPeriod()
+        {
+            ClearErrors(nameof(EndOfPeriod));
+            if (EndOfPeriod == default)
+            {
+                AddError(nameof(StartOfPeriod), "Введите дату окончания.");
+                return;
+            }
+            if (StartOfPeriod != default && EndOfPeriod <= StartOfPeriod)
+            {
+                AddError(nameof(EndOfPeriod), "Конец периода не может быть меньше начала периода.");
+                return;
+            }
+            _budget.EndOfPeriod = EndOfPeriod;
+        }
 
-        //        if (result == MessageBoxResult.OK)
-        //        {
-        //            _oldFinancialGoal.Status = Status.Достигнуто;
-        //            _context.FinancialGoals.Update(_oldFinancialGoal);
-        //        }
-        //    }
-        //}
+        private void ValidateLimitAmount()
+        {
+            ClearErrors(nameof(LimitAmount));
+            if (string.IsNullOrWhiteSpace(LimitAmount))
+            {
+                AddError(nameof(LimitAmount), "Лимит не должен быть пустым.");
+                return;
+            }
+
+            if (!decimal.TryParse(LimitAmount, out decimal limit))
+            {
+                AddError(nameof(LimitAmount), "Введите корректное число.");
+                return;
+            }
+
+            if (limit < 0)
+            {
+                AddError(nameof(LimitAmount), "Лимит не может быть отрицательным.");
+                return;
+            }
+            _budget.LimitAmount = limit;
+        }
+
+        private void AddError(string propertyName, string error)
+        {
+            if (!_errors.ContainsKey(propertyName))
+                _errors[propertyName] = new List<string>();
+
+            if (!_errors[propertyName].Contains(error))
+            {
+                _errors[propertyName].Add(error);
+                OnErrorsChanged(propertyName);
+            }
+        }
+
+        private void ClearErrors(string propertyName)
+        {
+            if (_errors.ContainsKey(propertyName))
+            {
+                _errors.Remove(propertyName);
+                OnErrorsChanged(propertyName);
+            }
+        }
     }
 }

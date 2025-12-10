@@ -11,7 +11,7 @@ namespace FinTrack.Models
 {
     public class Budget
     {
-        public int Id { get; set; }
+        public int Id { get; private set; }
 
         public int UserId { get; set; }
 
@@ -26,7 +26,7 @@ namespace FinTrack.Models
         public decimal LimitAmount { get; set; }
 
         [NotMapped]
-        public decimal Spent {  get; set; }
+        public decimal Spent { get; set; }
 
         [NotMapped]
         public decimal Remaining { get; set; }
@@ -39,9 +39,9 @@ namespace FinTrack.Models
         {
             get
             {
-                if (Category != null && Account !=null)
+                if (Category != null && Account != null)
                     return $"{Category.Name}: {Account.Name}";
-                else if(Category !=null)
+                else if (Category != null)
                     return $"{Category.Name}";
                 else
                     return $"{Account.Name}";

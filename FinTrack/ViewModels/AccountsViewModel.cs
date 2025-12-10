@@ -19,44 +19,37 @@ namespace FinTrack.ViewModels
         private Account _selectedAccount;
 
         [ObservableProperty]
-        private string _name;
+        private string _selectedTypeFilter = "All";       
 
         [ObservableProperty]
-        private TypeAccount _type;
+        private string _selectedActiveFilter = "All";       
 
         [ObservableProperty]
-        private decimal _currentBalance;
-
-        [ObservableProperty]
-        private bool _isActive;
-
-        [ObservableProperty]
-        private string _selectedTypeFilter = "All";
-
-        partial void OnSelectedTypeFilterChanged(string value) => ApplyFilter();
-
-        [ObservableProperty]
-        private string _selectedActiveFilter = "All";
-
-        partial void OnSelectedActiveFilterChanged(string value) => ApplyFilter();
-
-        [ObservableProperty]
-        private bool _filterByAlphabet;
-
-        partial void OnFilterByAlphabetChanged(bool value) => ApplyFilter();
+        private bool _filterByAlphabet;       
 
         [ObservableProperty]
         private string _findAccount;
 
-        partial void OnFindAccountChanged(string value) => ApplyFilter();
+        [ObservableProperty]
+        private decimal _sumActiveAccounts =0;
 
-        private FinTrackContext _context;
+        [ObservableProperty]
+        private decimal _sumNoActiveAccounts=0;
+
+        partial void OnSelectedTypeFilterChanged(string value) => ApplyFilter();
+
+        partial void OnSelectedActiveFilterChanged(string value) => ApplyFilter();
+
+        partial void OnFilterByAlphabetChanged(bool value) => ApplyFilter();
+
+        partial void OnFindAccountChanged(string value) => ApplyFilter();
 
         public ObservableCollection<Account> Accounts { get; } = new ObservableCollection<Account>();
 
         public AccountsViewModel()
         {
             LoadAccounts();
+            SumBalanceAccounts();
         }
 
         [RelayCommand]
@@ -82,28 +75,44 @@ namespace FinTrack.ViewModels
             if (accountEditorWindow.ShowDialog() == true)
             {
                 LoadAccounts();
+                SumBalanceAccounts();
             }
         }
 
         private void LoadAccounts()
         {
-            _context = new FinTrackContext();
+            using var context = new FinTrackContext();
             Accounts.Clear();
-            var accounts = _context.Accounts.ToList();
+            var accounts = context.Accounts
+                .Where(c => c.UserId == Session.CurrentUserId).ToList();
             foreach (var account in accounts)
             {
                 Accounts.Add(account);
             }
         }
+        private void SumBalanceAccounts()
+        {
+            foreach(var account in Accounts)
+            {
+                if(account.IsActive)
+                {
+                    SumActiveAccounts += account.CurrentBalance;
+                }
+                else
+                {
+                    SumNoActiveAccounts += account.CurrentBalance;
+                }
+            }
+        }
 
         private void ApplyFilter()
         {
-
-            var query = _context.Accounts.AsQueryable();
+            using var context = new FinTrackContext();
+            var query = context.Accounts.Where(c => c.UserId == Session.CurrentUserId).AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(FindAccount))
             {
-                query = _context.Accounts.Where(c => c.Name.Contains(FindAccount));
+                query = query.Where(c => c.Name.Contains(FindAccount));
             }
 
             switch (SelectedTypeFilter)
@@ -139,7 +148,6 @@ namespace FinTrack.ViewModels
                 case "NoActive":
                     query = query.Where(c => c.IsActive == false);
                     break;
-
             }
 
             if (FilterByAlphabet)
@@ -149,7 +157,9 @@ namespace FinTrack.ViewModels
 
             Accounts.Clear();
             foreach (var account in filteredAccounts)
+            {
                 Accounts.Add(account);
+            }
         }
     }
 }

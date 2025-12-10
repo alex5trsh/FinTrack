@@ -22,11 +22,25 @@
                 <ColumnDefinition Width="3*"></ColumnDefinition>
                 <ColumnDefinition Width="*"></ColumnDefinition>
             </Grid.ColumnDefinitions>
-
-            <TextBox Grid.Column="0" MaxLength="50"  Margin="5" Text="{Binding FindAccount, UpdateSourceTrigger=PropertyChanged }"/>
-            <Button Grid.Column="2" Margin="5" Content="Добавить счет" Command="{Binding AddAccountCommand}"  />
+            <Grid.RowDefinitions>
+                <RowDefinition></RowDefinition>
+                <RowDefinition ></RowDefinition>
+                <RowDefinition ></RowDefinition>
+            </Grid.RowDefinitions>
+            <TextBox Grid.Column="0" Grid.Row="0" MaxLength="50"  Margin="5" Text="{Binding FindAccount, UpdateSourceTrigger=PropertyChanged }"/>
+            <Button Grid.Column="1" Grid.Row="0" Margin="5" Content="Добавить счет" Command="{Binding AddAccountCommand}"  />
+            <StackPanel Grid.Column="0" Grid.Row="1" Orientation="Horizontal" Margin="5,0,5,5">
+                <TextBlock Text="Баланс всех активных счетов: "/>
+                <TextBlock Text="{Binding SumActiveAccounts, StringFormat={}{0:N2}}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="0" Grid.Row="2" Orientation="Horizontal" Margin="5,0,5,5">
+                <TextBlock Text="В архиве (неактивные): "/>
+                <TextBlock Text="{Binding SumNoActiveAccounts, StringFormat={}{0:N2}}"/>
+            </StackPanel>
+            
         </Grid>
-        <Grid DockPanel.Dock="Bottom">
+        <Expander DockPanel.Dock="Bottom" Header="Фильтры" Margin="5" IsEnabled="True">
+        <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition></ColumnDefinition>
                 <ColumnDefinition></ColumnDefinition>
@@ -36,9 +50,8 @@
             <Grid.RowDefinitions>
                 <RowDefinition></RowDefinition>
                 <RowDefinition></RowDefinition>
-
             </Grid.RowDefinitions>
-            <TextBlock Grid.Column="0" Grid.Row="0" Text="Фильтр по типу:" Margin="5" TextAlignment="Left" />
+            <TextBlock Grid.Column="0" Grid.Row="0" Text="Фильтр по типу:" TextAlignment="Left" />
             <StackPanel Grid.Column="0" Grid.Row="1" Margin="5,0,5,5">
                 <RadioButton GroupName="TypeFilter" Content="Все" IsChecked="{Binding SelectedTypeFilter,
                  Converter={StaticResource EqualsConverter}, ConverterParameter=All, Mode=TwoWay}" Margin="5"/>
@@ -51,7 +64,7 @@
             </StackPanel>
             <StackPanel Grid.Column="1" Grid.Row="1" Margin="5,0,5,5">
                 <RadioButton GroupName="TypeFilter" Content="Вклад" IsChecked="{Binding SelectedTypeFilter,
-                Converter={StaticResource EqualsConverter}, ConverterParameter=Deposit}" Margin="5"/>             
+                Converter={StaticResource EqualsConverter}, ConverterParameter=Deposit, Mode=TwoWay}" Margin="5"/>
                 <RadioButton GroupName="TypeFilter" Content="Дебетовый счет" IsChecked="{Binding SelectedTypeFilter,
                 Converter={StaticResource EqualsConverter}, ConverterParameter=DebitAccount, Mode=TwoWay}" Margin="5"/>
                 <RadioButton GroupName="TypeFilter" Content="Накопительный счет" IsChecked="{Binding SelectedTypeFilter,
@@ -72,10 +85,9 @@
             <StackPanel Grid.Column="3" Grid.Row="1" Margin="5,0,5,5">
                 <CheckBox Content="По алфавиту" IsChecked="{Binding FilterByAlphabet, Mode=TwoWay}" Margin="5" />
             </StackPanel>
-
         </Grid>
-        <ScrollViewer>
-            <ListView DockPanel.Dock="Bottom" ItemsSource="{Binding Accounts}" SelectedItem="{Binding SelectedAccount, Mode=TwoWay}" 
+        </Expander>
+        <ListView DockPanel.Dock="Bottom" ItemsSource="{Binding Accounts}" SelectedItem="{Binding SelectedAccount, Mode=TwoWay}" 
                Margin="5">
                 <i:Interaction.Triggers>
                     <i:EventTrigger EventName="MouseDoubleClick">
@@ -108,12 +120,11 @@
                             </StackPanel>
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="Баланс: " FontSize="14"/>
-                                <TextBlock Text="{Binding CurrentBalance}" FontSize="14"/>
+                                <TextBlock Text="{Binding CurrentBalance, StringFormat={}{0:N2}}" FontSize="14"/>
                             </StackPanel>
                         </StackPanel>
                     </DataTemplate>
                 </ListView.ItemTemplate>
             </ListView>
-        </ScrollViewer>
     </DockPanel>
 </Page>

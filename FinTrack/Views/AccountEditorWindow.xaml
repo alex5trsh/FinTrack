@@ -12,6 +12,20 @@
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <local1:EqualsConverter x:Key="EqualsConverter"/>
+        <Style TargetType="Control" x:Key="ValidationTooltipStyle">
+            <Setter Property="BorderBrush" Value="Gray"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="ToolTip" Value="{x:Null}"/>
+            <Style.Triggers>
+                <Trigger Property="Validation.HasError" Value="True">
+                    <Setter Property="BorderBrush" Value="Red"/>
+                    <Setter Property="BorderThickness" Value="2"/>
+                    <Setter Property="ToolTip"
+                Value="{Binding RelativeSource={RelativeSource Self}, 
+                        Path=(Validation.Errors)[0].ErrorContent}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
     </Window.Resources>
     <DockPanel>
         <TextBlock Text="{Binding NameWork, UpdateSourceTrigger=PropertyChanged}"  Margin="5"
@@ -32,18 +46,18 @@
         </StackPanel>
         <StackPanel DockPanel.Dock="Left">
             <TextBlock Text="Название" Margin="5" TextAlignment="Left" />
-            <TextBox MaxLength="250"  Margin="5" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" 
-                 IsReadOnly="{Binding IsReadOnlyTextBox}"/>
+            <TextBox MaxLength="250"  Margin="5" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged,
+                ValidatesOnNotifyDataErrors=True}" IsReadOnly="{Binding IsReadOnlyTextBox}" Style="{StaticResource ValidationTooltipStyle}"/>
             <TextBlock Text="Тип"  Margin="5" TextAlignment="Left" />
-            <ComboBox Margin="5" ItemsSource ="{Binding TypeAccounts}" SelectedItem="{Binding Type, UpdateSourceTrigger=PropertyChanged}"
-                  IsEnabled="{Binding IsEnabledType}"/>
+            <ComboBox Margin="5" ItemsSource ="{Binding TypeAccounts}" SelectedItem="{Binding Type, UpdateSourceTrigger=PropertyChanged,
+                ValidatesOnNotifyDataErrors=True}" IsEnabled="{Binding IsEnabledType}" Style="{StaticResource ValidationTooltipStyle}"/>
             <TextBlock Text="Текущий баланс" Margin="5" TextAlignment="Left" />
-            <TextBox MaxLength="250"  Margin="5" Text="{Binding CurrentBalance, UpdateSourceTrigger=PropertyChanged}"
-                     IsReadOnly="{Binding IsReadOnlyBalanceTextBox}"/>
+            <TextBox MaxLength="250"  Margin="5" Text="{Binding CurrentBalance, UpdateSourceTrigger=PropertyChanged,
+                ValidatesOnNotifyDataErrors=True}" IsReadOnly="{Binding IsReadOnlyBalanceTextBox}" Style="{StaticResource ValidationTooltipStyle}"
+                     PreviewTextInput="CurrentBalanceTextBox_PreviewTextInput" LostFocus="CurrentBalanceTextBox_LostFocus"/>
             <StackPanel Visibility="{Binding IsVisibleActivityAccount, Converter={StaticResource BoolToVis}}" IsEnabled="{Binding IsEnabledActivityAccount}">
                 <CheckBox Content="Счет активен" IsChecked="{Binding IsActive, Mode=TwoWay}" Margin="5" />
             </StackPanel>
         </StackPanel>
-
     </DockPanel>
 </Window>

@@ -3,19 +3,33 @@ using CommunityToolkit.Mvvm.Input;
 using FinTrack.Data;
 using FinTrack.Models;
 using FinTrack.Models.Enums;
+using FinTrack.Services;
+using Microsoft.EntityFrameworkCore;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace FinTrack.ViewModels
 {
-    public partial class AccountEditorViewModel:ObservableObject
+    public partial class AccountEditorViewModel:ObservableObject, INotifyDataErrorInfo
     {
+        private readonly FinTrackContext _context;
+
+        private readonly Account _account;
+
+        private readonly Account _oldAccount;
+
+        private readonly Dictionary<string, List<string>> _errors = new();
+
         [ObservableProperty]
         private string _name;
 
@@ -23,7 +37,7 @@ namespace FinTrack.ViewModels
         private TypeAccount _type;
 
         [ObservableProperty]
-        private decimal _currentBalance;
+        private string _currentBalance;
 
         [ObservableProperty]
         private bool _isActive;
@@ -54,54 +68,82 @@ namespace FinTrack.ViewModels
 
         private bool _isEditMode;
 
-        private readonly Account _account;
+        private void OnErrorsChanged(string propertyName)
+        {
+            ErrorsChanged?.Invoke(this, new DataErrorsChangedEventArgs(propertyName));
+        }
 
-        private readonly FinTrackContext _context;
+        partial void OnNameChanged(string value)
+        {
+            ValidateName();
+        }
 
-        public Array TypeAccounts => Enum.GetValues(typeof(TypeAccount));
+        partial void OnTypeChanged(TypeAccount value)
+        {
+            ValidateType();
+        }
+
+        partial void OnCurrentBalanceChanged(string value)
+        {
+            ValidateCurrentBalance();
+        }
+
+        partial void OnIsActiveChanged(bool value)
+        {
+            _account.IsActive = value;
+        }
+
+        public ObservableCollection<TypeAccount> TypeAccounts { get; } = new();
 
         public event Action<bool>? RequestClose;
+
+        public bool HasErrors => _errors.Any();
+
+        public event EventHandler<DataErrorsChangedEventArgs>? ErrorsChanged;
+
+        public IEnumerable GetErrors(string? propertyName)
+        {
+            if (string.IsNullOrEmpty(propertyName))
+                return _errors.SelectMany(e => e.Value);
+            return _errors.ContainsKey(propertyName)
+                ? _errors[propertyName] : Enumerable.Empty<string>();
+        }
 
         public AccountEditorViewModel(Account? account)
         {
             _context = new FinTrackContext();
+            _account = new Account
+            {
+                UserId = Session.CurrentUserId
+            };
             if (account == null)
             {
-                _account = new Account();
-                ChangeAccessFields(false);
-                IsVisibleEditButtons = false;
-                IsVisibleSaveButtons = true;
-                IsVisibleActivityAccount = false;
-                IsReadOnlyBalanceTextBox = false;
+                SetAccessControl(true);
                 NameWork = "Добавление нового счета";
+                CurrentBalance = "0,00";
             }
             else
             {
-                _account = _context.Accounts.First(c => c.Id == account.Id);
-                Name = account.Name;
-                Type = account.Type;
-                CurrentBalance = account.CurrentBalance;
-                IsActive= account.IsActive;
-                ChangeAccessFields(true);
-                IsVisibleEditButtons = true;
-                IsVisibleSaveButtons = false;
-                IsVisibleActivityAccount = true;
-                IsReadOnlyBalanceTextBox = true;
+                _oldAccount = _context.Accounts.First(c => c.Id == account.Id && c.UserId == Session.CurrentUserId);
+                _account.CopyAccount(_oldAccount);
+                Name = _account.Name;
+                Type = _account.Type;
+                CurrentBalance = _account.CurrentBalance.ToString("F2", CultureInfo.CurrentCulture);
+                IsActive= _account.IsActive;
+                SetAccessControl(false);
                 NameWork = "Редактирование счета";
             }
-
+            LoadTypeAccounts();
         }
 
         [RelayCommand]
         private void Edit()
         {
             _isEditMode = true;
-            ChangeAccessFields(false);
-            IsVisibleEditButtons = true;
-            IsVisibleSaveButtons = true;
-
+            SetAccessControl(true);
         }
 
+        // TODO: ДОРАБОТАТЬ
         [RelayCommand]
         private void Delete()
         {
@@ -117,9 +159,10 @@ namespace FinTrack.ViewModels
             {
                 if (_account != null)
                 {
-                    _context.Accounts.Remove(_account);
+                    _context.Accounts.Remove(_oldAccount);
                     _context.SaveChanges();
                     RequestClose?.Invoke(true);
+                    _context.Dispose();
                 }
             }
         }
@@ -127,58 +170,42 @@ namespace FinTrack.ViewModels
         [RelayCommand]
         private void Save()
         {
-            if (Name != null && CurrentBalance >=0)
+            ValidateName();
+            ValidateType();
+            ValidateCurrentBalance();
+
+            if (HasErrors)
             {
+                MessageBox.Show("Проверьте ошибки перед сохранением.");
+                return;
+            }
 
-                if (_isEditMode)
-                {
-                    if (_account.Name != Name)
-                    {
-                        _account.Name = Name;
-                    }
-                    if (_account.Type != Type)
-                    {
-                        _account.Type = Type;
-                    }
-                    if (_account.CurrentBalance != CurrentBalance)
-                    {
-                        _account.CurrentBalance = CurrentBalance;
-                    }
-                    if (_account.IsActive != IsActive)
-                    {
-                        _account.IsActive = IsActive;
-                    }
-                    _context.Accounts.Update(_account);
-                }
-                else
-                {
-                    var account = _context.Accounts.FirstOrDefault(u => u.Name == Name && u.Type == Type);
-
-                    if (account != null)
-                    {
-                        MessageBox.Show("Такой счет уже существует.");
-                        return;
-                    }
-                    else
-                    {
-                        var newAccount = new Account(Session.CurrentUser.Id, Name, Type, CurrentBalance);
-                        _context.Accounts.Add(newAccount);
-                    }
-                }
-                _context.SaveChanges();
-                RequestClose?.Invoke(true);
+            if (_isEditMode)
+            {
+                _oldAccount.CopyAccount(_account);
+                _context.Accounts.Update(_oldAccount);
             }
             else
             {
-                MessageBox.Show("Заполните все поля!");
-            }
-        }
+                var account = _context.Accounts
+                    .AsNoTracking()
+                    .FirstOrDefault(u => u.Name == Name && u.Type == Type && u.UserId == Session.CurrentUserId);
 
+                if (account != null)
+                {
+                    MessageBox.Show("Такой счет уже существует.");
+                    return;
+                }
+                _context.Accounts.Add(_account);
+            }
+            _context.SaveChanges();
+            RequestClose?.Invoke(true);
+            _context.Dispose();
+        }
 
         [RelayCommand]
         private void Cancel()
         {
-
             string messageBoxText = "При отмене все введенные изменения не будут сохранены. Продолжить?";
             string caption = "Word Processor";
             MessageBoxButton button = MessageBoxButton.YesNo;
@@ -190,14 +217,117 @@ namespace FinTrack.ViewModels
             if (result == MessageBoxResult.Yes)
             {
                 RequestClose?.Invoke(false);
+                _context.Dispose();
             }
         }
 
-        private void ChangeAccessFields(bool value)
+        private void SetAccessControl(bool isEdit)
         {
-            IsReadOnlyTextBox = value;
-            IsEnabledType = !value;
-            IsEnabledActivityAccount = !value;
+            IsReadOnlyTextBox = !isEdit;
+            IsEnabledType = isEdit;
+            IsEnabledActivityAccount = isEdit;
+            IsVisibleSaveButtons = isEdit;
+            IsVisibleEditButtons = !isEdit;
+
+            if (_oldAccount != null)
+            {
+                IsVisibleActivityAccount = true;
+                IsReadOnlyBalanceTextBox = true;
+                if(_oldAccount.Type==TypeAccount.Финансовая_цель)
+                {
+                    IsEnabledType = false;
+                }
+            }
         }
+
+        private void LoadTypeAccounts()
+        {
+            TypeAccounts.Clear();
+            bool includeFinancialGoal = true;
+            if (_oldAccount != null && _oldAccount.Type!= TypeAccount.Финансовая_цель) 
+            {
+                includeFinancialGoal = false;
+            }
+
+            foreach (var type in Enum.GetValues(typeof(TypeAccount)).Cast<TypeAccount>())
+            {
+                if (!includeFinancialGoal && type == TypeAccount.Финансовая_цель)
+                    continue;
+                TypeAccounts.Add(type);
+            }
+        }
+
+
+        private void ValidateName()
+        {
+            ClearErrors(nameof(Name));
+            if (string.IsNullOrWhiteSpace(Name))
+            {
+                AddError(nameof(Name), "Название счета не должно быть пустым.");
+                return;
+            }
+            if (!ValueValidator.CheckStringInRange(Name, 1, 50))
+            {
+                AddError(nameof(Name), "Длина названия должна быть от 1 до 50 символов.");
+                return;
+            }
+            _account.Name = Name;
+        }
+
+        private void ValidateType()
+        {
+            ClearErrors(nameof(Type));
+            if (!Enum.IsDefined(typeof(TypeAccount), Type))
+            {
+                AddError(nameof(Type), "Выберите корректный тип категории.");
+                return;
+            }
+            _account.Type = Type;
+        }
+
+        private void ValidateCurrentBalance()
+        {
+            ClearErrors(nameof(CurrentBalance));
+            if (string.IsNullOrWhiteSpace(CurrentBalance))
+            {
+                AddError(nameof(CurrentBalance), "Текущий баланс не должен быть пустым.");
+                return;
+            }
+
+            if (!decimal.TryParse(CurrentBalance, out decimal amount))
+            {
+                AddError(nameof(CurrentBalance), "Введите корректное число.");
+                return;
+            }
+
+            if(amount<0)
+            {
+                AddError(nameof(CurrentBalance), "Баланс не может быть отрицательным.");
+                return;
+            }
+            _account.CurrentBalance = amount;
+        }
+
+        private void AddError(string propertyName, string error)
+        {
+            if (!_errors.ContainsKey(propertyName))
+                _errors[propertyName] = new List<string>();
+
+            if (!_errors[propertyName].Contains(error))
+            {
+                _errors[propertyName].Add(error);
+                OnErrorsChanged(propertyName);
+            }
+        }
+
+        private void ClearErrors(string propertyName)
+        {
+            if (_errors.ContainsKey(propertyName))
+            {
+                _errors.Remove(propertyName);
+                OnErrorsChanged(propertyName);
+            }
+        }
+
     }
 }

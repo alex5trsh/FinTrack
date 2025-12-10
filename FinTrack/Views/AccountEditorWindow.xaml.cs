@@ -2,6 +2,7 @@
 using FinTrack.ViewModels;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -31,6 +32,28 @@ namespace FinTrack.Views
                 DialogResult = result;
                 Close();
             };
+        }
+
+        private void CurrentBalanceTextBox_PreviewTextInput(object sender, TextCompositionEventArgs e)
+        {
+            var tb = sender as TextBox;
+
+            string fullText = tb.Text.Insert(tb.SelectionStart, e.Text);
+
+            if (!System.Text.RegularExpressions.Regex.IsMatch(fullText, @"^\d+(?:[,]\d{0,2})?$"))
+            {
+                e.Handled = true;
+            }
+        }
+
+        private void CurrentBalanceTextBox_LostFocus(object sender, RoutedEventArgs e)
+        {
+            var tb = sender as TextBox;
+
+            if (decimal.TryParse(tb.Text, NumberStyles.Any, CultureInfo.CurrentCulture, out decimal value))
+            {
+                tb.Text = value.ToString("N2", CultureInfo.CurrentCulture);
+            }
         }
     }
 }

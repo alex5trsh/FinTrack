@@ -20,13 +20,10 @@ namespace FinTrack.Data
                     "'Накопительный_счет', 'Финансовая_цель')");
 
                 table.HasCheckConstraint("CK_Accounts_CurrentBalance", "CurrentBalance >=0");
-
             });
 
-            // Первичный ключ
             builder.HasKey(u => u.Id);
 
-            // Настройка полей
             builder.Property(u => u.Name)
                 .IsRequired()
                 .HasMaxLength(50);

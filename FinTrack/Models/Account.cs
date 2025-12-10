@@ -11,7 +11,7 @@ namespace FinTrack.Models
 {
     public class Account
     {
-        public int Id { get; set; }
+        public int Id { get; private set; }
 
         public int UserId { get; set; }
 
@@ -26,21 +26,17 @@ namespace FinTrack.Models
         public User? User { get; set; }
 
         public FinancialGoal? FinancialGoal { get; set; }
+        
+        public ICollection<Operation> OperationsFrom { get; set; } = new List<Operation>();
 
-        public ICollection<Operation> OperationsFrom { get; set; }
+        public ICollection<Operation> OperationsTo { get; set; } = new List<Operation>();
 
-        public ICollection<Operation> OperationsTo { get; set; }
+        public ICollection<Budget> Budgets { get; set; } = new List<Budget>();
 
-        public ICollection<Budget> Budgets { get; set; }
-
-        public ICollection<Reminder> Reminders { get; set; }
+        public ICollection<Reminder> Reminders { get; set; } = new List<Reminder>();
 
         public Account()
         {
-            OperationsFrom = new List<Operation>();
-            OperationsTo = new List<Operation>();
-            Budgets = new List<Budget>();
-            Reminders = new List<Reminder>();
         }
 
         public Account(int userId, string name, TypeAccount type, decimal currentBalance)
@@ -49,12 +45,15 @@ namespace FinTrack.Models
             Name = name;
             Type = type;
             CurrentBalance = currentBalance;
-            IsActive = true;
-            OperationsFrom = new List<Operation>();
-            OperationsTo = new List<Operation>();
-            Budgets = new List<Budget>();
-            Reminders = new List<Reminder>();
         }
 
+        public void CopyAccount(Account account)
+        {
+            UserId = account.UserId;
+            Name = account.Name;
+            Type = account.Type;
+            CurrentBalance = account.CurrentBalance;
+            IsActive = account.IsActive;
+        }
     }
 }

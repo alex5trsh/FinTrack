@@ -24,9 +24,7 @@ namespace FinTrack.Data
 
             });
 
-            // Первичный ключ
             builder.HasKey(u => u.Id);
-
 
             builder.Property(u => u.Name)
                     .IsRequired()

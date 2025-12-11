@@ -10,6 +10,20 @@
         Title="FinancialGoalEditorWindow" Height="550" Width="400" ResizeMode="NoResize">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <Style TargetType="Control" x:Key="ValidationTooltipStyle">
+            <Setter Property="BorderBrush" Value="Gray"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="ToolTip" Value="{x:Null}"/>
+            <Style.Triggers>
+                <Trigger Property="Validation.HasError" Value="True">
+                    <Setter Property="BorderBrush" Value="Red"/>
+                    <Setter Property="BorderThickness" Value="2"/>
+                    <Setter Property="ToolTip"
+                     Value="{Binding RelativeSource={RelativeSource Self}, 
+                Path=(Validation.Errors)[0].ErrorContent}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
     </Window.Resources>
     <DockPanel>
         <TextBlock Text="{Binding NameWork, UpdateSourceTrigger=PropertyChanged}"  Margin="5" TextAlignment="Center" FontWeight="Bold" FontSize="16" DockPanel.Dock="Top" />
@@ -29,21 +43,25 @@
         </StackPanel>
         <StackPanel DockPanel.Dock="Left">
             <TextBlock Text="Название"  Margin="5" TextAlignment="Left" />
-            <TextBox MaxLength="250"  Margin="5" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
-                     IsReadOnly="{Binding IsReadOnlyTextBox}"/>
+            <TextBox MaxLength="250"  Margin="5" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
+                     IsReadOnly="{Binding IsReadOnlyTextBox}" Style="{StaticResource ValidationTooltipStyle}"/>
             <TextBlock Text="Дата начала"  Margin="5" TextAlignment="Left" />
-            <DatePicker Margin="5" SelectedDate="{Binding DateOfStart, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsEnabledDateOfStart}"/>
+            <DatePicker Margin="5" SelectedDate="{Binding DateOfStart, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
+                        IsEnabled="{Binding IsEnabledDateOfStart}" Style="{StaticResource ValidationTooltipStyle}"/>
             <TextBlock Text="Дата окончания"  Margin="5" TextAlignment="Left" />
-            <DatePicker Margin="5" SelectedDate="{Binding DateOfEnd, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsEnabledComboBox}"/>
+            <DatePicker Margin="5" SelectedDate="{Binding DateOfEnd, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" 
+                        IsEnabled="{Binding IsEnabledComboBox}" Style="{StaticResource ValidationTooltipStyle}"/>
             <TextBlock Text="Сумма"  Margin="5" TextAlignment="Left" />
-            <TextBox MaxLength="250"  Margin="5" Text="{Binding Sum, UpdateSourceTrigger=PropertyChanged}" 
-                     IsReadOnly="{Binding IsReadOnlyTextBox}" PreviewTextInput="SumTextBox_PreviewTextInput" LostFocus="SumTextBox_LostFocus"/>
+            <TextBox MaxLength="250"  Margin="5" Text="{Binding Sum, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" 
+                     IsReadOnly="{Binding IsReadOnlyTextBox}" PreviewTextInput="SumTextBox_PreviewTextInput" LostFocus="SumTextBox_LostFocus"
+                     Style="{StaticResource ValidationTooltipStyle}"/>
             <TextBlock Text="Статус"  Margin="5" TextAlignment="Left" Visibility="{Binding IsVisibleStatus, Converter={StaticResource BoolToVis}}"/>
-            <ComboBox Margin="5" ItemsSource="{Binding Statuses}" SelectedItem="{Binding Status, UpdateSourceTrigger=PropertyChanged }" 
-            Visibility="{Binding IsVisibleStatus, Converter={StaticResource BoolToVis}}" IsEnabled="{Binding IsEnabledComboBox}"/>
+            <ComboBox Margin="5" ItemsSource="{Binding Statuses}" SelectedItem="{Binding Status, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True }" 
+            Visibility="{Binding IsVisibleStatus, Converter={StaticResource BoolToVis}}" IsEnabled="{Binding IsEnabledComboBox}"
+                      Style="{StaticResource ValidationTooltipStyle}"/>
             <TextBlock Text="Описание"  Margin="5" TextAlignment="Left" />
-            <TextBox MaxLength="250" Height="40" Margin="5" Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" 
-             IsReadOnly="{Binding IsReadOnlyTextBox}"/>
+            <TextBox MaxLength="250" Height="40" Margin="5" Text="{Binding Description, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" 
+             IsReadOnly="{Binding IsReadOnlyTextBox}" Style="{StaticResource ValidationTooltipStyle}"/>
             <StackPanel Orientation="Horizontal" Visibility="{Binding IsVisibleStatus, Converter={StaticResource BoolToVis}}" Margin="5">
                 <TextBlock Text="Прикрепленный счет: " TextAlignment="Left" />
                 <TextBlock Text="{Binding Account.Name, UpdateSourceTrigger=PropertyChanged}" IsEnabled="False"/>

@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using FinTrack.Data;
 using FinTrack.Models;
 using FinTrack.Models.Enums;
+using FinTrack.Services;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections;
@@ -327,7 +328,6 @@ namespace FinTrack.ViewModels
             _budget.Account = Account;
         }
 
-        //TODO: добавить валидатор
         private void ValidateStartOfPeriod()
         {
             ClearErrors(nameof(StartOfPeriod));
@@ -336,7 +336,7 @@ namespace FinTrack.ViewModels
                 AddError(nameof(StartOfPeriod), "Введите дату начала.");
                 return;
             }
-            if (EndOfPeriod != default && StartOfPeriod >= EndOfPeriod)
+            if (EndOfPeriod != default && ValueValidator.CheckStartAndEndDates(StartOfPeriod, EndOfPeriod))
             {
                 AddError(nameof(StartOfPeriod), "Начало периода не может быть больше конца периода.");
                 return;
@@ -344,7 +344,6 @@ namespace FinTrack.ViewModels
             _budget.StartOfPeriod = StartOfPeriod;
         }
 
-        //TODO: добавить валидатор
         private void ValidateEndOfPeriod()
         {
             ClearErrors(nameof(EndOfPeriod));
@@ -353,7 +352,7 @@ namespace FinTrack.ViewModels
                 AddError(nameof(StartOfPeriod), "Введите дату окончания.");
                 return;
             }
-            if (StartOfPeriod != default && EndOfPeriod <= StartOfPeriod)
+            if (StartOfPeriod != default && ValueValidator.CheckStartAndEndDates(StartOfPeriod, EndOfPeriod))
             {
                 AddError(nameof(EndOfPeriod), "Конец периода не может быть меньше начала периода.");
                 return;
@@ -376,7 +375,7 @@ namespace FinTrack.ViewModels
                 return;
             }
 
-            if (limit < 0)
+            if (ValueValidator.CheckNumberInRange(limit, 0, decimal.MaxValue))
             {
                 AddError(nameof(LimitAmount), "Лимит не может быть отрицательным.");
                 return;

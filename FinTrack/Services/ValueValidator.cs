@@ -19,5 +19,29 @@ namespace FinTrack.Services
                 return false;
             }
         }
+
+        public static bool CheckStartAndEndDates(DateTime StartDate, DateTime EndDate)
+        {
+            if (StartDate.Date < EndDate.Date)
+            {
+                return true;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        public static bool CheckNumberInRange(decimal value,decimal minValue, decimal maxValue)
+        {
+            if (value>minValue && value<maxValue)
+            {
+                return true;
+            }
+            else
+            {
+                return false;
+            }
+        }
     }
 }

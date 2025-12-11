@@ -20,6 +20,18 @@ namespace FinTrack.Services
             }
         }
 
+        public static bool CheckStringToMaxLength(string value, int max)
+        {
+            if (value.Length <= max)
+            {
+                return true;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
         public static bool CheckStartAndEndDates(DateTime StartDate, DateTime EndDate)
         {
             if (StartDate.Date < EndDate.Date)

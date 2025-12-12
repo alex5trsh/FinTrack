@@ -20,8 +20,6 @@ namespace FinTrack.Data
 
                 table.HasCheckConstraint("CK_Reminders_AccountOrCategory", "(AccountId IS NOT NULL OR CategoryId IS NOT NULL)");
 
-                table.HasCheckConstraint("CK_Reminders_Date", "Date(Date) > DATE('now','localtime')");
-
                 table.HasCheckConstraint("CK_Reminders_Time", "time(Time) >= time('06:00') AND time(Time) <='23:00'");
 
             });

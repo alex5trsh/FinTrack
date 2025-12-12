@@ -1,0 +1,96 @@
+﻿<Page x:Class="FinTrack.Views.RemindersPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:FinTrack.Views" 
+      xmlns:viewmodels="clr-namespace:FinTrack.ViewModels" 
+      d:DataContext="{d:DesignInstance Type=viewmodels:RemindersViewModel}"
+      xmlns:i="http://schemas.microsoft.com/xaml/behaviors" 
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="RemindersPage">
+
+    <DockPanel>
+        <Grid DockPanel.Dock="Top">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*"></ColumnDefinition>
+                <ColumnDefinition Width="*"></ColumnDefinition>
+            </Grid.ColumnDefinitions>
+            <TextBox Grid.Column="0" MaxLength="50"  Margin="5" Text="{Binding FindReminder, UpdateSourceTrigger=PropertyChanged }"/>
+            <Button Grid.Column="1" Margin="5" Content="Добавить напоминание" Command="{Binding AddReminderCommand}"  />
+        </Grid>
+        <Expander DockPanel.Dock="Bottom" Header="Фильтры" Margin="5" IsEnabled="True">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2.5*"></ColumnDefinition>
+                    <ColumnDefinition Width="1.5*"></ColumnDefinition>
+                    <ColumnDefinition Width="2*"></ColumnDefinition>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock  Grid.Column="0" Text="Фильтр по датам:" TextAlignment="Left" Margin="5"/>
+                    <StackPanel Grid.Column="0" Orientation="Horizontal"  Margin="5">
+                        <DatePicker SelectedDate="{Binding StartDateFilter, UpdateSourceTrigger=PropertyChanged}" SelectedDateFormat="Short"
+                             Width="120" />
+                        <TextBlock Text=" - "/>
+                        <DatePicker SelectedDate="{Binding EndDateFilter, UpdateSourceTrigger=PropertyChanged}" SelectedDateFormat="Short"
+                             Width="120"/>
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="1">
+                    <TextBlock Text="Фильтр по категории:" Margin="5" TextAlignment="Left" />
+                    <ComboBox ItemsSource="{Binding Categories}" DisplayMemberPath="FullName"
+                       SelectedItem="{Binding SelectedCategoryFilter, UpdateSourceTrigger=PropertyChanged }" Width="130"
+                      HorizontalAlignment="Left" Margin="5" />
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock  Text="Фильтр по счету:" Margin="5" TextAlignment="Left" />
+                    <ComboBox ItemsSource="{Binding Accounts}" DisplayMemberPath="Name" 
+                       SelectedItem="{Binding SelectedAccountFilter, UpdateSourceTrigger=PropertyChanged }" Width="130"
+                       HorizontalAlignment="Left" Margin="5" />
+                </StackPanel>
+            </Grid>
+            </Expander>
+            <ListView DockPanel.Dock="Right" ItemsSource="{Binding Reminders}" SelectedItem="{Binding SelectedReminder, Mode=TwoWay}" 
+    Margin="5" HorizontalContentAlignment="Stretch">
+
+                <i:Interaction.Triggers>
+                    <i:EventTrigger EventName="MouseDoubleClick">
+                        <i:InvokeCommandAction 
+                     Command="{Binding EditReminderCommand}"
+                     CommandParameter="{Binding SelectedReminder}" />
+                    </i:EventTrigger>
+                </i:Interaction.Triggers>
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem">
+                    <Setter Property="Background" Value="White"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsComplete}" Value="True">
+                            <Setter Property="Background" Value="#DADADA"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsComplete}" Value="False">
+                            <Setter Property="Background" Value="#E0F1E0"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </ListView.ItemContainerStyle>
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Margin="5">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding FullName}" FontWeight="Bold" FontSize="14"/>
+                            <TextBlock Text=": " FontSize="14"/>
+                            <TextBlock Text="{Binding Type}" FontWeight="Bold" FontSize="14"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding Text}"  FontSize="14"/>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Date, StringFormat={} {0:dd.MM.yyyy}}" FontSize="14"/>
+                            <TextBlock Text=": " FontSize="14"/>
+                            <TextBlock Text="{Binding Time, StringFormat={} {0:hh\\:mm}}" FontSize="14"/>
+                        </StackPanel>
+                    </StackPanel>
+                </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+    </DockPanel>
+</Page>

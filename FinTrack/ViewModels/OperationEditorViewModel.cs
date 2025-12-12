@@ -8,8 +8,10 @@ using FinTrack.Services;
 using FinTrack.Views;
 using Microsoft.EntityFrameworkCore;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Diagnostics.Contracts;
 using System.Globalization;
 using System.Linq;
@@ -20,15 +22,19 @@ using Operation = FinTrack.Models.Operation;
 
 namespace FinTrack.ViewModels
 {
-    public partial class OperationEditorViewModel:ObservableObject
+    public partial class OperationEditorViewModel:ObservableObject, INotifyDataErrorInfo
     {
         private readonly FinTrackContext _context;
 
         private readonly OperationService _operationService;
 
+        private readonly OperationCheckService _operationCheckService;
+
         private readonly Operation _operation;
 
         private readonly Operation _oldOperation;
+
+        private readonly Dictionary<string, List<string>> _errors = new();
 
         [ObservableProperty]
         private DateTime _date;
@@ -77,47 +83,44 @@ namespace FinTrack.ViewModels
 
         private bool _isEditMode;
 
+        private void OnErrorsChanged(string propertyName)
+        {
+            ErrorsChanged?.Invoke(this, new DataErrorsChangedEventArgs(propertyName));
+        }
+
         partial void OnDateChanged(DateTime value)
         {
-            _operation.Date = value;
+            ValidateDate();
         }
         partial void OnTypeChanged(TypeOperation value)
         {
-            _operation.Type = value;
+            ValidateType();
             SetAccountsVisibilityByType();
         }
 
         partial void OnCategoryChanged(Category? value)
         {
-            _operation.CategoryId = value?.Id;
-            _operation.Category = value;
+            ValidateCategory();
         }
 
         partial void OnAccountFromChanged(Account? value)
         {
-            _operation.AccountFromId = value?.Id;
-            _operation.AccountFrom = value;
-            UpdateAccountToList();
+            ValidateAccountFrom();
         }
 
         partial void OnAccountToChanged(Account? value)
         {
-            _operation.AccountToId = value?.Id;
-            _operation.AccountTo = value;
+            ValidateAccountTo();
         }
 
         partial void OnSumChanged(string value)
         {
-
-            if(decimal.TryParse(value, out decimal d))
-            {
-                _operation.Sum = d;
-            }         
+            ValidateSum();                  
         }
 
         partial void OnDescriptionChanged(string? value)
         {
-            _operation.Description = value;
+            ValidateDescription();
         }
 
         public ObservableCollection<Category> Categories { get; } = new ObservableCollection<Category>();
@@ -130,12 +133,27 @@ namespace FinTrack.ViewModels
 
         public event Action<bool>? RequestClose;
 
+        public bool HasErrors => _errors.Any();
+
+        public event EventHandler<DataErrorsChangedEventArgs>? ErrorsChanged;
+
+        public IEnumerable GetErrors(string? propertyName)
+        {
+            if (string.IsNullOrEmpty(propertyName))
+                return _errors.SelectMany(e => e.Value);
+            return _errors.ContainsKey(propertyName)
+                ? _errors[propertyName] : Enumerable.Empty<string>();
+        }
+
         public OperationEditorViewModel(Operation? operation)
         {
             _context = new FinTrackContext();
             _operationService = new OperationService(_context);
-            _operation = new Operation();
-            _operation.UserId=Session.CurrentUser.Id;
+            _operationCheckService = new OperationCheckService(_context);
+            _operation = new Operation
+            {
+                UserId = Session.CurrentUserId
+            };
             if (operation == null)
             { 
                 Date= DateTime.Now;
@@ -145,14 +163,14 @@ namespace FinTrack.ViewModels
             }
             else
             {
-                _oldOperation = _context.Operations.AsNoTracking().First(o => o.Id == operation.Id);
+                _oldOperation = _context.Operations.First(o => o.UserId == Session.CurrentUserId && o.Id == operation.Id);
                 _operation.CopyOperation(operation);
                 SetAccessControl(false);
                 Date = _operation.Date;
                 Type= _operation.Type;
-                Category= _context.Categories.FirstOrDefault(c => c.Id == operation.CategoryId);
-                AccountFrom = _context.Accounts.FirstOrDefault(c => c.Id == operation.AccountFromId);
-                AccountTo = _context.Accounts.FirstOrDefault(c => c.Id == operation.AccountToId);
+                Category= _context.Categories.FirstOrDefault(c => c.UserId == Session.CurrentUserId && c.Id == operation.CategoryId);
+                AccountFrom = _context.Accounts.FirstOrDefault(c => c.UserId == Session.CurrentUserId && c.Id == operation.AccountFromId);
+                AccountTo = _context.Accounts.FirstOrDefault(c => c.UserId == Session.CurrentUserId && c.Id == operation.AccountToId);
                 Sum = _operation.Sum.ToString("F2", CultureInfo.CurrentCulture);
                 Description = _operation.Description;
                 NameWork = "Редактирование операции";
@@ -181,25 +199,31 @@ namespace FinTrack.ViewModels
 
             if (result == MessageBoxResult.Yes)
             {
-                    _operationService.DeleteOperation(_oldOperation);
-                    RequestClose?.Invoke(true);         
+                _operationService.DeleteOperation(_oldOperation);
+                RequestClose?.Invoke(true);
+                _context.Dispose();
             }
         }
 
         [RelayCommand]
         private void Save()
         {
-            if (Sum == null)
+
+            ValidateDate();
+            ValidateType();
+            ValidateCategory();
+            ValidateAccountFrom();
+            ValidateAccountTo();
+            ValidateSum();
+            ValidateDescription();
+
+
+            if (HasErrors)
             {
-                MessageBox.Show("Заполните поле суммы!");
+                MessageBox.Show("Проверьте ошибки перед сохранением.");
                 return;
             }
 
-            if(Date > DateTime.Now)
-            {
-                MessageBox.Show("Дата операции не может быть в будущем");
-                return;
-            }
             bool success;
             if (_isEditMode)
             {
@@ -207,13 +231,6 @@ namespace FinTrack.ViewModels
             }
             else
             {
-                if(Type==TypeOperation.Доход && AccountTo==null && Category == null
-                    || Type == TypeOperation.Расход && AccountFrom == null && Category == null
-                    || Type == TypeOperation.Перевод && AccountFrom == null && AccountTo == null)
-                {
-                    MessageBox.Show("Заполните все поля!");
-                    return;
-                }
                 success = _operationService.AddOperation(_operation);
             }
             if(!success)
@@ -221,7 +238,9 @@ namespace FinTrack.ViewModels
                 MessageBox.Show("Недостаточно денег на счету.");
                 return;
             }
+            _operationCheckService.ApplyRules(_operation);
             RequestClose?.Invoke(true);
+            _context.Dispose();
         }
 
         [RelayCommand]
@@ -238,6 +257,7 @@ namespace FinTrack.ViewModels
             if (result == MessageBoxResult.Yes)
             {
                 RequestClose?.Invoke(false);
+                _context.Dispose();
             }
         }
 
@@ -322,6 +342,144 @@ namespace FinTrack.ViewModels
                 {
                     AccountsTo.Add(account);
                 }
+            }
+        }
+
+        private void ValidateDate()
+        {
+            ClearErrors(nameof(Date));
+            if (Date.Date > DateTime.Today.Date)
+            {
+                AddError(nameof(Date), "Дата операции не должна быть больше сегодняшей даты.");
+            }
+            _operation.Date = Date;
+        }
+
+        private void ValidateType()
+        {
+            ClearErrors(nameof(Type));
+            if (!Enum.IsDefined(typeof(TypeOperation), Type))
+            {
+                AddError(nameof(Type), "Выберите корректный тип операции.");
+                return;
+            }
+            _operation.Type = Type;
+        }
+
+        private void ValidateCategory()
+        {
+            ClearErrors(nameof(Category));
+            if (Type == TypeOperation.Доход && Category == null)
+            {
+                AddError(nameof(Category), "У операции с типом Доход должна быть указана категория.");
+            }
+            if (Type == TypeOperation.Расход && Category == null)
+            {
+                AddError(nameof(Category), "У операции с типом Расход должна быть указана категория.");
+            }
+            if (Type == TypeOperation.Перевод && Category != null)
+            {
+                AddError(nameof(Category), "У операции с типом Перевод не должна быть указана категория.");
+            }
+
+            _operation.CategoryId = Category?.Id;
+            _operation.Category = Category;
+        }
+
+        private void ValidateAccountFrom()
+        {
+            ClearErrors(nameof(AccountFrom));
+            if(Type == TypeOperation.Доход && AccountFrom!=null)
+            {
+                AddError(nameof(AccountFrom), "У операции с типом Доход не должно быть счета откуда.");
+            }
+            if (Type == TypeOperation.Расход && AccountFrom == null)
+            {
+                AddError(nameof(AccountFrom), "У операции с типом Расход должен быть счет откуда.");
+            }
+            if (Type == TypeOperation.Перевод && AccountFrom == null)
+            {
+                AddError(nameof(AccountFrom), "У операции с типом Перевод должен быть счет откуда.");
+            }
+
+            _operation.AccountFromId = AccountFrom?.Id;
+            _operation.AccountFrom = AccountFrom;
+            UpdateAccountToList();
+        }
+
+        private void ValidateAccountTo()
+        {
+            ClearErrors(nameof(AccountTo));
+            if (Type == TypeOperation.Доход && AccountTo == null)
+            {
+                AddError(nameof(AccountTo), "У операции с типом Доход должен быть счет куда.");
+            }
+            if (Type == TypeOperation.Расход && AccountTo != null)
+            {
+                AddError(nameof(AccountTo), "У операции с типом Расход не должно быть счета куда.");
+            }
+            if (Type == TypeOperation.Перевод && AccountTo == null)
+            {
+                AddError(nameof(AccountTo), "У операции с типом Перевод должен быть счет куда.");
+            }
+
+            _operation.AccountToId = AccountTo?.Id;
+            _operation.AccountTo = AccountTo;
+        }
+
+        private void ValidateSum()
+        {
+            ClearErrors(nameof(Sum));
+            if (string.IsNullOrWhiteSpace(Sum))
+            {
+                AddError(nameof(Sum), "Сумма не должна быть пустой.");
+                return;
+            }
+
+            if (!decimal.TryParse(Sum, out decimal sum))
+            {
+                AddError(nameof(Sum), "Введите корректное число.");
+                return;
+            }
+
+            if (!ValueValidator.CheckNumberInRange(sum, 0, decimal.MaxValue))
+            {
+                AddError(nameof(Sum), "Сумма не может быть отрицательной.");
+                return;
+            }
+
+            _operation.Sum = sum;
+        }
+
+        private void ValidateDescription()
+        {
+            ClearErrors(nameof(Description));
+            if (Description != null && !ValueValidator.CheckStringToMaxLength(Description, 500))
+            {
+                AddError(nameof(Description), "Описание не может быть более 500 символов.");
+                return;
+            }
+            _operation.Description = Description;
+        }
+
+        private void AddError(string propertyName, string error)
+        {
+            if (!_errors.ContainsKey(propertyName))
+                _errors[propertyName] = new List<string>();
+
+            if (!_errors[propertyName].Contains(error))
+            {
+                _errors[propertyName].Add(error);
+                OnErrorsChanged(propertyName);
+            }
+        }
+
+        private void ClearErrors(string propertyName)
+        {
+            if (_errors.ContainsKey(propertyName))
+            {
+                _errors.Remove(propertyName);
+                OnErrorsChanged(propertyName);
             }
         }
     }

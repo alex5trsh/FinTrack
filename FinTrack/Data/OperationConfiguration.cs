@@ -26,8 +26,6 @@ namespace FinTrack.Data
                 table.HasCheckConstraint("CK_Operations_Accounts", "AccountFromId <> AccountToId");
 
                 table.HasCheckConstraint("CK_Operations_Sum", "[Sum] >0");
-
-                table.HasCheckConstraint("CK_Operations_Date", "Date <= DATE('now', 'localtime')");
             });
 
             builder.HasKey(u => u.Id);

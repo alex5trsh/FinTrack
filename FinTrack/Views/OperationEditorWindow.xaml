@@ -10,6 +10,20 @@
         Title="OperationEditorWindow" Height="500" Width="400" ResizeMode="NoResize">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <Style TargetType="Control" x:Key="ValidationTooltipStyle">
+            <Setter Property="BorderBrush" Value="Gray"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="ToolTip" Value="{x:Null}"/>
+            <Style.Triggers>
+                <Trigger Property="Validation.HasError" Value="True">
+                    <Setter Property="BorderBrush" Value="Red"/>
+                    <Setter Property="BorderThickness" Value="2"/>
+                    <Setter Property="ToolTip"
+                Value="{Binding RelativeSource={RelativeSource Self}, 
+                        Path=(Validation.Errors)[0].ErrorContent}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
     </Window.Resources>
     <DockPanel>
         <TextBlock Text="{Binding NameWork, UpdateSourceTrigger=PropertyChanged}"  Margin="5" TextAlignment="Center" FontWeight="Bold" FontSize="16" DockPanel.Dock="Top" />
@@ -24,31 +38,37 @@
         Visibility="{Binding IsVisibleSaveButtons, Converter={StaticResource BoolToVis}}" />
         </Grid>
         <StackPanel DockPanel.Dock="Right">
-            <Button Margin="5" Content="Редактировать" Command="{Binding EditCommand}" Visibility="{Binding IsVisibleEditButtons, Converter={StaticResource BoolToVis}}" />
-            <Button Margin="5" Content="Удалить" Command="{Binding DeleteCommand}" Visibility="{Binding IsVisibleEditButtons, Converter={StaticResource BoolToVis}}"/>
+            <Button Margin="5" Content="Редактировать" Command="{Binding EditCommand}" Visibility="{Binding IsVisibleEditButtons, Converter={StaticResource BoolToVis}}" 
+                    Width="90"/>
+            <Button Margin="5" Content="Удалить" Command="{Binding DeleteCommand}" Visibility="{Binding IsVisibleEditButtons, Converter={StaticResource BoolToVis}}"
+                    Width="90"/>
         </StackPanel>
         <StackPanel DockPanel.Dock="Left">
             <TextBlock Text="Тип"  Margin="5" TextAlignment="Left" />
-            <ComboBox Margin="5" ItemsSource="{Binding TypeOperations}" SelectedItem="{Binding Type, UpdateSourceTrigger=PropertyChanged }" 
-      IsEnabled="{Binding IsEnabledComboBox}"/>
+            <ComboBox Margin="5" ItemsSource="{Binding TypeOperations}" SelectedItem="{Binding Type, UpdateSourceTrigger=PropertyChanged, 
+                ValidatesOnNotifyDataErrors=True }" IsEnabled="{Binding IsEnabledComboBox}" Style="{StaticResource ValidationTooltipStyle}"/>
             <TextBlock Text="Дата"  Margin="5" TextAlignment="Left" />
-            <DatePicker Margin="5" SelectedDate="{Binding Date, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsEnabledComboBox}"/>
+            <DatePicker Margin="5" SelectedDate="{Binding Date, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" 
+                        IsEnabled="{Binding IsEnabledComboBox}" Style="{StaticResource ValidationTooltipStyle}"/>
             <TextBlock Text="Категория"  Margin="5" TextAlignment="Left" Visibility="{Binding IsVisibleCategory, Converter={StaticResource BoolToVis}}"/>
-            <ComboBox Margin="5" ItemsSource="{Binding Categories}" DisplayMemberPath="FullName" SelectedItem="{Binding Category, UpdateSourceTrigger=PropertyChanged }" 
-                      IsEnabled="{Binding IsEnabledComboBox}" Visibility="{Binding IsVisibleCategory, Converter={StaticResource BoolToVis}}"/>
+            <ComboBox Margin="5" ItemsSource="{Binding Categories}" DisplayMemberPath="FullName" SelectedItem="{Binding Category, UpdateSourceTrigger=PropertyChanged,
+                ValidatesOnNotifyDataErrors=True}" IsEnabled="{Binding IsEnabledComboBox}" Visibility="{Binding IsVisibleCategory, 
+                Converter={StaticResource BoolToVis}}" Style="{StaticResource ValidationTooltipStyle}"/>
             <TextBlock Text="Откуда"  Margin="5" TextAlignment="Left" Visibility="{Binding IsVisibleAccountFrom, Converter={StaticResource BoolToVis}}"/>
-            <ComboBox Margin="5" ItemsSource="{Binding AccountsFrom}" DisplayMemberPath="Name" SelectedItem="{Binding AccountFrom, UpdateSourceTrigger=PropertyChanged }" 
-      IsEnabled="{Binding IsEnabledComboBox}" Visibility="{Binding IsVisibleAccountFrom, Converter={StaticResource BoolToVis}}"/>
+            <ComboBox Margin="5" ItemsSource="{Binding AccountsFrom}" DisplayMemberPath="Name" SelectedItem="{Binding AccountFrom, UpdateSourceTrigger=PropertyChanged,
+                ValidatesOnNotifyDataErrors=True }" IsEnabled="{Binding IsEnabledComboBox}" Visibility="{Binding IsVisibleAccountFrom, 
+                Converter={StaticResource BoolToVis}}" Style="{StaticResource ValidationTooltipStyle}"/>
             <TextBlock Text="Куда"  Margin="5" TextAlignment="Left" Visibility="{Binding IsVisibleAccountTo, Converter={StaticResource BoolToVis}}"/>
-            <ComboBox Margin="5" ItemsSource="{Binding AccountsTo}" DisplayMemberPath="Name" SelectedItem="{Binding AccountTo, UpdateSourceTrigger=PropertyChanged }" 
-      IsEnabled="{Binding IsEnabledComboBox}" Visibility="{Binding IsVisibleAccountTo, Converter={StaticResource BoolToVis}}"/>
+            <ComboBox Margin="5" ItemsSource="{Binding AccountsTo}" DisplayMemberPath="Name" SelectedItem="{Binding AccountTo, UpdateSourceTrigger=PropertyChanged, 
+                ValidatesOnNotifyDataErrors=True}" IsEnabled="{Binding IsEnabledComboBox}" Visibility="{Binding IsVisibleAccountTo,
+                Converter={StaticResource BoolToVis}}" Style="{StaticResource ValidationTooltipStyle}"/>
             <TextBlock Text="Сумма" Margin="5" TextAlignment="Left" />
-            <TextBox MaxLength="250"  Margin="5" Text="{Binding Sum, UpdateSourceTrigger=PropertyChanged}" 
-                 IsReadOnly="{Binding IsReadOnlyTextBox}" PreviewTextInput="SumTextBox_PreviewTextInput" LostFocus="SumTextBox_LostFocus"/>
+            <TextBox MaxLength="250"  Margin="5" Text="{Binding Sum, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" 
+                 IsReadOnly="{Binding IsReadOnlyTextBox}" PreviewTextInput="SumTextBox_PreviewTextInput" LostFocus="SumTextBox_LostFocus"
+                     Style="{StaticResource ValidationTooltipStyle}"/>
             <TextBlock Text="Описание"  Margin="5" TextAlignment="Left" />
-            <TextBox MaxLength="250" Height="40" Margin="5" Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" 
-                 IsReadOnly="{Binding IsReadOnlyTextBox}"/>
+            <TextBox MaxLength="250" Height="40" Margin="5" Text="{Binding Description, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" 
+                 IsReadOnly="{Binding IsReadOnlyTextBox}" Style="{StaticResource ValidationTooltipStyle}"/>
         </StackPanel>
-
     </DockPanel>
 </Window>

@@ -4,7 +4,10 @@ using CommunityToolkit.Mvvm.Input;
 using FinTrack.Data;
 using FinTrack.Models;
 using FinTrack.Models.Enums;
+using FinTrack.Services;
 using FinTrack.Views;
+using LiveChartsCore;
+using LiveChartsCore.SkiaSharpView;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -19,29 +22,13 @@ namespace FinTrack.ViewModels
 {
     public partial class OperationsViewModel:ObservableObject
     {
+        private readonly ReportService _reportService;
+
+        [ObservableProperty]
+        private ObservableCollection<ISeries> _pieSeries = new ObservableCollection<ISeries>();
+
         [ObservableProperty]
         private Operation _selectedOperation;
-
-        [ObservableProperty]
-        private DateTime _date;
-
-        [ObservableProperty]
-        private TypeOperation _type;
-
-        [ObservableProperty]
-        private Category _category;
-
-        [ObservableProperty]
-        private Account _accountFrom;
-
-        [ObservableProperty]
-        private Account _accountTo;
-
-        [ObservableProperty]
-        private decimal _sum;
-
-        [ObservableProperty]
-        private string _description;
 
         [ObservableProperty]
         private string _selectedTypeFilter = "All";
@@ -63,8 +50,6 @@ namespace FinTrack.ViewModels
 
         [ObservableProperty]
         private Account _selectedAccountFilter;
-
-        private FinTrackContext _context;
 
         partial void OnSelectedTypeFilterChanged(string value) => ApplyFilter();
 
@@ -90,6 +75,8 @@ namespace FinTrack.ViewModels
         {
             LoadOperations();
             LoadFilterCollections();
+            _reportService = new ReportService(new FinTrackContext());
+            LoadPieChart();
         }
 
         [RelayCommand]
@@ -104,6 +91,7 @@ namespace FinTrack.ViewModels
             if (operationEditorWindow.ShowDialog() == true)
             {
                 LoadOperations();
+                LoadPieChart();
             }
         }
 
@@ -115,14 +103,16 @@ namespace FinTrack.ViewModels
             if (operationEditorWindow.ShowDialog() == true)
             {
                 LoadOperations();
+                LoadPieChart();
             }
         }
 
         private void LoadOperations()
         {
-            _context = new FinTrackContext();
+            using var context = new FinTrackContext();
             Operations.Clear();
-            var operations = _context.Operations
+            var operations = context.Operations
+                .Where(c => c.UserId == Session.CurrentUserId)
                 .Include(c => c.Category)
                 .ThenInclude(n => n.ParentCategory)
                 .Include(b=> b.AccountFrom)
@@ -137,12 +127,11 @@ namespace FinTrack.ViewModels
 
         private void LoadFilterCollections()
         {
+            using var context = new FinTrackContext();
             Categories.Clear();
-            var noCategory = new Category();
-            noCategory.Name = "Все категории";
-            noCategory.Id = -1;
+            var noCategory = new Category { Name = "Все категории" };
             Categories.Add(noCategory);
-            var categories = _context.Categories.Where(n => n.ParentCategoryId == null).ToList();
+            var categories = context.Categories.Where(n => n.UserId == Session.CurrentUserId && n.ParentCategoryId == null).ToList();
             foreach (var category in categories)
             {
                 Categories.Add(category);
@@ -151,11 +140,9 @@ namespace FinTrack.ViewModels
             SelectedCategoryFilter= noCategory;
 
             Accounts.Clear();
-            var noAccount = new Account();
-            noAccount.Name = "Все счета";
-            noAccount.Id = -1;
+            var noAccount = new Account { Name = "Все счета" };
             Accounts.Add(noAccount);
-            var accounts = _context.Accounts.ToList();
+            var accounts = context.Accounts.Where(c => c.UserId == Session.CurrentUserId && c.IsActive==true).ToList();
             foreach (var account in accounts)
             {
                 Accounts.Add(account);
@@ -166,7 +153,8 @@ namespace FinTrack.ViewModels
 
         private void ApplyFilter()
         {
-            var query = _context.Operations.AsQueryable();
+            using var context = new FinTrackContext();
+            var query = context.Operations.Where(c => c.UserId == Session.CurrentUserId).AsQueryable();
 
             switch (SelectedTypeFilter)
             {
@@ -186,6 +174,17 @@ namespace FinTrack.ViewModels
                 query = query.Where(c => c.Date.Date >= StartDateFilter.Date && c.Date.Date<=EndDateFilter.Date);
             }
 
+            if (StartDateFilter != default || EndDateFilter != default)
+            {
+                var start = StartDateFilter == default
+                    ? DateTime.MinValue
+                    : StartDateFilter.Date;
+                var end = EndDateFilter == default
+                    ? DateTime.MinValue
+                    : EndDateFilter.Date;
+                query = query.Where(c => c.Date.Date <= end && c.Date.Date >= start);
+            }
+
             if (decimal.TryParse(MinSumFilter, out decimal MinSumDecimal))
             {
                 query = query.Where(c => c.Sum >= MinSumDecimal);
@@ -193,20 +192,16 @@ namespace FinTrack.ViewModels
 
             if (decimal.TryParse(MaxSumFilter, out decimal MaxSumDecimal))
             {
-                if (MaxSumDecimal < MinSumDecimal)
-                {
-                    return;
-                }
                 query = query.Where(c => c.Sum <= MaxSumDecimal);
             }
 
-            if(SelectedCategoryFilter != null && SelectedCategoryFilter.Id != -1)
+            if (SelectedCategoryFilter != null && SelectedCategoryFilter.Id != 0)
             {
                 query = query.Where(c => c.CategoryId == SelectedCategoryFilter.Id
                 || c.Category.ParentCategoryId == SelectedCategoryFilter.Id);
             }
 
-            if (SelectedAccountFilter != null && SelectedAccountFilter.Id != -1)
+            if (SelectedAccountFilter != null && SelectedAccountFilter.Id != 0)
             {
                 query = query.Where(c => c.AccountFromId == SelectedAccountFilter.Id 
                 || c.AccountToId == SelectedAccountFilter.Id);
@@ -222,6 +217,34 @@ namespace FinTrack.ViewModels
             Operations.Clear();
             foreach (var operation in filteredOperations)
                 Operations.Add(operation);
+        }
+
+        private void LoadPieChart()
+        {
+            PieSeries.Clear();
+            DateTime start = DateTime.Today;
+            DateTime end = DateTime.Today;
+
+            var data = _reportService.GetCategoryPieData(start, end, null, null, TypeOperation.Расход);
+            int i = 0;
+            foreach(var d in data)
+            {
+                PieSeries.Add( new PieSeries<double>
+                {
+                    Name = d.CategoryName,
+                    Values = new double[] { (double)d.TotalAmount },
+                    Fill = ChartColorService.GetColor(i)
+                });
+                i++;
+            }
+            //PieSeries = data
+            //    .Select((d, i) => new PieSeries<double>
+            //    {
+            //        Name = d.CategoryName,
+            //        Values = new double[] { (double)d.TotalAmount },
+            //        Fill = ChartColorService.GetColor(i)
+            //    })
+            //    .ToArray();
         }
     }
 }

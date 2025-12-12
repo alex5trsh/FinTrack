@@ -39,9 +39,9 @@
         </Grid>
         <StackPanel DockPanel.Dock="Right">
             <Button Margin="5" Content="Редактировать" Command="{Binding EditCommand}" Visibility="{Binding IsVisibleEditButtons, 
-                Converter={StaticResource BoolToVis}}" />
+                Converter={StaticResource BoolToVis}}" Width="90"/>
             <Button Margin="5" Content="Удалить" Command="{Binding DeleteCommand}" Visibility="{Binding IsVisibleEditButtons, 
-                Converter={StaticResource BoolToVis}}"/>
+                Converter={StaticResource BoolToVis}}" Width="90"/>
         </StackPanel>
         <StackPanel DockPanel.Dock="Left">
             <TextBlock Text="Родительская категория"  Margin="5" TextAlignment="Left" />

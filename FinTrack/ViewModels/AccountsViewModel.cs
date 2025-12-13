@@ -64,6 +64,7 @@ namespace FinTrack.ViewModels
             if (accountEditorWindow.ShowDialog() == true)
             {
                 LoadAccounts();
+                SumBalanceAccounts();
             }
         }
 
@@ -90,8 +91,11 @@ namespace FinTrack.ViewModels
                 Accounts.Add(account);
             }
         }
+
         private void SumBalanceAccounts()
         {
+            SumActiveAccounts=0;
+            SumNoActiveAccounts = 0;
             foreach(var account in Accounts)
             {
                 if(account.IsActive)

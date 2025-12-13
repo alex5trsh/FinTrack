@@ -45,6 +45,7 @@ namespace FinTrack.Models
             Name = name;
             Type = type;
             CurrentBalance = currentBalance;
+            IsActive = true;
         }
 
         public void CopyAccount(Account account)

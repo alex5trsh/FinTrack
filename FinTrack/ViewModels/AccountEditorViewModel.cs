@@ -30,6 +30,8 @@ namespace FinTrack.ViewModels
 
         private readonly Dictionary<string, List<string>> _errors = new();
 
+        private readonly AccountRemoveService _removeService;
+
         [ObservableProperty]
         private string _name;
 
@@ -95,6 +97,7 @@ namespace FinTrack.ViewModels
 
         public ObservableCollection<TypeAccount> TypeAccounts { get; } = new();
 
+
         public event Action<bool>? RequestClose;
 
         public bool HasErrors => _errors.Any();
@@ -112,6 +115,7 @@ namespace FinTrack.ViewModels
         public AccountEditorViewModel(Account? account)
         {
             _context = new FinTrackContext();
+            _removeService = new AccountRemoveService(_context);
             _account = new Account
             {
                 UserId = Session.CurrentUserId
@@ -143,27 +147,56 @@ namespace FinTrack.ViewModels
             SetAccessControl(true);
         }
 
-        // TODO: ДОРАБОТАТЬ
         [RelayCommand]
         private void Delete()
         {
-            string messageBoxText = "Счет будет безвозвратно удален. Продолжить?";
-            string caption = "Word Processor";
-            MessageBoxButton button = MessageBoxButton.YesNo;
-            MessageBoxImage icon = MessageBoxImage.Warning;
-            MessageBoxResult result;
-
-            result = MessageBox.Show(messageBoxText, caption, button, icon, MessageBoxResult.No);
-
-            if (result == MessageBoxResult.Yes)
+            var operation = _context.Operations.FirstOrDefault(c => (c.AccountFromId == _oldAccount.Id || c.AccountToId == _oldAccount.Id)
+            && c.UserId == Session.CurrentUserId);
+            if (operation == null)
             {
-                if (_account != null)
+                string messageBoxText = "Счет и связанные бюджеты, напоминания и финансовые цели будут безвозвратно удалены. Продолжить?";
+                string caption = "Word Processor";
+                MessageBoxButton button = MessageBoxButton.YesNo;
+                MessageBoxImage icon = MessageBoxImage.Warning;
+                MessageBoxResult result;
+
+                result = MessageBox.Show(messageBoxText, caption, button, icon, MessageBoxResult.No);
+
+                if (result == MessageBoxResult.Yes)
                 {
-                    _context.Accounts.Remove(_oldAccount);
-                    _context.SaveChanges();
-                    RequestClose?.Invoke(true);
-                    _context.Dispose();
+                    if (_account != null)
+                    {
+                        _removeService.RemoveAccountDependencies(_oldAccount);
+                        _context.Accounts.Remove(_oldAccount);
+                        _context.SaveChanges();
+                        RequestClose?.Invoke(true);
+                        _context.Dispose();
+                    }
                 }
+            }
+            else
+            {
+                string messageBoxText = "Невозможно удалить счет, по которому есть операции. Счет будет архивирован. Продолжить?";
+                string caption = "Word Processor";
+                MessageBoxButton button = MessageBoxButton.YesNo;
+                MessageBoxImage icon = MessageBoxImage.Warning;
+                MessageBoxResult result;
+
+                result = MessageBox.Show(messageBoxText, caption, button, icon, MessageBoxResult.No);
+
+                if (result == MessageBoxResult.Yes)
+                {
+                    if (_account != null)
+                    {
+                        _oldAccount.IsActive = false;
+                        IsActive = false;
+                        _context.Accounts.Update(_oldAccount);
+                        _context.SaveChanges();
+                        RequestClose?.Invoke(true);
+                        _context.Dispose();
+                    }
+                }
+
             }
         }
 
@@ -196,6 +229,7 @@ namespace FinTrack.ViewModels
                     MessageBox.Show("Такой счет уже существует.");
                     return;
                 }
+                _account.IsActive = true;
                 _context.Accounts.Add(_account);
             }
             _context.SaveChanges();
@@ -300,7 +334,7 @@ namespace FinTrack.ViewModels
                 return;
             }
 
-            if(amount<0)
+            if(!ValueValidator.CheckNumberInRange(amount, -1, decimal.MaxValue))
             {
                 AddError(nameof(CurrentBalance), "Баланс не может быть отрицательным.");
                 return;

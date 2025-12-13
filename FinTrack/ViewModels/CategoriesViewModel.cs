@@ -117,10 +117,9 @@ namespace FinTrack.ViewModels
             if (FilterByAlphabet)
                 query = query.OrderBy(c => c.Name);
 
-            var filteredCategories = query
-                .ToList();
+            var filteredCategories = query.ToList();
 
-            if(SelectedTypeFilter!="WithParent" && FilterByAlphabet)
+            if (SelectedTypeFilter!="WithParent" && FilterByAlphabet)
             {
                 SortByParents(filteredCategories);
             }

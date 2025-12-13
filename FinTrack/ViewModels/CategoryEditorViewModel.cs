@@ -32,6 +32,8 @@ namespace FinTrack.ViewModels
 
         private readonly Dictionary<string, List<string>> _errors = new();
 
+        private readonly CategoryRemoveService _removeService;
+
         [ObservableProperty]
         private Category? _parentCategory;
 
@@ -68,20 +70,16 @@ namespace FinTrack.ViewModels
 
         partial void OnParentCategoryChanged(Category? value)
         {
-            _category.ParentCategoryId = value?.Id;
             ValidateParentCategory();
-            AddParentType();
         }
 
         partial void OnNameChanged(string value)
         {
-            _category.Name = value;
             ValidateName();
         }
 
         partial void OnTypeChanged(TypeCategory value)
         {
-            _category.Type = value;
             ValidateType();
         }
 
@@ -106,6 +104,7 @@ namespace FinTrack.ViewModels
         public CategoryEditorViewModel(Category? category)
         {   
             _context = new FinTrackContext();
+            _removeService = new CategoryRemoveService(_context);
             _category = new Category
             {
                 UserId = Session.CurrentUserId
@@ -139,7 +138,7 @@ namespace FinTrack.ViewModels
         [RelayCommand]
         private void Delete()
         {
-            string messageBoxText = "Категория будет безвозвратно удалена. Продолжить?";
+            string messageBoxText = "Категория и связанные с нею операции, бюджеты и напоминания будут безвозвратно удалены. Продолжить?";
             string caption = "Word Processor";
             MessageBoxButton button = MessageBoxButton.YesNo;
             MessageBoxImage icon = MessageBoxImage.Warning;
@@ -151,6 +150,7 @@ namespace FinTrack.ViewModels
             {
                 if (_category != null)
                 {
+                    _removeService.RemoveCategoryDependencies(_oldCategory);
                     _context.Categories.Remove(_oldCategory);
                     _context.SaveChanges();
                     RequestClose?.Invoke(true);
@@ -221,23 +221,37 @@ namespace FinTrack.ViewModels
         {
             ClearErrors(nameof(Name));
             if (string.IsNullOrWhiteSpace(Name))
+            {
                 AddError(nameof(Name), "Название категории не должно быть пустым.");
+                return;
+            }
             else if (!ValueValidator.CheckStringInRange(Name, 1, 50))
+            {
                 AddError(nameof(Name), "Длина названия должна быть от 1 до 50 символов.");
+                return;
+            }
+            _category.Name = Name;
         }
 
         private void ValidateType()
         {
             ClearErrors(nameof(Type));
             if (!Enum.IsDefined(typeof(TypeCategory), Type))
+            {
                 AddError(nameof(Type), "Выберите корректный тип категории.");
+            }
+            _category.Type = Type;
         }
 
         private void ValidateParentCategory()
         {
             ClearErrors(nameof(ParentCategory));
             if (ParentCategory != null && ParentCategory.Id == _category.Id)
-                AddError(nameof(Name), "Категория не может быть родителем самой себя.");
+            {
+                AddError(nameof(ParentCategory), "Категория не может быть родителем самой себя.");
+            }
+            _category.ParentCategoryId = ParentCategory?.Id;
+            AddParentType();
         }
 
         private void AddParentType()

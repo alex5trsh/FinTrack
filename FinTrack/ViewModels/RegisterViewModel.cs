@@ -2,10 +2,13 @@
 using CommunityToolkit.Mvvm.Input;
 using FinTrack.Data;
 using FinTrack.Models;
+using FinTrack.Models.Enums;
 using FinTrack.Services;
 using FinTrack.Views;
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -14,8 +17,14 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace FinTrack.ViewModels
 {
-    public partial class RegisterViewModel: ObservableObject
+    public partial class RegisterViewModel: ObservableObject, INotifyDataErrorInfo
     {
+        private readonly FinTrackContext _context;
+
+        private readonly User _user;
+
+        private readonly Dictionary<string, List<string>> _errors = new();
+
         [ObservableProperty]
         private string _name;
 
@@ -25,96 +34,147 @@ namespace FinTrack.ViewModels
         [ObservableProperty]
         private string _password;
 
-        private string _error;
+        [ObservableProperty]
+        private string? _passwordError;
 
-        public string Error
+        private void OnErrorsChanged(string propertyName)
         {
-            get => _error;
+            ErrorsChanged?.Invoke(this, new DataErrorsChangedEventArgs(propertyName));
+        }
+
+        partial void OnNameChanged(string value)
+        {
+            ValidateName();
+        }
+
+        partial void OnSurnameChanged(string value)
+        {
+            ValidateSurname();
+        }
+
+
+        partial void OnPasswordChanged(string value)
+        {
+            ValidatePassword();
+        }
+
+        public event Action<bool>? RequestClose;
+
+        public bool HasErrors => _errors.Any();
+
+        public event EventHandler<DataErrorsChangedEventArgs>? ErrorsChanged;
+
+        public IEnumerable GetErrors(string? propertyName)
+        {
+            if (string.IsNullOrEmpty(propertyName))
+                return _errors.SelectMany(e => e.Value);
+            return _errors.ContainsKey(propertyName)
+                ? _errors[propertyName] : Enumerable.Empty<string>();
         }
 
         public RegisterViewModel()
         {
-
+            _context = new FinTrackContext();
+            _user = new User();
         }
-
-        public string this[string columnName]
-        {
-            get
-            {
-                _error = System.String.Empty;
-                switch (columnName)
-                {
-                    case "Name":
-                        if (Name != null)
-                        {
-                            if (!ValueValidator.CheckStringForMaxLength(Name, 50))
-                            {
-                                _error = "Длина имени должна быть менее 50 символов.";
-                            }
-                        }
-                        break;
-                    case "Surname":
-                        if (Surname != null)
-                        {
-                            if (!ValueValidator.CheckStringForMaxLength(Surname, 50))
-                            {
-                                _error = "Длина фамилии должна быть менее 50 символов.";
-                            }
-                        }
-                        break;
-                    case "Password":
-                        if (Password != null)
-                        {
-                            if (!ValueValidator.CheckStringForMaxLength(Password, 50))
-                            {
-                                _error = "Длина пароля должна быть менее 50 символов.";
-                            }
-                        }
-                        break;
-                }
-
-                //if (_error != String.Empty)
-                //{
-                //    IsApplyVisible = false;
-                //}
-                //else if (Name != null && NumberPhone != null && Email != null)
-                //{
-                //    IsApplyVisible = true;
-                //}
-
-                return _error;
-            }
-        }
-
 
         [RelayCommand]
         private void Register()
         {
-            if (Name != null && Surname != null && Password !=null)
+            ValidateName();
+            ValidateSurname();
+            ValidatePassword();
+
+            if (HasErrors)
             {
-                using (var context = new FinTrackContext())
-                {
-                    var user = context.Users.FirstOrDefault(u => u.Name == Name && u.Surname == Surname && u.Password == Password);
-
-                    if (user != null)
-                    {
-                        MessageBox.Show("Пользователь с таким именем и фамилией уже существует.");
-                        return;
-                    }
-
-                    var newUser = new User(Name, Surname, PasswordHelper.HashPassword(Password));
-                    context.Users.Add(newUser);
-                    context.SaveChanges();
-                    //this.DialogResult = true;
-                    //this.Close();
-                }
+                MessageBox.Show("Проверьте ошибки перед сохранением.");
+                return;
             }
-            else
+
+            var user = _context.Users.FirstOrDefault(u => u.Name == _user.Name && u.Surname == _user.Surname && u.Password == _user.Password);
+
+            if (user != null)
             {
-                MessageBox.Show("Заполните все поля!");
+                MessageBox.Show("Пользователь с таким именем и фамилией уже существует.");
+                return;
             }
-        }      
 
+            _context.Users.Add(_user);
+            _context.SaveChanges();
+            RequestClose?.Invoke(true);
+            _context.Dispose();
+        }
+
+        private void ValidateName()
+        {
+            ClearErrors(nameof(Name));
+            if (string.IsNullOrWhiteSpace(Name))
+            {
+                AddError(nameof(Name), "Имя не должно быть пустым.");
+                return;
+            }
+            else if (!ValueValidator.CheckStringInRange(Name, 1, 50))
+            {
+                AddError(nameof(Name), "Длина имени должна быть от 1 до 50 символов.");
+                return;
+            }
+            _user.Name = Name;
+        }
+
+        private void ValidateSurname()
+        {
+            ClearErrors(nameof(Surname));
+            if (string.IsNullOrWhiteSpace(Surname))
+            {
+                AddError(nameof(Surname), "Фамилия не должна быть пустой.");
+                return;
+            }
+            else if (!ValueValidator.CheckStringInRange(Surname, 1, 50))
+            {
+                AddError(nameof(Surname), "Длина фамилии должна быть от 1 до 50 символов.");
+                return;
+            }
+            _user.Surname = Surname;
+        }
+
+        private void ValidatePassword()
+        {
+            ClearErrors(nameof(Password));
+            PasswordError = null;
+            if (string.IsNullOrWhiteSpace(Password))
+            {
+                AddError(nameof(Password), "Пароль не должен быть пустым.");
+                PasswordError = "Пароль не должен быть пустым.";
+                return;
+            }
+            else if (!ValueValidator.CheckStringInRange(Password, 8, 50))
+            {
+                AddError(nameof(Password), "Длина пароля должна быть от 8 до 50 символов.");
+                PasswordError = "Длина пароля должна быть от 8 до 50 символов.";
+                return;
+            }
+            _user.Password = PasswordHelper.HashPassword(Password);
+        }
+
+        private void AddError(string propertyName, string error)
+        {
+            if (!_errors.ContainsKey(propertyName))
+                _errors[propertyName] = new List<string>();
+
+            if (!_errors[propertyName].Contains(error))
+            {
+                _errors[propertyName].Add(error);
+                OnErrorsChanged(propertyName);
+            }
+        }
+
+        private void ClearErrors(string propertyName)
+        {
+            if (_errors.ContainsKey(propertyName))
+            {
+                _errors.Remove(propertyName);
+                OnErrorsChanged(propertyName);
+            }
+        }
     }
-
 }

@@ -7,30 +7,37 @@
         xmlns:viewmodels="clr-namespace:FinTrack.ViewModels" 
         d:DataContext="{d:DesignInstance Type=viewmodels:RegisterViewModel}"
         mc:Ignorable="d"
-        Title="RegisterWindow" Height="300" Width="400">
+        Title="" Height="300" Width="300" ResizeMode="NoResize">
     <Window.Resources>
-        <Style TargetType="TextBox">
+        <Style TargetType="Control" x:Key="ValidationTooltipStyle">
+            <Setter Property="BorderBrush" Value="Gray"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="ToolTip" Value="{x:Null}"/>
             <Style.Triggers>
                 <Trigger Property="Validation.HasError" Value="True">
+                    <Setter Property="BorderBrush" Value="Red"/>
+                    <Setter Property="BorderThickness" Value="2"/>
                     <Setter Property="ToolTip"
-                Value="{Binding RelativeSource={RelativeSource Self},
-                    Path=(Validation.Errors)[0].ErrorContent}"/>
-                    <Setter Property="Background" Value="#ff9595" />
+                    Value="{Binding RelativeSource={RelativeSource Self}, 
+                            Path=(Validation.Errors)[0].ErrorContent}"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
     </Window.Resources>
-    <Grid Margin="10">
+    
+    <Grid Margin="5">
         <StackPanel>
-            <TextBlock Text="Регистрация"  Margin="10" TextAlignment="Center" FontWeight="Bold" FontSize="20" />
-            <TextBlock Text="Имя"  Margin="0,0,0,10" TextAlignment="Left" />
-            <TextBox MaxLength="250"  Margin="0,0,0,10" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}" />
-            <TextBlock Text="Фамилия"  Margin="0,0,0,10" TextAlignment="Left" />
-            <TextBox MaxLength="250"  Margin="0,0,0,10" Text="{Binding Surname, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}" />
-            <TextBlock Text="Пароль"  Margin="0,0,0,10" TextAlignment="Left" />
-            <PasswordBox  Margin="0,0,0,10"  PasswordChanged="PasswordBox_PasswordChanged" />
-            <Button x:Name="RegisterButton" Content="Зарегистрироваться"  Margin="0,0,0,10" Command="{Binding RegisterCommand}" />
-
+            <TextBlock Text="Регистрация"  Margin="5" TextAlignment="Center" FontWeight="Bold" FontSize="20" />
+            <TextBlock Text="Имя"  Margin="5" TextAlignment="Left" />
+            <TextBox MaxLength="250"  Margin="5" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged,
+                ValidatesOnNotifyDataErrors=True}" Style="{StaticResource ValidationTooltipStyle}"/>
+            <TextBlock Text="Фамилия"  Margin="5" TextAlignment="Left" />
+            <TextBox MaxLength="250"  Margin="5" Text="{Binding Surname, UpdateSourceTrigger=PropertyChanged,
+                ValidatesOnNotifyDataErrors=True}" Style="{StaticResource ValidationTooltipStyle}"/>
+            <TextBlock Text="Пароль"  Margin="5" TextAlignment="Left" />
+            <PasswordBox  Margin="5"  PasswordChanged="PasswordBox_PasswordChanged" />
+            <TextBlock  Margin="5,0,5,10" Text="{Binding PasswordError}" Foreground="Red" FontSize="11"/>
+            <Button x:Name="RegisterButton" Content="Зарегистрироваться"  Margin="5" Command="{Binding RegisterCommand}" />
         </StackPanel>
     </Grid>
 </Window>

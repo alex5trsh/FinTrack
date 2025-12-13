@@ -1,4 +1,5 @@
-﻿using FinTrack.ViewModels;
+﻿using FinTrack.Models;
+using FinTrack.ViewModels;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,7 +24,13 @@ namespace FinTrack.Views
         public RegisterWindow()
         {
             InitializeComponent();
-            DataContext=new RegisterViewModel();
+            var vm = new RegisterViewModel();
+            DataContext = vm;
+            vm.RequestClose += (result) =>
+            {
+                DialogResult = result;
+                Close();
+            };
         }
 
         private void PasswordBox_PasswordChanged(object sender, RoutedEventArgs e)

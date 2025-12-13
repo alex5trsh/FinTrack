@@ -53,10 +53,10 @@
                     </StackPanel>
                     <TextBlock Text="Фильтр по сумме:" Margin="5" TextAlignment="Left" />
                     <StackPanel Orientation="Horizontal">
-                        <TextBox Text="{Binding MinSumFilter, UpdateSourceTrigger=PropertyChanged}" Width="100" 
+                        <TextBox Text="{Binding MinSumFilter, UpdateSourceTrigger=PropertyChanged}" Width="120"
                          PreviewTextInput="MinSumTextBox_PreviewTextInput" LostFocus="MinSumTextBox_LostFocus"/>
                         <TextBlock Text=" - "/>
-                        <TextBox Text="{Binding MaxSumFilter, UpdateSourceTrigger=PropertyChanged}" Width="100"
+                        <TextBox Text="{Binding MaxSumFilter, UpdateSourceTrigger=PropertyChanged}" Width="120"
                          PreviewTextInput="MaxSumTextBox_PreviewTextInput" LostFocus="MaxSumTextBox_LostFocus"/>
                     </StackPanel>
                 </StackPanel>
@@ -83,7 +83,7 @@
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="1*"></ColumnDefinition>
                             <ColumnDefinition Width="3*"></ColumnDefinition>
-                            <ColumnDefinition Width="*"></ColumnDefinition>
+                            <ColumnDefinition Width="150"></ColumnDefinition>
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0">
                             <StackPanel Orientation="Horizontal">

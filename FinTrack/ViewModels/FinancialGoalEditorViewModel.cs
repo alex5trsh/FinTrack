@@ -6,8 +6,10 @@ using FinTrack.Models.Enums;
 using FinTrack.Services;
 using Microsoft.EntityFrameworkCore;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
 using System.Security.Principal;
@@ -18,13 +20,15 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace FinTrack.ViewModels
 {
-    public partial class FinancialGoalEditorViewModel:ObservableObject
+    public partial class FinancialGoalEditorViewModel : ObservableObject, INotifyDataErrorInfo
     {
         private readonly FinTrackContext _context;
 
         private readonly FinancialGoal _financialGoal;
 
         private readonly FinancialGoal _oldFinancialGoal;
+
+        private readonly Dictionary<string, List<string>> _errors = new();
 
         [ObservableProperty]
         private Account _account;
@@ -66,62 +70,73 @@ namespace FinTrack.ViewModels
         private bool _isEnabledComboBox;
 
         [ObservableProperty]
-        private bool _IsEnabledDateOfStart;
+        private bool _isEnabledDateOfStart;
 
         [ObservableProperty]
         private string _nameWork;
 
         private bool _isEditMode;
 
+        private void OnErrorsChanged(string propertyName)
+        {
+            ErrorsChanged?.Invoke(this, new DataErrorsChangedEventArgs(propertyName));
+        }
+
         partial void OnNameChanged(string value)
         {
-            _financialGoal.Name = value;
+            ValidateName();
         }
 
         partial void OnDateOfStartChanged(DateTime value)
         {
-            _financialGoal.DateOfStart = value;
+            ValidateDateOfStart();
         }
 
         partial void OnDateOfEndChanged(DateTime value)
         {
-            _financialGoal.DateOfEnd = value;
+            ValidateDateOfEnd();
         }
 
         partial void OnSumChanged(string value)
         {
-
-            if (decimal.TryParse(value, out decimal d))
-            {
-                _financialGoal.Sum = d;
-            }
+            ValidateSum();
         }
 
         partial void OnStatusChanged(Status value)
         {
-            _financialGoal.Status = value;
+            ValidateStatus();
         }
 
         partial void OnDescriptionChanged(string? value)
         {
-            _financialGoal.Description = value;
+            ValidateDescription();
         }
 
-        public Array Statuses => Enum.GetValues(typeof(Status));
-
-    //    public Array Statuses =>
-    //Enum.GetValues(typeof(Status))
-    //    .Cast<Status>()
-    //    .Where(s => s != Status.Достигнуто)
-    //    .ToArray();
+        public ObservableCollection<Status> Statuses { get; } = new();
 
         public event Action<bool>? RequestClose;
+
+        public event Action? GoalUpdated;
+
+        public bool HasErrors => _errors.Any();
+
+        public event EventHandler<DataErrorsChangedEventArgs>? ErrorsChanged;
+
+        public IEnumerable GetErrors(string? propertyName)
+        {
+            if (string.IsNullOrEmpty(propertyName))
+                return _errors.SelectMany(e => e.Value);
+            return _errors.ContainsKey(propertyName)
+                ? _errors[propertyName] : Enumerable.Empty<string>();
+        }
 
         public FinancialGoalEditorViewModel(FinancialGoal? financialGoal)
         {
             _context = new FinTrackContext();
-            _financialGoal = new FinancialGoal();
-            _financialGoal.UserId = Session.CurrentUser.Id;
+            _financialGoal = new FinancialGoal
+            {
+                UserId = Session.CurrentUserId
+            };
             if (financialGoal == null)
             {
                 DateOfStart = DateTime.Today;
@@ -132,9 +147,9 @@ namespace FinTrack.ViewModels
             }
             else
             {
-                _oldFinancialGoal = _context.FinancialGoals.AsNoTracking().First(o => o.Id == financialGoal.Id);
-                _financialGoal.CopyFinancialGoal(financialGoal); 
-                Account = _context.Accounts.First(c => c.Id == financialGoal.AccountId);
+                _oldFinancialGoal = _context.FinancialGoals.First(o => o.Id == financialGoal.Id && o.UserId == Session.CurrentUserId);
+                _financialGoal.CopyFinancialGoal(financialGoal);
+                Account = _context.Accounts.First(c => c.Id == financialGoal.AccountId && c.UserId == Session.CurrentUserId);
                 Name = _financialGoal.Name;
                 DateOfStart = _financialGoal.DateOfStart;
                 DateOfEnd = _financialGoal.DateOfEnd;
@@ -144,6 +159,15 @@ namespace FinTrack.ViewModels
                 NameWork = "Редактирование финансовой цели";
                 CheckFinancialGoalAchieved();
                 SetAccessControl(false);
+            }
+            LoadStatusFinanialGoals();
+        }
+
+        public void OnWindowClosing()
+        {
+            if(_financialGoal.Status == Status.Достигнуто)
+            {
+                GoalUpdated?.Invoke();
             }
         }
 
@@ -171,29 +195,31 @@ namespace FinTrack.ViewModels
                 _context.FinancialGoals.Remove(_oldFinancialGoal);
                 _context.SaveChanges();
                 RequestClose?.Invoke(true);
+                _context.Dispose();
             }
         }
 
         [RelayCommand]
         private void Save()
         {
-            if (Sum == null || Name == null )
-            {
-                MessageBox.Show("Заполните все поля!");
-                return;
-            }
+            ValidateName();
+            ValidateDateOfStart();
+            ValidateDateOfEnd();
+            ValidateSum();
+            ValidateStatus();
+            ValidateDescription();
 
-            if (DateOfStart.Date >= DateOfEnd.Date)
+            if (HasErrors)
             {
-                MessageBox.Show("Дата начала не может быть позже даты окончания!");
+                MessageBox.Show("Проверьте ошибки перед сохранением.");
                 return;
             }
 
             if (_isEditMode)
             {
-                if(_oldFinancialGoal.Name != _financialGoal.Name)
+                if (_oldFinancialGoal.Name != _financialGoal.Name)
                 {
-                    Account.Name= _financialGoal.Name;                  
+                    Account.Name = _financialGoal.Name;
                 }
                 _oldFinancialGoal.CopyFinancialGoal(_financialGoal);
                 _context.FinancialGoals.Update(_oldFinancialGoal);
@@ -201,16 +227,16 @@ namespace FinTrack.ViewModels
             }
             else
             {
-                var newAccount=new Account(Session.CurrentUser.Id,_financialGoal.Name, TypeAccount.Финансовая_цель,0);
+                var newAccount = new Account(Session.CurrentUserId, _financialGoal.Name, TypeAccount.Финансовая_цель, 0);
                 _context.Accounts.Add(newAccount);
                 _context.SaveChanges();
                 _financialGoal.AccountId = _context.Accounts.First(c => c.Name == _financialGoal.Name
-                && c.Type ==TypeAccount.Финансовая_цель && c.CurrentBalance==0).Id;
+                && c.Type == TypeAccount.Финансовая_цель && c.CurrentBalance == 0 && c.UserId == Session.CurrentUserId).Id;
                 _context.FinancialGoals.Add(_financialGoal);
-                
             }
             _context.SaveChanges();
             RequestClose?.Invoke(true);
+            _context.Dispose();
         }
 
         [RelayCommand]
@@ -227,6 +253,7 @@ namespace FinTrack.ViewModels
             if (result == MessageBoxResult.Yes)
             {
                 RequestClose?.Invoke(false);
+                _context.Dispose();
             }
         }
 
@@ -255,7 +282,7 @@ namespace FinTrack.ViewModels
                 switch (Status)
                 {
                     case (Status.Достигнуто):
-                        IsVisibleDeleteButton = false;
+                        IsVisibleDeleteButton = true;
                         IsVisibleEditButton = false;
                         break;
 
@@ -280,14 +307,15 @@ namespace FinTrack.ViewModels
             }
         }
 
+        // TODO: ДОРАБОТАТЬ
         private void CheckFinancialGoalAchieved()
         {
 
-            if(_oldFinancialGoal.Sum == Account.CurrentBalance)
+            if (Account.CurrentBalance >= _oldFinancialGoal.Sum && _oldFinancialGoal.Status != Status.Достигнуто)
             {
                 string messageBoxText = "Ваша цель достигнута, подтвердите достижение цели.";
                 string caption = "Word Processor";
-                MessageBoxButton button = MessageBoxButton.OKCancel;
+                MessageBoxButton button = MessageBoxButton.OK;
                 MessageBoxImage icon = MessageBoxImage.Question;
                 MessageBoxResult result;
 
@@ -296,8 +324,142 @@ namespace FinTrack.ViewModels
                 if (result == MessageBoxResult.OK)
                 {
                     _oldFinancialGoal.Status = Status.Достигнуто;
+                    Status = Status.Достигнуто;
                     _context.FinancialGoals.Update(_oldFinancialGoal);
+                    _context.SaveChanges();
                 }
+            }
+        }
+
+        private void LoadStatusFinanialGoals()
+        {
+            Statuses.Clear();
+            bool includeFinancialGoal = true;
+            if (_oldFinancialGoal != null && _oldFinancialGoal.Status != Status.Достигнуто)
+            {
+                includeFinancialGoal = false;
+            }
+
+            foreach (var status in Enum.GetValues(typeof(Status)).Cast<Status>())
+            {
+                if (!includeFinancialGoal && status == Status.Достигнуто)
+                    continue;
+                Statuses.Add(status);
+            }
+        }
+
+        private void ValidateName()
+        {
+            ClearErrors(nameof(Name));
+            if (string.IsNullOrWhiteSpace(Name))
+            {
+                AddError(nameof(Name), "Название счета не должно быть пустым.");
+                return;
+            }
+            if (!ValueValidator.CheckStringInRange(Name, 1, 50))
+            {
+                AddError(nameof(Name), "Длина названия должна быть от 1 до 50 символов.");
+                return;
+            }
+            _financialGoal.Name = Name;
+        }
+
+        private void ValidateDateOfStart()
+        {
+            ClearErrors(nameof(DateOfStart));
+            if (DateOfStart == default)
+            {
+                AddError(nameof(DateOfStart), "Введите дату начала.");
+                return;
+            }
+            if (DateOfEnd != default && !ValueValidator.CheckStartAndEndDates(DateOfStart, DateOfEnd))
+            {
+                AddError(nameof(DateOfStart), "Дата начала не может быть больше даты окончания.");
+                return;
+            }
+            _financialGoal.DateOfStart = DateOfStart;
+        }
+
+        private void ValidateDateOfEnd()
+        {
+            ClearErrors(nameof(DateOfEnd));
+            if (DateOfEnd == default)
+            {
+                AddError(nameof(DateOfEnd), "Введите дату окончания.");
+                return;
+            }
+            if (DateOfStart != default && !ValueValidator.CheckStartAndEndDates(DateOfStart, DateOfEnd))
+            {
+                AddError(nameof(DateOfEnd), "Дата окончания не может быть меньше даты начала.");
+                return;
+            }
+            _financialGoal.DateOfEnd = DateOfEnd;
+        }
+
+        private void ValidateSum()
+        {
+            ClearErrors(nameof(Sum));
+            if (string.IsNullOrWhiteSpace(Sum))
+            {
+                AddError(nameof(Sum), "Сумма не должна быть пустой.");
+                return;
+            }
+
+            if (!decimal.TryParse(Sum, out decimal sum))
+            {
+                AddError(nameof(Sum), "Введите корректное число.");
+                return;
+            }
+
+            if (!ValueValidator.CheckNumberInRange(sum, 0, decimal.MaxValue))
+            {
+                AddError(nameof(Sum), "Баланс не может быть отрицательным.");
+                return;
+            }
+            _financialGoal.Sum = sum;
+        }
+
+
+        private void ValidateStatus()
+        {
+            ClearErrors(nameof(Status));
+            if (!Enum.IsDefined(typeof(Status), Status))
+            {
+                AddError(nameof(Status), "Выберите корректный статус финансовой цели.");
+                return;
+            }
+            _financialGoal.Status = Status;
+        }
+
+        private void ValidateDescription()
+        {
+            ClearErrors(nameof(Description));
+            if (Description!= null && !ValueValidator.CheckStringToMaxLength(Description, 500))
+            {
+                AddError(nameof(Sum), "Описание не может быть более 500 символов.");
+                return;
+            }
+            _financialGoal.Description = Description;
+        }
+
+        private void AddError(string propertyName, string error)
+        {
+            if (!_errors.ContainsKey(propertyName))
+                _errors[propertyName] = new List<string>();
+
+            if (!_errors[propertyName].Contains(error))
+            {
+                _errors[propertyName].Add(error);
+                OnErrorsChanged(propertyName);
+            }
+        }
+
+        private void ClearErrors(string propertyName)
+        {
+            if (_errors.ContainsKey(propertyName))
+            {
+                _errors.Remove(propertyName);
+                OnErrorsChanged(propertyName);
             }
         }
 

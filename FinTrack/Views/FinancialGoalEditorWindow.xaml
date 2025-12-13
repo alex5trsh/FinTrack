@@ -7,7 +7,8 @@
         xmlns:viewmodels="clr-namespace:FinTrack.ViewModels" 
         d:DataContext="{d:DesignInstance Type=viewmodels:FinancialGoalEditorViewModel}"
         mc:Ignorable="d"
-        Title="FinancialGoalEditorWindow" Height="550" Width="400" ResizeMode="NoResize">
+        Title="FinancialGoalEditorWindow" Height="550" Width="400" ResizeMode="NoResize"
+        Closing="Window_Closing">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <Style TargetType="Control" x:Key="ValidationTooltipStyle">
@@ -38,8 +39,10 @@
     Visibility="{Binding IsVisibleSaveButtons, Converter={StaticResource BoolToVis}}" />
         </Grid>
         <StackPanel DockPanel.Dock="Right">
-            <Button Margin="5" Content="Редактировать" Command="{Binding EditCommand}" Visibility="{Binding IsVisibleEditButton, Converter={StaticResource BoolToVis}}" />
-            <Button Margin="5" Content="Удалить" Command="{Binding DeleteCommand}" Visibility="{Binding IsVisibleDeleteButton, Converter={StaticResource BoolToVis}}"/>
+            <Button Margin="5" Content="Редактировать" Command="{Binding EditCommand}" Visibility="{Binding IsVisibleEditButton, Converter={StaticResource BoolToVis}}" 
+                    Width="90"/>
+            <Button Margin="5" Content="Удалить" Command="{Binding DeleteCommand}" Visibility="{Binding IsVisibleDeleteButton, Converter={StaticResource BoolToVis}}"
+                    Width="90"/>
         </StackPanel>
         <StackPanel DockPanel.Dock="Left">
             <TextBlock Text="Название"  Margin="5" TextAlignment="Left" />

@@ -20,37 +20,16 @@ namespace FinTrack.ViewModels
         private FinancialGoal _selectedFinancialGoal;
 
         [ObservableProperty]
-        private Account _account;
-
-        [ObservableProperty]
-        private string _name;
-
-        [ObservableProperty]
-        private DateTime _dateOfStart;
-
-        [ObservableProperty]
-        private DateTime _dateOfEnd;
-
-        [ObservableProperty]
-        private decimal _sum;
-
-        [ObservableProperty]
-        private Status _status;
-
-        [ObservableProperty]
-        private string? _description;
-
-        [ObservableProperty]
         private string _findFinancialGoal;
 
         [ObservableProperty]
         private string _selectedStatusFilter = "All";
 
         [ObservableProperty]
-        private DateTime _dateOfStartFilter = Session.CurrentUser.DateOfRegistration;
+        private DateTime _dateOfStartFilter = Session.CurrentUserDateOfRegistration;
 
         [ObservableProperty]
-        private DateTime _dateOfEndFilter;
+        private DateTime _dateOfEndFilter = DateTime.Today.AddYears(1);
 
         [ObservableProperty]
         private string _minSumFilter;
@@ -60,8 +39,6 @@ namespace FinTrack.ViewModels
 
         [ObservableProperty]
         private bool _filterByAlphabet;
-
-        private FinTrackContext _context;
 
         partial void OnFindFinancialGoalChanged(string value) => ApplyFilter();
 
@@ -78,8 +55,7 @@ namespace FinTrack.ViewModels
         partial void OnFilterByAlphabetChanged(bool value) => ApplyFilter();
 
         public ObservableCollection<FinancialGoal> FinancialGoals { get; } = new ObservableCollection<FinancialGoal>();
-
-
+           
         public FinancialGoalsViewModel()
         {
             LoadFinancialGoals();
@@ -113,12 +89,28 @@ namespace FinTrack.ViewModels
 
         private void LoadFinancialGoals()
         {
-            _context = new FinTrackContext();
+            using var context = new FinTrackContext();
             FinancialGoals.Clear();
-            var financialGoals = _context.FinancialGoals
+            var financialGoals = context.FinancialGoals
                 .Include(r => r.Account)
+                .Where(c => c.UserId == Session.CurrentUserId)
                 .ToList();
-            foreach (var financialGoal in financialGoals)
+
+            var sortedFinancialGoals= financialGoals
+                .OrderBy(r =>
+                {
+                    if (r.Status == Status.В_процессе)
+                        return 0;
+                    if (r.Status == Status.Приостановлено)
+                        return 1;
+                    if (r.Status == Status.Отменено)
+                        return 2;
+                    return 3;
+                })
+                .ThenByDescending(r => r.Sum)
+                .ToList();
+
+            foreach (var financialGoal in sortedFinancialGoals)
             {
                 FinancialGoals.Add(financialGoal);
             }
@@ -126,11 +118,12 @@ namespace FinTrack.ViewModels
 
         private void ApplyFilter()
         {
-            var query = _context.FinancialGoals.AsQueryable();
+            using var context = new FinTrackContext();
+            var query = context.FinancialGoals.Where(c => c.UserId == Session.CurrentUserId).AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(FindFinancialGoal))
             {
-                query = query.Where(c => c.Name.Contains(FindFinancialGoal));
+                query = query.Where(c =>  c.UserId == Session.CurrentUserId && c.Name.Contains(FindFinancialGoal));
             }
 
             switch (SelectedStatusFilter)
@@ -149,13 +142,15 @@ namespace FinTrack.ViewModels
                     break;
             }
 
-            if(DateOfEndFilter==null)
+            if (DateOfStartFilter != default || DateOfEndFilter != default)
             {
-                query = query.Where(c => c.DateOfStart.Date >= DateOfStartFilter.Date);
-            }
-            else if (DateOfStartFilter < DateOfEndFilter)
-            {
-                query = query.Where(c => c.DateOfStart.Date >= DateOfStartFilter.Date && c.DateOfEnd.Date <= DateOfEndFilter.Date);
+                var start = DateOfStartFilter == default
+                    ? DateTime.MinValue
+                    : DateOfStartFilter.Date;
+                var end = DateOfEndFilter == default
+                    ? DateTime.MinValue
+                    : DateOfEndFilter.Date;
+                query = query.Where(c => c.DateOfStart.Date <= end && c.DateOfEnd.Date >= start);
             }
 
             if (decimal.TryParse(MinSumFilter, out decimal MinSumDecimal))
@@ -165,10 +160,6 @@ namespace FinTrack.ViewModels
 
             if (decimal.TryParse(MaxSumFilter, out decimal MaxSumDecimal))
             {
-                if (MaxSumDecimal < MinSumDecimal)
-                {
-                    return;
-                }
                 query = query.Where(c => c.Sum <= MaxSumDecimal);
             }
 
@@ -179,8 +170,13 @@ namespace FinTrack.ViewModels
                 .Include(r => r.Account)
                 .ToList();
 
+            var sortedFinancialGoals = filteredFinancialGoals
+                .OrderByDescending(r => r.Status == Status.В_процессе)
+                .ThenByDescending(r => r.Sum)
+                .ToList();
+
             FinancialGoals.Clear();
-            foreach (var financialGoal in filteredFinancialGoals)
+            foreach (var financialGoal in sortedFinancialGoals)
                 FinancialGoals.Add(financialGoal);
         }
     }

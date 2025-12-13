@@ -32,6 +32,11 @@ namespace FinTrack.Views
                 DialogResult = result;
                 Close();
             };
+
+            vm.GoalUpdated += () =>
+            {
+                DialogResult = true;
+            };
         }
 
         private void SumTextBox_PreviewTextInput(object sender, TextCompositionEventArgs e)
@@ -53,6 +58,14 @@ namespace FinTrack.Views
             if (decimal.TryParse(tb.Text, NumberStyles.Any, CultureInfo.CurrentCulture, out decimal value))
             {
                 tb.Text = value.ToString("N2", CultureInfo.CurrentCulture);
+            }
+        }
+
+        private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            if (DataContext is FinancialGoalEditorViewModel vm)
+            {
+                vm.OnWindowClosing();
             }
         }
     }

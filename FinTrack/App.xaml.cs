@@ -33,8 +33,6 @@ namespace FinTrack
             }
 
             var loginWindow = new LoginWindow();
-            loginWindow.DataContext = new LoginViewModel();
-
             loginWindow.Show();
         }
     }

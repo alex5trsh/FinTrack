@@ -1,0 +1,299 @@
+﻿using Azure;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using FinTrack.Data;
+using FinTrack.Models;
+using FinTrack.Models.Enums;
+using FinTrack.Services;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Globalization;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+
+namespace FinTrack.ViewModels
+{
+    public partial class UserViewModel:ObservableObject, INotifyDataErrorInfo
+    {
+        private readonly User _user;
+
+        private readonly User _oldUser;
+
+        private readonly Dictionary<string, List<string>> _errors = new();
+
+        [ObservableProperty]
+        private string _name;
+
+        [ObservableProperty]
+        private string _surname;
+
+        [ObservableProperty]
+        private string _password;
+
+        [ObservableProperty]
+        private DateTime _dateOfRegistration;
+
+        [ObservableProperty]
+        private bool _isVisibleSaveButtons;
+
+        [ObservableProperty]
+        private bool _isVisibleEditButton;
+
+        [ObservableProperty]
+        private bool _isVisiblePassword;
+
+        [ObservableProperty]
+        private bool _isReadOnlyTextBox;
+
+        [ObservableProperty]
+        private string? _passwordError;
+
+        private bool _isPasswordEdit;
+
+        private void OnErrorsChanged(string propertyName)
+        {
+            ErrorsChanged?.Invoke(this, new DataErrorsChangedEventArgs(propertyName));
+        }
+
+        partial void OnNameChanged(string value)
+        {
+            ValidateName();
+        }
+
+        partial void OnSurnameChanged(string value)
+        {
+            ValidateSurname();
+        }
+
+        partial void OnPasswordChanged(string value)
+        {
+            ValidatePassword();
+        }
+
+        public bool HasErrors => _errors.Any();
+
+        public event EventHandler<DataErrorsChangedEventArgs>? ErrorsChanged;
+
+        public event Action? LogoutRequested;
+
+        public IEnumerable GetErrors(string? propertyName)
+        {
+            if (string.IsNullOrEmpty(propertyName))
+                return _errors.SelectMany(e => e.Value);
+            return _errors.ContainsKey(propertyName)
+                ? _errors[propertyName] : Enumerable.Empty<string>();
+        }
+
+        public UserViewModel()
+        {
+            using var context = new FinTrackContext();
+            _user = new User();     
+            _oldUser = context.Users.First(o => o.Id == Session.CurrentUserId);
+            _user.CopyUser(_oldUser);
+            Name = _user.Name;
+            Surname = _user.Surname;
+            DateOfRegistration = _oldUser.DateOfRegistration.Date;
+            SetAccessControl(false);
+        }
+
+        [RelayCommand]
+        private void EditData()
+        {
+            SetAccessControl(true);
+        }
+
+        [RelayCommand]
+        private void EditPassword()
+        {
+            _isPasswordEdit = true;
+            SetAccessControl(true);
+        }
+
+
+        [RelayCommand]
+        private void Save()
+        {
+            if (_isPasswordEdit)
+            {
+                ValidatePassword();
+            }
+            else
+            {
+                ValidateName();
+                ValidateSurname();
+            }
+
+            if (HasErrors)
+            {
+                MessageBox.Show("Проверьте ошибки перед сохранением.");
+                return;
+            }
+
+            using var context = new FinTrackContext();
+            _oldUser.CopyUser(_user);
+            context.Users.Update(_oldUser);
+            context.SaveChanges();
+            context.Dispose();
+
+            SetAccessControl(false);
+            _isPasswordEdit = false;
+        }
+
+        [RelayCommand]
+        private void Cancel()
+        {
+            string messageBoxText = "При отмене все введенные изменения не будут сохранены. Продолжить?";
+            string caption = "Word Processor";
+            MessageBoxButton button = MessageBoxButton.YesNo;
+            MessageBoxImage icon = MessageBoxImage.Warning;
+            MessageBoxResult result;
+
+            result = MessageBox.Show(messageBoxText, caption, button, icon, MessageBoxResult.No);
+
+            if (result == MessageBoxResult.Yes)
+            {
+                Name = _oldUser.Name;
+                Surname = _oldUser.Surname;
+                SetAccessControl(false);
+                _isPasswordEdit = false;
+            }
+        }
+
+        [RelayCommand]
+        private void Delete()
+        {
+            string messageBoxText = "Вы уверены, что хотите удалить свою учетную запись? \nВсе ваши данные будут навсегда удалены, и " +
+                "вы больше не сможете получить к ним доступ.";
+            string caption = "Удаление учетной записи";
+            MessageBoxButton button = MessageBoxButton.YesNo;
+            MessageBoxImage icon = MessageBoxImage.Warning;
+            MessageBoxResult result;
+
+            result = MessageBox.Show(messageBoxText, caption, button, icon, MessageBoxResult.No);
+
+            if (result == MessageBoxResult.Yes)
+            {
+                using var context = new FinTrackContext();
+                var reminders=context.Reminders.Where(o => o.UserId == Session.CurrentUserId).ToList();
+                context.Reminders.RemoveRange(reminders);
+
+                var budgets = context.Budgets.Where(o => o.UserId == Session.CurrentUserId).ToList();
+                context.Budgets.RemoveRange(budgets);
+
+                var financialGoals = context.FinancialGoals.Where(o => o.UserId == Session.CurrentUserId).ToList();
+                context.FinancialGoals.RemoveRange(financialGoals);
+
+                var operations = context.Operations.Where(o => o.UserId == Session.CurrentUserId).ToList();
+                context.Operations.RemoveRange(operations);
+
+                var categories = context.Categories.Where(o => o.UserId == Session.CurrentUserId).ToList();
+                context.Categories.RemoveRange(categories);
+
+                var accounts = context.Accounts.Where(o => o.UserId == Session.CurrentUserId).ToList();
+                context.Accounts.RemoveRange(accounts);
+
+                var user = context.Users.First(o => o.Id == Session.CurrentUserId);
+                context.Users.Remove(user);
+
+                context.SaveChanges();
+                context.Dispose();
+
+                Session.Loogout();
+                LogoutRequested?.Invoke();              
+            }
+        }
+
+        private void SetAccessControl(bool isEdit)
+        {
+            IsVisibleEditButton = !isEdit;
+            IsVisibleSaveButtons = isEdit;
+            if (_isPasswordEdit)
+            {
+                IsVisiblePassword = isEdit;
+            }
+            else
+            {
+                IsReadOnlyTextBox = !isEdit;
+            }            
+        }
+
+        private void ValidateName()
+        {
+            ClearErrors(nameof(Name));
+            if (string.IsNullOrWhiteSpace(Name))
+            {
+                AddError(nameof(Name), "Имя не должно быть пустым.");
+                return;
+            }
+            else if (!ValueValidator.CheckStringInRange(Name, 1, 50))
+            {
+                AddError(nameof(Name), "Длина имени должна быть от 1 до 50 символов.");
+                return;
+            }
+            _user.Name = Name;
+        }
+
+        private void ValidateSurname()
+        {
+            ClearErrors(nameof(Surname));
+            if (string.IsNullOrWhiteSpace(Surname))
+            {
+                AddError(nameof(Surname), "Фамилия не должна быть пустой.");
+                return;
+            }
+            else if (!ValueValidator.CheckStringInRange(Surname, 1, 50))
+            {
+                AddError(nameof(Surname), "Длина фамилии должна быть от 1 до 50 символов.");
+                return;
+            }
+            _user.Surname = Surname;
+        }
+
+        private void ValidatePassword()
+        {
+            ClearErrors(nameof(Password));
+            PasswordError = null;
+            if (string.IsNullOrWhiteSpace(Password))
+            {
+                AddError(nameof(Password), "Пароль не должен быть пустым.");
+                PasswordError = "Пароль не должен быть пустым.";
+                return;
+            }
+            else if (!ValueValidator.CheckStringInRange(Password, 8, 50))
+            {
+                AddError(nameof(Password), "Длина пароля должна быть от 8 до 50 символов.");
+                PasswordError = "Длина пароля должна быть от 8 до 50 символов.";
+                return;
+            }
+            _user.Password = PasswordHelper.HashPassword(Password);
+        }
+
+        private void AddError(string propertyName, string error)
+        {
+            if (!_errors.ContainsKey(propertyName))
+                _errors[propertyName] = new List<string>();
+
+            if (!_errors[propertyName].Contains(error))
+            {
+                _errors[propertyName].Add(error);
+                OnErrorsChanged(propertyName);
+            }
+        }
+
+        private void ClearErrors(string propertyName)
+        {
+            if (_errors.ContainsKey(propertyName))
+            {
+                _errors.Remove(propertyName);
+                OnErrorsChanged(propertyName);
+            }
+        }
+
+    }
+}

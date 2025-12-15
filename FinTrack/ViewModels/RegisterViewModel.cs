@@ -52,7 +52,6 @@ namespace FinTrack.ViewModels
             ValidateSurname();
         }
 
-
         partial void OnPasswordChanged(string value)
         {
             ValidatePassword();

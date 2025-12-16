@@ -34,7 +34,7 @@ namespace FinTrack.ViewModels
         private string _selectedTypeFilter = "All";
 
         [ObservableProperty]
-        private DateTime _startDateFilter = Session.CurrentUser.DateOfRegistration;
+        private DateTime _startDateFilter = Session.CurrentUserDateOfRegistration;
 
         [ObservableProperty]
         private DateTime _endDateFilter = DateTime.Today;
@@ -237,14 +237,6 @@ namespace FinTrack.ViewModels
                 });
                 i++;
             }
-            //PieSeries = data
-            //    .Select((d, i) => new PieSeries<double>
-            //    {
-            //        Name = d.CategoryName,
-            //        Values = new double[] { (double)d.TotalAmount },
-            //        Fill = ChartColorService.GetColor(i)
-            //    })
-            //    .ToArray();
         }
     }
 }

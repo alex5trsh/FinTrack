@@ -55,5 +55,17 @@ namespace FinTrack.Services
                 return false;
             }
         }
+
+        public static bool CheckIntNumberInRange(int value, int minValue, int maxValue)
+        {
+            if (value > minValue && value < maxValue)
+            {
+                return true;
+            }
+            else
+            {
+                return false;
+            }
+        }
     }
 }

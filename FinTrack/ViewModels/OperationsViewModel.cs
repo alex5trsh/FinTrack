@@ -51,6 +51,9 @@ namespace FinTrack.ViewModels
         [ObservableProperty]
         private Account _selectedAccountFilter;
 
+        [ObservableProperty]
+        private bool _isVisibleNoChartText;
+
         partial void OnSelectedTypeFilterChanged(string value) => ApplyFilter();
 
         partial void OnStartDateFilterChanged(DateTime value) => ApplyFilter();
@@ -236,6 +239,15 @@ namespace FinTrack.ViewModels
                     Fill = ChartColorService.GetColor(i)
                 });
                 i++;
+            }
+
+            if (data.Count > 0)
+            {
+                IsVisibleNoChartText = false;
+            }
+            else
+            {
+                IsVisibleNoChartText = true;
             }
         }
     }

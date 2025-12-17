@@ -106,6 +106,7 @@ namespace FinTrack.ViewModels
         partial void OnAccountFromChanged(Account? value)
         {
             ValidateAccountFrom();
+            UpdateAccountToList();
         }
 
         partial void OnAccountToChanged(Account? value)
@@ -404,7 +405,6 @@ namespace FinTrack.ViewModels
 
             _operation.AccountFromId = AccountFrom?.Id;
             _operation.AccountFrom = AccountFrom;
-            UpdateAccountToList();
         }
 
         private void ValidateAccountTo()

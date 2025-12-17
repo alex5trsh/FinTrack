@@ -15,7 +15,8 @@
 
     <Page.Resources>
         <local1:EqualsConverter x:Key="EqualsConverter"/>
-    </Page.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        </Page.Resources>
 
     <DockPanel>
         <Grid DockPanel.Dock="Top">
@@ -52,10 +53,10 @@
                     </StackPanel>
                     <TextBlock Text="Фильтр по сумме:" Margin="5" TextAlignment="Left" />
                     <StackPanel Orientation="Horizontal">
-                        <TextBox Text="{Binding MinSum, UpdateSourceTrigger=PropertyChanged}" Width="120"
+                        <TextBox Text="{Binding MinSumFilter, UpdateSourceTrigger=PropertyChanged}" Width="120"
                              PreviewTextInput="MinSumTextBox_PreviewTextInput" LostFocus="MinSumTextBox_LostFocus"/>
                         <TextBlock Text=" - "/>
-                        <TextBox Text="{Binding MaxSum, UpdateSourceTrigger=PropertyChanged}" Width="120"
+                        <TextBox Text="{Binding MaxSumFilter, UpdateSourceTrigger=PropertyChanged}" Width="120"
                              PreviewTextInput="MaxSumTextBox_PreviewTextInput" LostFocus="MaxSumTextBox_LostFocus"/>
                     </StackPanel>
                 </StackPanel>
@@ -72,8 +73,9 @@
         <Border BorderBrush="LightGray" BorderThickness="1" CornerRadius="5" Margin="5"
         DockPanel.Dock="Left">
             <StackPanel Margin="5">
-                <TextBlock Text="Расходы за день"
-                   FontSize="14" Margin="5"/>
+                <TextBlock Text="Расходы за день" FontSize="14" Margin="5" HorizontalAlignment="Center"/>
+                <TextBlock Text="Отсутствуют данные" FontStyle="Italic" Foreground="Gray" Visibility="{Binding IsVisibleNoChartText,
+                    Converter={StaticResource BoolToVis}}" Margin="5"/>
                 <lvc:PieChart Series="{Binding PieSeries}"
                               Height="200"
                               Width="200"

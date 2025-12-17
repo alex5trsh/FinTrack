@@ -79,8 +79,6 @@ namespace FinTrack.Services
             {
                 _reminderService.CreateReminder(operation.AccountTo, null, TypeReminder.Цель_достигнута, "Вы достигли финансовой цели!");
             }
-        }
-
-        
+        }     
     }
 }

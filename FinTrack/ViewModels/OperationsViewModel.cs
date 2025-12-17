@@ -25,7 +25,7 @@ namespace FinTrack.ViewModels
         private readonly ReportService _reportService;
 
         [ObservableProperty]
-        private ObservableCollection<ISeries> _pieSeries = new ObservableCollection<ISeries>();
+        private ISeries[] _pieSeries;
 
         [ObservableProperty]
         private Operation _selectedOperation;
@@ -224,22 +224,31 @@ namespace FinTrack.ViewModels
 
         private void LoadPieChart()
         {
-            PieSeries.Clear();
             DateTime start = DateTime.Today;
             DateTime end = DateTime.Today;
 
             var data = _reportService.GetCategoryPieData(start, end, null, null, TypeOperation.Расход);
-            int i = 0;
-            foreach(var d in data)
-            {
-                PieSeries.Add( new PieSeries<double>
+
+            PieSeries = data
+                .Select((d, i) => new PieSeries<double>
                 {
                     Name = d.CategoryName,
                     Values = new double[] { (double)d.TotalAmount },
                     Fill = ChartColorService.GetColor(i)
-                });
-                i++;
-            }
+                })
+                .ToArray();
+          
+            //int i = 0;
+            //foreach(var d in data)
+            //{
+            //    PieSeries.Add( new PieSeries<double>
+            //    {
+            //        Name = d.CategoryName,
+            //        Values = new double[] { (double)d.TotalAmount },
+            //        Fill = ChartColorService.GetColor(i)
+            //    });
+            //    i++;
+            //}
 
             if (data.Count > 0)
             {

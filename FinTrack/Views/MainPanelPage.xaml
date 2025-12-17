@@ -149,8 +149,7 @@
                                FontSize="18" FontWeight="Bold" Margin="5"/>
                     <lvc:PieChart Series="{Binding PieSeries}"
                                   Height="200"
-                                  Width="200"
-                                  LegendPosition="Bottom">
+                                  Width="200">
                     </lvc:PieChart>
                 </StackPanel>
             </Border>

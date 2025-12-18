@@ -22,7 +22,7 @@ namespace FinTrack.ViewModels
         private Budget _selectedBudget;
 
         [ObservableProperty]
-        private DateTime _startOfPeriodFilter = Session.CurrentUser.DateOfRegistration;
+        private DateTime _startOfPeriodFilter = Session.CurrentUserDateOfRegistration;
 
         [ObservableProperty]
         private DateTime _endOfPeriodFilter=DateTime.Today.AddYears(1);
@@ -103,7 +103,21 @@ namespace FinTrack.ViewModels
                 .Include(r => r.Account)
                 .Where(r => r.UserId == Session.CurrentUserId)
                 .ToList();
-            foreach (var budget in _allBudgets)
+
+            var sortedBudgets = _allBudgets
+                .OrderBy(r =>
+                {
+                    if (r.StartOfPeriod <= DateTime.Today && r.EndOfPeriod >= DateTime.Today)
+                        return 0;
+                    if (r.StartOfPeriod > DateTime.Today)
+                        return 1;
+                    
+                    return 2;
+                })
+                .ThenByDescending(r => r.StartOfPeriod)
+                .ToList();
+
+            foreach (var budget in sortedBudgets)
             {
                 budget.Spent = _budgetService.GetSpentAmount(budget);
                 budget.IsExceeded = _budgetService.IsLimitExceeded(budget);
@@ -149,8 +163,21 @@ namespace FinTrack.ViewModels
                 filtered = filtered.Where(c => c.AccountId == SelectedAccountFilter.Id);
             }
 
+            var sortedBudgets = filtered
+                .OrderBy(r =>
+                {
+                    if (r.StartOfPeriod <= DateTime.Today && r.EndOfPeriod >= DateTime.Today)
+                        return 0;
+                    if (r.StartOfPeriod > DateTime.Today)
+                        return 1;
+                    
+                    return 2;
+                })
+                .ThenByDescending(r => r.StartOfPeriod)
+                .ToList();
+
             Budgets.Clear();
-            foreach (var budget in filtered)
+            foreach (var budget in sortedBudgets)
             {
                 Budgets.Add(budget);
             }

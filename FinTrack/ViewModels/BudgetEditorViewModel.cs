@@ -336,7 +336,7 @@ namespace FinTrack.ViewModels
                 AddError(nameof(StartOfPeriod), "Введите дату начала.");
                 return;
             }
-            if (EndOfPeriod != default && ValueValidator.CheckStartAndEndDates(StartOfPeriod, EndOfPeriod))
+            if (EndOfPeriod != default && !ValueValidator.CheckStartAndEndDates(StartOfPeriod, EndOfPeriod))
             {
                 AddError(nameof(StartOfPeriod), "Начало периода не может быть больше конца периода.");
                 return;
@@ -349,10 +349,10 @@ namespace FinTrack.ViewModels
             ClearErrors(nameof(EndOfPeriod));
             if (EndOfPeriod == default)
             {
-                AddError(nameof(StartOfPeriod), "Введите дату окончания.");
+                AddError(nameof(EndOfPeriod), "Введите дату окончания.");
                 return;
             }
-            if (StartOfPeriod != default && ValueValidator.CheckStartAndEndDates(StartOfPeriod, EndOfPeriod))
+            if (StartOfPeriod != default && !ValueValidator.CheckStartAndEndDates(StartOfPeriod, EndOfPeriod))
             {
                 AddError(nameof(EndOfPeriod), "Конец периода не может быть меньше начала периода.");
                 return;
@@ -375,7 +375,7 @@ namespace FinTrack.ViewModels
                 return;
             }
 
-            if (ValueValidator.CheckNumberInRange(limit, 0, decimal.MaxValue))
+            if (!ValueValidator.CheckNumberInRange(limit, 0, decimal.MaxValue))
             {
                 AddError(nameof(LimitAmount), "Лимит не может быть отрицательным.");
                 return;

@@ -17,6 +17,7 @@ using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows;
 
 namespace FinTrack.ViewModels
 {
@@ -131,6 +132,18 @@ namespace FinTrack.ViewModels
         {
             if (SelectedReportType == null) 
                 return;
+
+            if(SelectedStartDate.Date > SelectedEndDate.Date)
+            {
+                MessageBox.Show("Дата начала должны быть меньше даты окончания!");
+                return;
+            }
+            if (IsExpenseSelected == false && IsIncomeSelected == false
+                && IsIncomingTransferSelected == false && IsOutgoingTransferSelected == false)
+            {
+                MessageBox.Show("Должен быть выбран хотя бы один тип операции!");
+                return;
+            }
             CurrentChart = ReportChartType.None;
             IsVisiblePDFButton = false;
             AddActiveFilter();
@@ -272,7 +285,8 @@ namespace FinTrack.ViewModels
 
         private void LoadPieChart(TypeOperation type)
         {
-            var data = _reportService.GetCategoryPieData(SelectedStartDate, SelectedEndDate, SelectedAccount.Id, SelectedAccount.Id, type);
+            var data = _reportService.GetCategoryPieData(SelectedStartDate, SelectedEndDate, 
+                SelectedAccount.Id, SelectedAccount.Id, type);
 
             PieSeries = data
                 .Select((d, i) => new PieSeries<double>

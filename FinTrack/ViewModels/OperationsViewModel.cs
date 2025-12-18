@@ -227,7 +227,7 @@ namespace FinTrack.ViewModels
             DateTime start = DateTime.Today;
             DateTime end = DateTime.Today;
 
-            var data = _reportService.GetCategoryPieData(start, end, null, null, TypeOperation.Расход);
+            var data = _reportService.GetCategoryPieData(start, end, 0, 0, TypeOperation.Расход);
 
             PieSeries = data
                 .Select((d, i) => new PieSeries<double>
@@ -237,18 +237,6 @@ namespace FinTrack.ViewModels
                     Fill = ChartColorService.GetColor(i)
                 })
                 .ToArray();
-          
-            //int i = 0;
-            //foreach(var d in data)
-            //{
-            //    PieSeries.Add( new PieSeries<double>
-            //    {
-            //        Name = d.CategoryName,
-            //        Values = new double[] { (double)d.TotalAmount },
-            //        Fill = ChartColorService.GetColor(i)
-            //    });
-            //    i++;
-            //}
 
             if (data.Count > 0)
             {

@@ -27,9 +27,7 @@ namespace FinTrack
             base.OnStartup(e);
             using (var context = new FinTrackContext())
             {
-                //context.Database.EnsureDeleted();
-                context.Database.EnsureCreated();
-                //Database.Migrate();     
+                context.Database.EnsureCreated();   
             }
 
             var loginWindow = new LoginWindow();

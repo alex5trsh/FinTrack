@@ -10,7 +10,7 @@ namespace FinTrack.Models
 {
     public class Reminder
     {
-        public int Id { get; set; }
+        public int Id { get; private set; }
 
         public int UserId { get; set; }
 

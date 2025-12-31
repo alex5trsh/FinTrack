@@ -11,7 +11,7 @@ namespace FinTrack.Models
 {
     public class Operation
     {
-        public int Id { get; set; }
+        public int Id { get; private set; }
 
         public int UserId { get; set; }
         
@@ -37,42 +37,37 @@ namespace FinTrack.Models
 
         public Account? AccountTo { get; set; }
 
-        public Operation(int userId, DateTime date, TypeOperation type, decimal sum, 
-            int accountFromId, int accountToId, string description)
+        public Operation()
         {
-            UserId = userId;
-            Date = date;
-            Type = type;
-            Sum = sum;
-            AccountFromId = accountFromId;
-            AccountToId= accountToId;
-            Description = description; 
+
         }
 
-        public Operation(int userId, DateTime date, TypeOperation type, int categoryId, decimal sum,
-            int accountId, string? description)
+        public Operation(int userId, DateTime date, TypeOperation type, int? categoryId, decimal sum,
+            int accountFromId, int accountToId, string? description)
         {
             UserId = userId;
             Date = date;
-            Type = type;
-            CategoryId = categoryId;
+            Type = type;            
             Sum = sum;
             Description = description;
             if(type==TypeOperation.Доход)
             {
                 AccountFromId = null;
-                AccountToId = accountId;
+                AccountToId = accountToId;
+                CategoryId = categoryId;
             }
-            else if (type == TypeOperation.Расход)
+            if (type == TypeOperation.Расход)
             {
-                AccountFromId = accountId;
+                AccountFromId = accountFromId;
                 AccountToId = null;
+                CategoryId = categoryId;
             }
-        }
-
-        public Operation()
-        {
-
+            if(type == TypeOperation.Перевод)
+            {
+                AccountFromId = accountFromId;
+                AccountToId = accountToId;
+                CategoryId = null;
+            }
         }
 
         public void CopyOperation(Operation operation)

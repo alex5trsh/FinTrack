@@ -28,9 +28,9 @@ namespace FinTrack.Models
 
         public string? Description { get; set; }
 
-        public User User { get; set; }
+        public User? User { get; set; }
 
-        public Account Account { get; set; }
+        public Account? Account { get; set; }
 
         public FinancialGoal()
         {

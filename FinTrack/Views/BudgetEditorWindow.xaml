@@ -54,10 +54,10 @@
             <ComboBox Margin="5" ItemsSource="{Binding Accounts}" DisplayMemberPath="Name" 
                       SelectedItem="{Binding Account, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True }" IsEnabled="{Binding IsEnabledComboBox}"
                       Style="{StaticResource ValidationTooltipStyle}"/>
-            <TextBlock Text="Дата начала"  Margin="5" TextAlignment="Left" />
+            <TextBlock Text="Начало периода"  Margin="5" TextAlignment="Left" />
             <DatePicker Margin="5" SelectedDate="{Binding StartOfPeriod, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" IsEnabled="{Binding IsEnabledStartOfPeriod}"
                         Style="{StaticResource ValidationTooltipStyle}"/>
-            <TextBlock Text="Дата окончания"  Margin="5" TextAlignment="Left" />
+            <TextBlock Text="Конец периода"  Margin="5" TextAlignment="Left" />
             <DatePicker Margin="5" SelectedDate="{Binding EndOfPeriod, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" IsEnabled="{Binding IsEnabledComboBox}"
                         Style="{StaticResource ValidationTooltipStyle}"/>
             <TextBlock Text="Лимит"  Margin="5" TextAlignment="Left" />

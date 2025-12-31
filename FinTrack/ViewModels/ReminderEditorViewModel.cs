@@ -360,7 +360,7 @@ namespace FinTrack.ViewModels
         private void ValidateDate()
         {
             ClearErrors(nameof(Date));
-            if (Date.Date < DateTime.Today.Date)
+            if (Date.Date < DateTime.Today.Date && Date.Date != _reminder.Date.Date)
             {
                 AddError(nameof(Date), "Дата напоминания должна быть меньше сегодняшей даты");
                 return;

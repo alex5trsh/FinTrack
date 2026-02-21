@@ -1,0 +1,6 @@
+@ServerFinTrack_HostAddress = http://localhost:5223
+
+GET {{ServerFinTrack_HostAddress}}/user/
+Accept: application/json
+
+###

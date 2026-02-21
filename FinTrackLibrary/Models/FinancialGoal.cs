@@ -1,0 +1,59 @@
+﻿using FinTrackLibrary.Models.Enums;
+
+namespace FinTrackLibrary.Models
+{
+    public class FinancialGoal
+    {
+        public int Id { get; set; }
+
+        public int UserId { get; set; }
+
+        public int AccountId { get; set; }
+
+        public string Name { get; set; }
+
+        public DateTime DateOfStart { get; set; }
+
+        public DateTime DateOfEnd { get; set; }
+
+        public decimal Sum { get; set; }
+
+        public Status Status { get; set; }
+
+        public string? Description { get; set; }
+
+        public User? User { get; set; }
+
+        public Account? Account { get; set; }
+
+        public FinancialGoal()
+        {
+        }
+
+        public FinancialGoal(int userId, int accountId, string name, DateTime dateOfStart,
+            DateTime dateOfEnd, decimal sum, string? description)
+        {
+            UserId = userId;
+            AccountId = accountId;
+            Name = name;
+            DateOfStart = dateOfStart;
+            DateOfEnd = dateOfEnd;
+            Sum = sum;
+            Status = Status.В_процессе;
+            Description = description;
+        }
+
+        public void CopyFinancialGoal(FinancialGoal financialGoal)
+        {
+            UserId = financialGoal.UserId;
+            AccountId = financialGoal.AccountId;
+            Name = financialGoal.Name;
+            DateOfStart = financialGoal.DateOfStart;
+            DateOfEnd = financialGoal.DateOfEnd;
+            Sum = financialGoal.Sum;
+            Status = financialGoal.Status;
+            Description = financialGoal.Description;
+
+        }
+    }
+}

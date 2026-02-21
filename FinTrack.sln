@@ -5,6 +5,10 @@ VisualStudioVersion = 17.14.36717.8
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FinTrack", "FinTrack\FinTrack.csproj", "{9D752FAF-26C3-4D5B-8D6E-3C56BE8076A2}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ServerFinTrack", "ServerFinTrack\ServerFinTrack\ServerFinTrack.csproj", "{48DDC93E-4E7B-7FAB-076E-8F5083C1881E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FinTrackLibrary", "FinTrackLibrary\FinTrackLibrary.csproj", "{41570DB8-3BA3-4888-8F38-FFA839E989D9}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +19,14 @@ Global
 		{9D752FAF-26C3-4D5B-8D6E-3C56BE8076A2}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9D752FAF-26C3-4D5B-8D6E-3C56BE8076A2}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{9D752FAF-26C3-4D5B-8D6E-3C56BE8076A2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{48DDC93E-4E7B-7FAB-076E-8F5083C1881E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{48DDC93E-4E7B-7FAB-076E-8F5083C1881E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{48DDC93E-4E7B-7FAB-076E-8F5083C1881E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{48DDC93E-4E7B-7FAB-076E-8F5083C1881E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{41570DB8-3BA3-4888-8F38-FFA839E989D9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{41570DB8-3BA3-4888-8F38-FFA839E989D9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{41570DB8-3BA3-4888-8F38-FFA839E989D9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{41570DB8-3BA3-4888-8F38-FFA839E989D9}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

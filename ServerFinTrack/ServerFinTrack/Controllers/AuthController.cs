@@ -1,5 +1,6 @@
 ﻿using Azure.Core;
 using FinTrackLibrary.DTO;
+using FinTrackLibrary.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ServerFinTrack.Data;
@@ -21,27 +22,37 @@ namespace ServerFinTrack.Controllers
 
 
         [HttpPost("register")]
-        public async Task<IActionResult> Register(RegisterRequest request)
+        public async Task<IActionResult> Register(AuthRequest request)
         {
             var existingUser= await _context.Users.FirstOrDefaultAsync(u => u.Name == request.Name && u.Surname == request.Surname);
             if (existingUser != null) 
             {
                 return BadRequest("Пользователь уже существует");
             }
-            var passwordHash = HashPassword(request.Password);
+            var passwordHash = PasswordHelper.HashPassword(request.Password);
             var user = new User(request.Name, request.Surname, passwordHash);
             _context.Users.Add(user);
             await _context.SaveChangesAsync();
 
-            return Ok();
+            return Ok(new AuthResponse { Id = user.Id, DateOfRegistration = DateTime.Now });
         }
 
-        private string HashPassword(string password)
+        [HttpPost("login")]
+        public async Task<IActionResult> Login(AuthRequest request)
         {
-            using var sha = System.Security.Cryptography.SHA256.Create();
-            var bytes = Encoding.UTF8.GetBytes(password);
-            var hash = sha.ComputeHash(bytes);
-            return Convert.ToBase64String(hash);
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Name == request.Name && u.Surname == request.Surname);
+            if (user == null)
+            {
+                return BadRequest("Пользователь не найден");
+            }
+
+            if(!PasswordHelper.VerifyPassword(request.Password, user.Password))
+            {
+                return BadRequest("Неверный пароль");
+            }           
+
+            return Ok(new AuthResponse { Id = user.Id, DateOfRegistration = user.DateOfRegistration});
         }
+
     }
 }

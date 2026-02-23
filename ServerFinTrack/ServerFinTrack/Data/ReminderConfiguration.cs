@@ -15,7 +15,7 @@ namespace ServerFinTrack.Data
 
                 table.HasCheckConstraint("CK_Reminders_AccountOrCategory", "(AccountId IS NOT NULL OR CategoryId IS NOT NULL)");
                 //TODO:убрать равно
-                table.HasCheckConstraint("CK_Reminders_Time", "[Time] >= time('06:00') AND [Time] <='23:00'");
+                table.HasCheckConstraint("CK_Reminders_Time", "[Time] >= CAST('06:00' AS time) AND [Time] <= CAST('23:00' AS  time)");
 
             });
 

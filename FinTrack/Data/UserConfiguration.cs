@@ -18,6 +18,9 @@ namespace FinTrack.Data
 
             builder.HasKey(u => u.Id);
 
+            builder.Property(u => u.ServerId)
+                .IsRequired();
+
             builder.Property(u => u.Name)
                 .IsRequired()
                 .HasMaxLength(50);
@@ -26,13 +29,16 @@ namespace FinTrack.Data
                 .IsRequired()
                 .HasMaxLength(50);
 
-            builder.Property(u => u.Password)
+            builder.Property(u => u.PasswordHash)
                 .IsRequired()
                 .HasMaxLength(200);
 
             builder.Property(u => u.DateOfRegistration)
                 .IsRequired()
                 .HasDefaultValueSql("DATE('now', 'localtime')");
+
+            builder.Property(u => u.LastSync)
+                .IsRequired();
 
             builder.HasMany(u => u.Accounts)
                 .WithOne(a => a.User)

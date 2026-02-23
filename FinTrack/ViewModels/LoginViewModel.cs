@@ -4,11 +4,15 @@ using FinTrack.Data;
 using FinTrack.Models;
 using FinTrack.Services;
 using FinTrack.Views;
+using FinTrackLibrary.DTO;
+using FinTrackLibrary.Services;
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using System.Net.Http;
+using System.Net.Http.Json;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
@@ -78,7 +82,7 @@ namespace FinTrack.ViewModels
         }
 
         [RelayCommand]
-        private void Login()
+        private async Task Login()
         {
             ValidateName();
             ValidateSurname();
@@ -90,23 +94,83 @@ namespace FinTrack.ViewModels
                 return;
             }
 
-            var user = _context.Users.FirstOrDefault(u => u.Name == Name && u.Surname == Surname);
-
-            if (user != null && PasswordHelper.VerifyPassword(Password, user.Password))
+            if (NetworkHelper.IsInternetAvailable())
             {
-                Session.CurrentUserId = user.Id;
-                Session.CurrentUserDateOfRegistration = user.DateOfRegistration;
-                Session.CurrentUser = user;
-                var mainWindow = new MainWindow();
-                Application.Current.MainWindow = mainWindow;
-                mainWindow.Show();
-                Application.Current.Windows.OfType<LoginWindow>().First().Close();
+                using var client = new HttpClient();
+                //TODO: CHANGE LOCAL HOST
+                client.BaseAddress = new Uri("http://localhost:5223/");
+
+                var request = new AuthRequest
+                {
+                    Name = _user.Name,
+                    Surname = _user.Surname,
+                    Password = _user.PasswordHash
+                };
+
+                var response = await client.PostAsJsonAsync("api/auth/login", request);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    var error = await response.Content.ReadAsStringAsync();
+                    MessageBox.Show($"Ошибка: {error}");
+                    return;
+                }
+
+                var result = await response.Content.ReadFromJsonAsync<AuthResponse>();
+
+                var localUser = _context.Users.FirstOrDefault(u => u.ServerId == result.Id);
+                if (localUser == null)
+                {
+                    localUser = new User
+                    {
+                        ServerId = result.Id,
+                        Name = _user.Name,
+                        Surname = _user.Surname,
+                        PasswordHash = PasswordHelper.HashPassword(_user.PasswordHash),
+                        DateOfRegistration = result.DateOfRegistration
+                    };
+                    _context.Users.Add(localUser);
+                }
+                //localUser.AccessToken = result.AccessToken;
+                localUser.LastSync = DateTime.Now;
+
+                await _context.SaveChangesAsync();
+                _context.Dispose();
+                Session.CurrentUserId = localUser.Id;
+                Session.CurrentUserDateOfRegistration = localUser.DateOfRegistration;                
+                OpenMainWindow();
             }
             else
             {
-                MessageBox.Show("Пользователь не найден в системе.");
+                var user = _context.Users.FirstOrDefault(u => u.Name == Name && u.Surname == Surname);
+
+                if (user != null && PasswordHelper.VerifyPassword(Password, user.PasswordHash))
+                {
+                    Session.CurrentUserId = user.Id;
+                    Session.CurrentUserDateOfRegistration = user.DateOfRegistration;
+                    OpenMainWindow();
+                }
+                else
+                {
+                    MessageBox.Show("Пользователь не найден в системе.");
+                }
             }
 
+                //var user = _context.Users.FirstOrDefault(u => u.Name == "Александра" && u.Surname == "Трещагина");
+                //Session.CurrentUserId = user.Id;
+                //Session.CurrentUserDateOfRegistration = user.DateOfRegistration;
+                //var mainWindow = new MainWindow();
+                //Application.Current.MainWindow = mainWindow;
+                //mainWindow.Show();
+                //Application.Current.Windows.OfType<LoginWindow>().First().Close();
+        }
+
+        private void OpenMainWindow()
+        {
+            var mainWindow = new MainWindow();
+            Application.Current.MainWindow = mainWindow;
+            mainWindow.Show();
+            Application.Current.Windows.OfType<LoginWindow>().First().Close();
         }
 
         [RelayCommand]
@@ -168,7 +232,8 @@ namespace FinTrack.ViewModels
                 PasswordError = "Длина пароля должна быть от 8 до 50 символов.";
                 return;
             }
-            _user.Password = PasswordHelper.HashPassword(Password);
+            //_user.PasswordHash = PasswordHelper.HashPassword(Password);
+            _user.PasswordHash = Password;
         }
 
         private void AddError(string propertyName, string error)

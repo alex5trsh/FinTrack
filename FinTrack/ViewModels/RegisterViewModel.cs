@@ -2,18 +2,16 @@
 using CommunityToolkit.Mvvm.Input;
 using FinTrack.Data;
 using FinTrack.Models;
-using FinTrack.Models.Enums;
 using FinTrack.Services;
-using FinTrack.Views;
+using FinTrackLibrary.DTO;
+using FinTrackLibrary.Services;
 using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Configuration;
+using System.Net.Http;
+using System.Net.Http.Json;
 using System.Windows;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace FinTrack.ViewModels
 {
@@ -78,7 +76,7 @@ namespace FinTrack.ViewModels
         }
 
         [RelayCommand]
-        private void Register()
+        private async Task Register()
         {
             ValidateName();
             ValidateSurname();
@@ -90,18 +88,42 @@ namespace FinTrack.ViewModels
                 return;
             }
 
-            var user = _context.Users.FirstOrDefault(u => u.Name == _user.Name && u.Surname == _user.Surname && u.Password == _user.Password);
-
-            if (user != null)
+            if (!NetworkHelper.IsInternetAvailable())
             {
-                MessageBox.Show("Пользователь с таким именем и фамилией уже существует.");
+                MessageBox.Show("Для регистрации необходим доступ к интернету");
                 return;
             }
 
+            var client = new HttpClient();
+            //TODO: CHANGE LOCAL HOST
+            client.BaseAddress = new Uri("http://localhost:5223/");
+
+            var request = new AuthRequest
+            {
+                Name = _user.Name,
+                Surname = _user.Surname,
+                Password = Password
+            };
+
+            var response = await client.PostAsJsonAsync("api/auth/register", request);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var error = await response.Content.ReadAsStringAsync();
+                MessageBox.Show($"Ошибка: {error}");
+                return;
+            }
+
+            var result = await response.Content.ReadFromJsonAsync<AuthResponse>();
+            _user.ServerId = result.Id;
+            _user.DateOfRegistration = result.DateOfRegistration;
+            _user.LastSync = DateTime.Now;
+            //_user.PasswordHash = PasswordHelper.HashPassword(_user.PasswordHash);
+
             _context.Users.Add(_user);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
             RequestClose?.Invoke(true);
-            _context.Dispose();
+            _context.Dispose();           
         }
 
         private void ValidateName()
@@ -152,7 +174,8 @@ namespace FinTrack.ViewModels
                 PasswordError = "Длина пароля должна быть от 8 до 50 символов.";
                 return;
             }
-            _user.Password = PasswordHelper.HashPassword(Password);
+            _user.PasswordHash = PasswordHelper.HashPassword(Password);
+            //_user.PasswordHash = Password;
         }
 
         private void AddError(string propertyName, string error)

@@ -13,13 +13,21 @@ namespace FinTrack.Models
     {
         public int Id { get; private set;}
 
+        public int ServerId { get; set;}
+
         public string Name { get; set; }
 
         public string Surname { get; set; }
 
-        public string Password { get; set; }
+        public string PasswordHash { get; set; }
 
-        public DateTime DateOfRegistration {get; private set;}
+        //public string Email { get; set; }
+
+        //public string? AccessToken { get; set; }
+
+        public DateTime DateOfRegistration {get; set;}
+
+        public DateTime LastSync { get; set; }
 
         public ICollection<Account> Accounts { get; set; } = new List<Account>();
 
@@ -42,14 +50,14 @@ namespace FinTrack.Models
         {
             Name = name;
             Surname = surname;
-            Password = password;
+            PasswordHash = password;
         }
 
         public void CopyUser(User user)
         {
             Name = user.Name;
             Surname = user.Surname;
-            Password = user.Password;
+            PasswordHash = user.PasswordHash;
         }
     }
 }

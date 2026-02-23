@@ -33,4 +33,8 @@
   <PackageReference Include="QuestPDF" Version="2025.12.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\FinTrackLibrary\FinTrackLibrary.csproj" />
+  </ItemGroup>
+
 </Project>

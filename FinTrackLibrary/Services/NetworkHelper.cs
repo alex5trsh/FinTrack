@@ -14,7 +14,7 @@ namespace FinTrackLibrary.Services
             {
                 using var client = new HttpClient();
                 client.Timeout=TimeSpan.FromSeconds(timeoutSeconds);
-                var response = client.GetAsync("http://localhost:5223/").Result;
+                var response = client.GetAsync("http://localhost:5223/health").Result;
                 return response.IsSuccessStatusCode;
             }
             catch

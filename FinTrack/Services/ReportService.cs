@@ -10,6 +10,7 @@ namespace FinTrack.Services
     using FinTrack.DTO;
     using FinTrack.Models;
     using FinTrack.Models.Enums;
+    using FinTrackLibrary.Models.Enums;
     using Microsoft.EntityFrameworkCore;
     using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 

@@ -5,6 +5,7 @@ using FinTrack.Data;
 using FinTrack.Models;
 using FinTrack.Models.Enums;
 using FinTrack.Services;
+using FinTrackLibrary.Services;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections;
@@ -271,7 +272,7 @@ namespace FinTrack.ViewModels
                 PasswordError = "Длина пароля должна быть от 8 до 50 символов.";
                 return;
             }
-            _user.Password = PasswordHelper.HashPassword(Password);
+            _user.PasswordHash = PasswordHelper.HashPassword(Password);
         }
 
         private void AddError(string propertyName, string error)

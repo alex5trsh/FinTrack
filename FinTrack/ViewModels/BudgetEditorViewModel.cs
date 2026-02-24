@@ -5,6 +5,7 @@ using FinTrack.Data;
 using FinTrack.Models;
 using FinTrack.Models.Enums;
 using FinTrack.Services;
+using FinTrackLibrary.Models.Enums;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections;

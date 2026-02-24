@@ -10,7 +10,7 @@ namespace ServerFinTrack.Data
         {
             builder.ToTable("Categories", table =>
             {
-                table.HasCheckConstraint("CK_Categories_Type", "Type IN ('Доход', 'Расход')");
+                table.HasCheckConstraint("CK_Categories_Type", "Type IN (N'Доход', N'Расход')");
 
                 table.HasCheckConstraint("CK_Categories_ParentCategoryId", "ParentCategoryId IS NULL OR ParentCategoryId <> Id");
             });
@@ -24,7 +24,8 @@ namespace ServerFinTrack.Data
             builder.Property(u => u.Type)
                 .IsRequired()
                 .HasConversion<string>()
-                .HasMaxLength(10);
+                .HasMaxLength(10)
+                .IsUnicode();
 
             builder.HasMany(u => u.Subcategories)
                 .WithOne(o => o.ParentCategory)

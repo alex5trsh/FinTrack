@@ -3,7 +3,9 @@ using CommunityToolkit.Mvvm.Input;
 using FinTrack.Data;
 using FinTrack.Models;
 using FinTrack.Models.Enums;
+using FinTrack.Services;
 using FinTrack.Views;
+using FinTrackLibrary.Models.Enums;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -81,6 +83,9 @@ namespace FinTrack.ViewModels
             var categories = context.Categories.Include(c => c.ParentCategory)
                 .Where(c => c.UserId==Session.CurrentUserId).ToList();
             SortByParents(categories);
+
+            var _syncService = new SyncService(context);
+            _syncService.SyncCategoriesAsync();
         }
 
         private void ApplyFilter()

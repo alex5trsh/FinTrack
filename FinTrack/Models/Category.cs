@@ -1,4 +1,5 @@
 ﻿using FinTrack.Models.Enums;
+using FinTrackLibrary.Models.Enums;
 using Microsoft.Identity.Client;
 using System;
 using System.Collections.Generic;
@@ -14,13 +15,21 @@ namespace FinTrack.Models
     {
         public int Id { get; private set; }
 
+        public int? ServerId { get; set; }
+
         public int UserId { get; set; }
 
+        public int ServerUserId { get; set; }
+
         public int? ParentCategoryId { get; set; }
+
+        public int? ServerParentCategoryId { get; set; }
 
         public string Name { get; set; }
 
         public TypeCategory Type { get; set; }
+
+        public SyncState SyncState { get; set; }
 
         public User? User { get; set; }
 

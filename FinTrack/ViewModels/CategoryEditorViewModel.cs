@@ -6,6 +6,7 @@ using FinTrack.Models;
 using FinTrack.Models.Enums;
 using FinTrack.Services;
 using FinTrack.Views;
+using FinTrackLibrary.Models.Enums;
 using Microsoft.EntityFrameworkCore;
 using SQLitePCL;
 using System;
@@ -33,6 +34,8 @@ namespace FinTrack.ViewModels
         private readonly Dictionary<string, List<string>> _errors = new();
 
         private readonly CategoryRemoveService _removeService;
+
+        private readonly SyncService _syncService;
 
         [ObservableProperty]
         private Category? _parentCategory;
@@ -105,6 +108,7 @@ namespace FinTrack.ViewModels
         {   
             _context = new FinTrackContext();
             _removeService = new CategoryRemoveService(_context);
+            _syncService = new SyncService(_context);
             _category = new Category
             {
                 UserId = Session.CurrentUserId
@@ -191,11 +195,15 @@ namespace FinTrack.ViewModels
                     MessageBox.Show("Такая категория уже существует.");
                     return;
                 }
+                _category.SyncState = SyncState.Добавлено;
                 _context.Categories.Add(_category);
+                
             }
+            
             _context.SaveChanges();
+            _syncService.SyncCategoriesAsync();
             RequestClose?.Invoke(true);
-            _context.Dispose();
+            _context.Dispose();           
         }
 
 

@@ -1,0 +1,25 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace FinTrackLibrary.DTO
+{
+    public class BudgetDTO
+    {
+        public int? ServerId { get; set; }
+
+        public int ServerUserId { get; set; }
+
+        public int? ServerCategoryId { get; set; }
+
+        public int? ServerAccountId { get; set; }
+
+        public DateTime StartOfPeriod { get; set; }
+
+        public DateTime EndOfPeriod { get; set; }
+
+        public decimal LimitAmount { get; set; }
+    }
+}

@@ -1,4 +1,4 @@
-﻿using ServerFinTrack.Models.Enums;
+﻿using FinTrackLibrary.Models.Enums;
 
 namespace ServerFinTrack.Models
 {

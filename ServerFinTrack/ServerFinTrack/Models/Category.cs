@@ -1,5 +1,4 @@
 ﻿using FinTrackLibrary.Models.Enums;
-using ServerFinTrack.Models.Enums;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ServerFinTrack.Models

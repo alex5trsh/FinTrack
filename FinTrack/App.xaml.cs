@@ -4,6 +4,7 @@ using FinTrack.Views;
 using System.Configuration;
 using System.Data;
 using System.Globalization;
+using System.Net.Http;
 using System.Windows;
 
 namespace FinTrack
@@ -13,6 +14,8 @@ namespace FinTrack
     /// </summary>
     public partial class App : Application
     {
+        public static HttpClient HttpClient { get; private set; }
+
         protected override void OnStartup(StartupEventArgs e)
         {
             var culture = new CultureInfo("ru-RU");
@@ -23,6 +26,11 @@ namespace FinTrack
         typeof(FrameworkElement),
         new FrameworkPropertyMetadata(
             System.Windows.Markup.XmlLanguage.GetLanguage(culture.IetfLanguageTag)));
+
+            HttpClient = new HttpClient
+            {
+                BaseAddress = new Uri("http://localhost:5223/")
+            };
 
             base.OnStartup(e);
             using (var context = new FinTrackContext())

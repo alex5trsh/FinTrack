@@ -70,6 +70,7 @@
                     <StackPanel>
                         <TextBlock Text="{Binding FullName}" FontWeight="Bold" FontSize="14" />
                         <TextBlock Text="{Binding Type}" FontSize="14" Foreground="Gray"/>
+                        <TextBlock Text="{Binding SyncState}" FontSize="12" Foreground="Gray" FontStyle="Italic"/>
                     </StackPanel>
                 </DataTemplate>
             </ListView.ItemTemplate>

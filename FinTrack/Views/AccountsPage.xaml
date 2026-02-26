@@ -122,7 +122,8 @@
                                 <TextBlock Text="Баланс: " FontSize="14"/>
                                 <TextBlock Text="{Binding CurrentBalance, StringFormat={}{0:N2}}" FontSize="14"/>
                             </StackPanel>
-                        </StackPanel>
+                        <TextBlock Text="{Binding SyncState}" FontSize="12" Foreground="Gray" FontStyle="Italic"/>
+                    </StackPanel>
                     </DataTemplate>
                 </ListView.ItemTemplate>
             </ListView>

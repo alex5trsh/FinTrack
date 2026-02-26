@@ -1,5 +1,8 @@
 ﻿using FinTrackLibrary.DTO;
 using FinTrackLibrary.Models.Enums;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using ServerFinTrack.Data;
 using ServerFinTrack.Models;
@@ -17,6 +20,11 @@ namespace ServerFinTrack.Services
 
         public async Task<CategoryDTO> CreateAsync(CategoryDTO dto)
         {
+            if (!await IsCategoryUniqueAsync(dto.ServerUserId, dto.ServerParentCategoryId, dto.Name, dto.Type))
+            {
+                return null;
+            }
+
             var category = new Category(dto.ServerUserId, dto.ServerParentCategoryId, dto.Name, dto.Type);
             _context.Categories.Add(category);
             await _context.SaveChangesAsync();
@@ -30,32 +38,42 @@ namespace ServerFinTrack.Services
             };
         }
 
-        public async Task<Category> UpdateAsync(CategoryDTO dto)
+        public async Task<bool> UpdateAsync(int id, CategoryDTO dto)
         {
-            var category = new Category
-            {
-                Name = dto.Name,
-                UserId = dto.ServerUserId
-            };
+            var category = await _context.Categories.FindAsync(id);
 
-            _context.Categories.Add(category);
+            if (category == null)
+                return false;
+
+            category.Name = dto.Name;
+            category.Type = dto.Type;
+            category.ParentCategoryId = dto.ServerParentCategoryId;
+
             await _context.SaveChangesAsync();
 
-            return category;
+            return true;
         }
 
-        public async Task<Category> DeleteAsync(CategoryDTO dto)
+        public async Task<bool> DeleteAsync(int id)
         {
-            var category = new Category
-            {
-                Name = dto.Name,
-                UserId = dto.ServerUserId
-            };
+            var category = await _context.Categories.FindAsync(id);
 
-            _context.Categories.Add(category);
+            if (category == null)
+                return false;
+
+            _context.Categories.Remove(category);
             await _context.SaveChangesAsync();
 
-            return category;
+            return true;
+        }
+
+        public async Task<bool> IsCategoryUniqueAsync(int userId, int? parentCategoryId, string name, TypeCategory type)
+        {
+            return !await _context.Categories.AnyAsync(c =>
+                c.UserId == userId &&
+                c.Name == name &&
+                c.Type == type &&
+                c.ParentCategoryId == parentCategoryId);
         }
     }
 }

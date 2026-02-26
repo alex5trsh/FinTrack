@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using ServerFinTrack.Data;
 using ServerFinTrack.Services;
+using System.Threading.Tasks;
 
 namespace ServerFinTrack.Controllers
 {
@@ -24,35 +25,33 @@ namespace ServerFinTrack.Controllers
         public async Task<IActionResult> Create(CategoryDTO category)
         {
             var result = await _categoryService.CreateAsync(category);
+
+            if (result == null)
+                return BadRequest("Такая категория уже существует.");
+
             return Ok(result);
         }
 
-        //[HttpPut("{id}")]
-        //public IActionResult Update(int id, Pizza pizza)
-        //{
-        //    if (id != pizza.Id)
-        //        return BadRequest();
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Update(int id, CategoryDTO category)
+        {
+            var result = await _categoryService.UpdateAsync(id, category);
 
-        //    var existingPizza = PizzaService.Get(id);
-        //    if (existingPizza is null)
-        //        return NotFound();
+            if (!result)
+                return NotFound();
 
-        //    PizzaService.Update(pizza);
+            return Ok();
+        }
 
-        //    return NoContent();
-        //}
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var result = await _categoryService.DeleteAsync(id);
 
-        //[HttpDelete("{id}")]
-        //public IActionResult Delete(int id)
-        //{
-        //    var pizza = PizzaService.Get(id);
+            if (!result)
+                return NotFound();
 
-        //    if (pizza is null)
-        //        return NotFound();
-
-        //    PizzaService.Delete(id);
-
-        //    return NoContent();
-        //}
+            return Ok();
+        }
     }
 }

@@ -1,13 +1,6 @@
 ﻿using FinTrack.Models.Enums;
 using FinTrackLibrary.Models.Enums;
-using Microsoft.Identity.Client;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace FinTrack.Models
 {
@@ -74,6 +67,7 @@ namespace FinTrack.Models
             ParentCategoryId = category.ParentCategoryId;
             Name = category.Name;
             Type = category.Type;
+            SyncState = category.SyncState;
         }
     }
 }

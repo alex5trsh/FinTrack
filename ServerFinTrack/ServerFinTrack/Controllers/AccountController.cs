@@ -1,0 +1,56 @@
+﻿using FinTrackLibrary.DTO;
+using Microsoft.AspNetCore.Mvc;
+using ServerFinTrack.Data;
+using ServerFinTrack.Services;
+
+namespace ServerFinTrack.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class AccountController : Controller
+    {
+        private readonly ServerFinTrackContext _context;
+
+        private readonly AccountService _accountService;
+
+        public AccountController(ServerFinTrackContext context)
+        {
+            _context = context;
+            _accountService = new AccountService(_context);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Create(AccountDTO account)
+        {
+            var result = await _accountService.CreateAsync(account);
+
+            if (result == null)
+                return BadRequest("Такой счет уже существует.");
+
+            return Ok(result);
+        }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Update(int id, AccountDTO account)
+        {
+            var result = await _accountService.UpdateAsync(id, account);
+
+            if (!result)
+                return NotFound();
+
+            return Ok();
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var result = await _accountService.DeleteAsync(id);
+
+            if (!result)
+                return NotFound();
+
+            return Ok();
+        }
+    }
+
+}

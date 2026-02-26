@@ -12,8 +12,7 @@ namespace ServerFinTrack.Controllers
     {
         private readonly ServerFinTrackContext _context;
 
-        private readonly CategoryService _categoryService;
-        
+        private readonly CategoryService _categoryService;        
 
         public CategoryController(ServerFinTrackContext context)
         {

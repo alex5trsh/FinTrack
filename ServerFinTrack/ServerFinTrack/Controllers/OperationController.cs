@@ -1,0 +1,54 @@
+﻿using FinTrackLibrary.DTO;
+using Microsoft.AspNetCore.Mvc;
+using ServerFinTrack.Data;
+using ServerFinTrack.Services;
+
+namespace ServerFinTrack.Controllers
+{
+    [Route("api/[controller]")]
+    public class OperationController : Controller
+    {
+        private readonly ServerFinTrackContext _context;
+
+        private readonly OperationService _operationService;
+
+        public OperationController(ServerFinTrackContext context)
+        {
+            _context = context;
+            _operationService = new OperationService(_context);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Create(OperationDTO operation)
+        {
+            var result = await _operationService.CreateAsync(operation);
+
+            if (result == null)
+                return BadRequest("Такая операция уже существует.");
+
+            return Ok(result);
+        }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Update(int id, OperationDTO operation)
+        {
+            var result = await _operationService.UpdateAsync(id, operation);
+
+            if (!result)
+                return NotFound();
+
+            return Ok();
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var result = await _operationService.DeleteAsync(id);
+
+            if (!result)
+                return NotFound();
+
+            return Ok();
+        }
+    }
+}

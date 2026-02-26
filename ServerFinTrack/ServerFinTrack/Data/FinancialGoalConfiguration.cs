@@ -14,8 +14,8 @@ namespace ServerFinTrack.Data
 
                 table.HasCheckConstraint("CK_FinancialGoals_Sum", "Sum > 0");
 
-                table.HasCheckConstraint("CK_FinancialGoals_Status", "Status IN ('В_процессе'," +
-                    " 'Достигнуто', 'Отменено', 'Приостановлено')");
+                table.HasCheckConstraint("CK_FinancialGoals_Status", "Status IN (N'В_процессе'," +
+                    " N'Достигнуто', N'Отменено', N'Приостановлено')");
             });
 
             builder.HasKey(u => u.Id);
@@ -38,7 +38,8 @@ namespace ServerFinTrack.Data
             builder.Property(u => u.Status)
                 .IsRequired()
                 .HasConversion<string>()
-                .HasMaxLength(20);
+                .HasMaxLength(20)
+                .IsUnicode();
 
             builder.Property(u => u.Description)
                 .HasMaxLength(500);

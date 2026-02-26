@@ -5,6 +5,7 @@ using FinTrack.Data;
 using FinTrack.Models;
 using FinTrack.Models.Enums;
 using FinTrack.Services;
+using FinTrack.Services.Sync;
 using FinTrack.Views;
 using FinTrackLibrary.Models.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -35,7 +36,7 @@ namespace FinTrack.ViewModels
 
         private readonly CategoryRemoveService _removeService;
 
-        private readonly SyncService _syncService;
+        private readonly CategorySyncService _categorySyncService;
 
         [ObservableProperty]
         private Category? _parentCategory;
@@ -108,20 +109,26 @@ namespace FinTrack.ViewModels
         {   
             _context = new FinTrackContext();
             _removeService = new CategoryRemoveService(_context);
-            _syncService = new SyncService(_context);
+            _categorySyncService = new CategorySyncService(_context);
             _category = new Category
             {
-                UserId = Session.CurrentUserId
+                UserId = Session.CurrentUserId,
+                ServerUserId = Session.CurrentServerUserId
             };
             if (category == null)
             {
                 SetAccessControl(true);
                 NameWork = "Добавление новой категории";
+                _category.SyncState = SyncState.Добавлено;
             }
             else 
             {
                 _oldCategory= _context.Categories.First(o => o.Id == category.Id && o.UserId == Session.CurrentUserId);
                 _category.CopyCategory(category);
+                if(_category.SyncState != SyncState.Добавлено)
+                {
+                    _category.SyncState = SyncState.Обновлено;
+                }               
                 Name = _category.Name;
                 Type= _category.Type;
                 ParentCategory= _context.Categories.FirstOrDefault(c => c.Id == _category.ParentCategoryId && c.UserId == Session.CurrentUserId);
@@ -140,7 +147,7 @@ namespace FinTrack.ViewModels
         }
 
         [RelayCommand]
-        private void Delete()
+        private async Task Delete()
         {
             string messageBoxText = "Категория и связанные с нею операции, бюджеты и напоминания будут безвозвратно удалены. Продолжить?";
             string caption = "Word Processor";
@@ -154,9 +161,12 @@ namespace FinTrack.ViewModels
             {
                 if (_category != null)
                 {
-                    _removeService.RemoveCategoryDependencies(_oldCategory);
-                    _context.Categories.Remove(_oldCategory);
+                    _oldCategory.SyncState = SyncState.Удалено;
+                    //_removeService.RemoveCategoryDependencies(_oldCategory);
+                    //_context.Categories.Remove(_oldCategory);
+                    _context.Categories.Update(_oldCategory);
                     _context.SaveChanges();
+                    await _categorySyncService.SyncCategoriesAsync();
                     RequestClose?.Invoke(true);
                     _context.Dispose();
                 }
@@ -164,7 +174,7 @@ namespace FinTrack.ViewModels
         }
 
         [RelayCommand]
-        private void Save()
+        private async Task Save()
         {
             ValidateName();
             ValidateType();
@@ -181,7 +191,7 @@ namespace FinTrack.ViewModels
             }
 
             if (_isEditMode)
-            {
+            {                
                 _oldCategory.CopyCategory(_category);
                 _context.Categories.Update(_oldCategory);
             }
@@ -194,14 +204,12 @@ namespace FinTrack.ViewModels
                 {
                     MessageBox.Show("Такая категория уже существует.");
                     return;
-                }
-                _category.SyncState = SyncState.Добавлено;
-                _context.Categories.Add(_category);
-                
+                }                
+                _context.Categories.Add(_category);         
             }
             
             _context.SaveChanges();
-            _syncService.SyncCategoriesAsync();
+            await _categorySyncService.SyncCategoriesAsync();
             RequestClose?.Invoke(true);
             _context.Dispose();           
         }

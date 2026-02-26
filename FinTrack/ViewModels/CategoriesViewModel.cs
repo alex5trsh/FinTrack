@@ -47,7 +47,7 @@ namespace FinTrack.ViewModels
         public ObservableCollection<Category> Categories { get; } = new ObservableCollection<Category>();
 
         public CategoriesViewModel()
-        {            
+        {
             LoadCategories();
         }
 
@@ -82,10 +82,7 @@ namespace FinTrack.ViewModels
             using var context = new FinTrackContext();
             var categories = context.Categories.Include(c => c.ParentCategory)
                 .Where(c => c.UserId==Session.CurrentUserId).ToList();
-            SortByParents(categories);
-
-            var _syncService = new SyncService(context);
-            _syncService.SyncCategoriesAsync();
+            SortByParents(categories);            
         }
 
         private void ApplyFilter()

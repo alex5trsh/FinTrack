@@ -4,20 +4,14 @@ using FinTrack.Data;
 using FinTrack.Models;
 using FinTrack.Models.Enums;
 using FinTrack.Services;
+using FinTrack.Services.Sync;
 using FinTrackLibrary.Models.Enums;
 using Microsoft.EntityFrameworkCore;
-using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace FinTrack.ViewModels
 {
@@ -32,6 +26,8 @@ namespace FinTrack.ViewModels
         private readonly Dictionary<string, List<string>> _errors = new();
 
         private readonly AccountRemoveService _removeService;
+
+        private readonly AccountSyncService _accountSyncService;
 
         [ObservableProperty]
         private string _name;
@@ -117,20 +113,27 @@ namespace FinTrack.ViewModels
         {
             _context = new FinTrackContext();
             _removeService = new AccountRemoveService(_context);
+            _accountSyncService = new AccountSyncService(_context);
             _account = new Account
             {
-                UserId = Session.CurrentUserId
+                UserId = Session.CurrentUserId,
+                ServerUserId = Session.CurrentServerUserId
             };
             if (account == null)
             {
                 SetAccessControl(true);
                 NameWork = "Добавление нового счета";
                 CurrentBalance = "0,00";
+                _account.SyncState = SyncState.Добавлено;
             }
             else
             {
                 _oldAccount = _context.Accounts.First(c => c.Id == account.Id && c.UserId == Session.CurrentUserId);
                 _account.CopyAccount(_oldAccount);
+                if (_account.SyncState != SyncState.Добавлено)
+                {
+                    _account.SyncState = SyncState.Обновлено;
+                }
                 Name = _account.Name;
                 Type = _account.Type;
                 CurrentBalance = _account.CurrentBalance.ToString("F2", CultureInfo.CurrentCulture);
@@ -149,7 +152,7 @@ namespace FinTrack.ViewModels
         }
 
         [RelayCommand]
-        private void Delete()
+        private async Task Delete()
         {
             var operation = _context.Operations.FirstOrDefault(c => (c.AccountFromId == _oldAccount.Id || c.AccountToId == _oldAccount.Id)
             && c.UserId == Session.CurrentUserId);
@@ -167,9 +170,12 @@ namespace FinTrack.ViewModels
                 {
                     if (_account != null)
                     {
-                        _removeService.RemoveAccountDependencies(_oldAccount);
-                        _context.Accounts.Remove(_oldAccount);
+                        _oldAccount.SyncState = SyncState.Удалено;
+                        //_removeService.RemoveAccountDependencies(_oldAccount);
+                        //_context.Accounts.Remove(_oldAccount);
+                        _context.Accounts.Update(_oldAccount);
                         _context.SaveChanges();
+                        await _accountSyncService.SyncAccountsAsync();
                         RequestClose?.Invoke(true);
                         _context.Dispose();
                     }
@@ -202,7 +208,7 @@ namespace FinTrack.ViewModels
         }
 
         [RelayCommand]
-        private void Save()
+        private async Task Save()
         {
             ValidateName();
             ValidateType();
@@ -234,6 +240,7 @@ namespace FinTrack.ViewModels
                 _context.Accounts.Add(_account);
             }
             _context.SaveChanges();
+            await _accountSyncService.SyncAccountsAsync();
             RequestClose?.Invoke(true);
             _context.Dispose();
         }

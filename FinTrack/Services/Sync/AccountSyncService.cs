@@ -1,0 +1,116 @@
+﻿using FinTrack.Data;
+using FinTrack.Models;
+using FinTrack.Models.Enums;
+using FinTrackLibrary.DTO;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net.Http;
+using System.Net.Http.Json;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace FinTrack.Services.Sync
+{
+    public class AccountSyncService
+    {
+        private readonly FinTrackContext _context;
+
+        private readonly HttpClient _client;
+
+        public AccountSyncService(FinTrackContext context)
+        {
+            _context = context;
+            _client = App.HttpClient;
+        }
+
+        public async Task SyncAccountsAsync()
+        {
+            var unsynced = _context.Accounts.Where(c => c.UserId == Session.CurrentUserId
+                && c.SyncState != SyncState.Синхронизировано).ToList();
+
+            foreach (var account in unsynced)
+            {
+                try
+                {
+                    switch (account.SyncState)
+                    {
+                        case SyncState.Добавлено:
+
+                            await SyncCreatedAsync(account);
+                            break;
+
+                        case SyncState.Обновлено:
+
+                            await SyncUpdatedAsync(account);
+                            break;
+
+                        case SyncState.Удалено:
+
+                            await SyncDeletedAsync(account);
+                            break;
+                    }
+                }
+                catch
+                {
+                    return;
+                }
+                await _context.SaveChangesAsync();
+
+            }
+        }
+
+        private async Task SyncCreatedAsync(Account account)
+        {
+            var createAccount = new AccountDTO
+            {
+                ServerId = account.ServerId,
+                ServerUserId = account.ServerUserId,
+                Name = account.Name,
+                Type = account.Type,
+                CurrentBalance = account.CurrentBalance,
+                IsActive = account.IsActive
+            };
+            var createResponse = await _client.PostAsJsonAsync("api/account", createAccount);
+            if (createResponse.IsSuccessStatusCode)
+            {
+                var serverAccount = await createResponse.Content.ReadFromJsonAsync<AccountDTO>();
+                if (serverAccount != null)
+                {
+                    account.ServerId = serverAccount.ServerId;
+                    account.SyncState = SyncState.Синхронизировано;
+                }
+            }
+        }
+
+        private async Task SyncUpdatedAsync(Account account)
+        {
+            var updateAccount = new AccountDTO
+            {
+                ServerId = account.ServerId,
+                ServerUserId = account.ServerUserId,
+                Name = account.Name,
+                Type = account.Type,
+                CurrentBalance = account.CurrentBalance,
+                IsActive = account.IsActive
+            };
+            var updateResponse = await _client.PutAsJsonAsync($"api/account/{account.ServerId}",
+                updateAccount);
+            if (updateResponse.IsSuccessStatusCode)
+            {
+                account.SyncState = SyncState.Синхронизировано;
+            }
+        }
+
+        private async Task SyncDeletedAsync(Account account)
+        {
+            var deleteResponse = await _client.DeleteAsync($"api/account/{account.ServerId}");
+            if (deleteResponse.IsSuccessStatusCode)
+            {
+                var _accountRemoveService = new AccountRemoveService(_context);
+                await _accountRemoveService.RemoveAccountDependenciesAsync(account);
+                _context.Accounts.Remove(account);
+            }
+        }
+    }
+}

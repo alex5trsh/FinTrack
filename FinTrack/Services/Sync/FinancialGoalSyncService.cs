@@ -1,0 +1,115 @@
+﻿using FinTrack.Data;
+using FinTrack.Models;
+using FinTrack.Models.Enums;
+using FinTrackLibrary.DTO;
+using System.Net.Http;
+using System.Net.Http.Json;
+
+namespace FinTrack.Services.Sync
+{
+    public class FinancialGoalSyncService
+    {
+        private readonly FinTrackContext _context;
+
+        private readonly HttpClient _client;
+
+        public FinancialGoalSyncService(FinTrackContext context)
+        {
+            _context = context;
+            _client = App.HttpClient;
+        }
+
+        public async Task SyncFinancialGoalsAsync()
+        {
+            var unsynced = _context.FinancialGoals.Where(c => c.UserId == Session.CurrentUserId
+                && c.SyncState != SyncState.Синхронизировано).ToList();
+
+            foreach (var financialGoal in unsynced)
+            {
+                try
+                {
+                    switch (financialGoal.SyncState)
+                    {
+                        case SyncState.Добавлено:
+
+                            await SyncCreatedAsync(financialGoal);
+                            break;
+
+                        case SyncState.Обновлено:
+
+                            await SyncUpdatedAsync(financialGoal);
+                            break;
+
+                        case SyncState.Удалено:
+
+                            await SyncDeletedAsync(financialGoal);
+                            break;
+                    }
+                }
+                catch
+                {
+                    return;
+                }
+                await _context.SaveChangesAsync();
+
+            }
+        }
+
+        private async Task SyncCreatedAsync(FinancialGoal financialGoal)
+        {
+            var createFinancialGoal = new FinancialGoalDTO
+            {
+                ServerId = financialGoal.ServerId,
+                ServerUserId = financialGoal.ServerUserId,
+                ServerAccountId = financialGoal.ServerAccountId,
+                Name = financialGoal.Name,
+                DateOfStart = financialGoal.DateOfStart,
+                DateOfEnd = financialGoal.DateOfEnd,
+                Sum = financialGoal.Sum,
+                Status = financialGoal.Status,
+                Description = financialGoal.Description
+            };
+            var createResponse = await _client.PostAsJsonAsync("api/financialGoal", createFinancialGoal);
+            if (createResponse.IsSuccessStatusCode)
+            {
+                var serverFinancialGoal = await createResponse.Content.ReadFromJsonAsync<FinancialGoalDTO>();
+                if (serverFinancialGoal != null)
+                {
+                    financialGoal.ServerId = serverFinancialGoal.ServerId;
+                    financialGoal.SyncState = SyncState.Синхронизировано;
+                }
+            }
+        }
+
+        private async Task SyncUpdatedAsync(FinancialGoal financialGoal)
+        {
+            var updateFinancialGoal = new FinancialGoalDTO
+            {
+                ServerId = financialGoal.ServerId,
+                ServerUserId = financialGoal.ServerUserId,
+                ServerAccountId = financialGoal.ServerAccountId,
+                Name = financialGoal.Name,
+                DateOfStart = financialGoal.DateOfStart,
+                DateOfEnd = financialGoal.DateOfEnd,
+                Sum = financialGoal.Sum,
+                Status = financialGoal.Status,
+                Description = financialGoal.Description
+            };
+            var updateResponse = await _client.PutAsJsonAsync($"api/financialGoal/{financialGoal.ServerId}",
+                updateFinancialGoal);
+            if (updateResponse.IsSuccessStatusCode)
+            {
+                financialGoal.SyncState = SyncState.Синхронизировано;
+            }
+        }
+
+        private async Task SyncDeletedAsync(FinancialGoal financialGoal)
+        {
+            var deleteResponse = await _client.DeleteAsync($"api/financialGoal/{financialGoal.ServerId}");
+            if (deleteResponse.IsSuccessStatusCode)
+            {
+                _context.FinancialGoals.Remove(financialGoal);
+            }
+        }
+    }
+}

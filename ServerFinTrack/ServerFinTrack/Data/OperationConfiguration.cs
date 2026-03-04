@@ -10,12 +10,12 @@ namespace ServerFinTrack.Data
         {
             builder.ToTable("Operations", table =>
             {
-                table.HasCheckConstraint("CK_Operations_Type", "Type IN ('Доход'," +
-                    " 'Расход', 'Перевод')");
+                table.HasCheckConstraint("CK_Operations_Type", "Type IN (N'Доход'," +
+                    " N'Расход', N'Перевод')");
 
-                table.HasCheckConstraint("CK_Operations_AccountRules", @"(Type='Доход' AND AccountFromId IS NULL AND AccountToId IS NOT NULL) OR
-                (Type='Расход' AND AccountFromId IS NOT NULL AND AccountToId IS NULL) OR
-                (Type='Перевод' AND AccountFromId IS NOT NULL AND AccountToId IS NOT NULL)");
+                table.HasCheckConstraint("CK_Operations_AccountRules", @"(Type=N'Доход' AND AccountFromId IS NULL AND AccountToId IS NOT NULL) OR
+                (Type=N'Расход' AND AccountFromId IS NOT NULL AND AccountToId IS NULL) OR
+                (Type=N'Перевод' AND AccountFromId IS NOT NULL AND AccountToId IS NOT NULL)");
 
                 table.HasCheckConstraint("CK_Operations_Accounts", "AccountFromId <> AccountToId");
 
@@ -31,7 +31,8 @@ namespace ServerFinTrack.Data
             builder.Property(u => u.Type)
                 .IsRequired()
                 .HasConversion<string>()
-                .HasMaxLength(10);
+                .HasMaxLength(10)
+                .IsUnicode();
 
             builder.Property(u => u.Sum)
                 .IsRequired()

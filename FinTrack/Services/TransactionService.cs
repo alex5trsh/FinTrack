@@ -1,25 +1,16 @@
-﻿using Azure;
-using FinTrack.Data;
-using FinTrack.Models;
+﻿using FinTrack.Data;
 using FinTrack.Models.Enums;
 using FinTrackLibrary.Models.Enums;
-using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows;
 using Operation = FinTrack.Models.Operation;
 
 namespace FinTrack.Services
 {
-    public class OperationService
+    public class TransactionService
     {
 
         private readonly FinTrackContext _context;
 
-        public OperationService(FinTrackContext context)
+        public TransactionService(FinTrackContext context)
         {
             _context = context;
         }
@@ -61,7 +52,16 @@ namespace FinTrack.Services
             AssignAccounts(operation);
             UpdateAccountBalance(operation, undo: true);
 
-            _context.Operations.Remove(operation);
+            if (operation.SyncState != SyncState.Синхронизировано)
+            {
+                _context.Operations.Remove(operation);
+            }
+            else
+            {
+                operation.SyncState = SyncState.Удалено;
+                _context.Operations.Update(operation);
+            }
+
             _context.SaveChanges();
         }
 

@@ -1,23 +1,16 @@
-﻿using Azure;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FinTrack.Data;
 using FinTrack.Models;
 using FinTrack.Models.Enums;
 using FinTrack.Services;
-using FinTrack.Views;
+using FinTrack.Services.Sync;
 using FinTrackLibrary.Models.Enums;
 using Microsoft.EntityFrameworkCore;
-using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Diagnostics.Contracts;
 using System.Globalization;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using Operation = FinTrack.Models.Operation;
 
@@ -27,7 +20,7 @@ namespace FinTrack.ViewModels
     {
         private readonly FinTrackContext _context;
 
-        private readonly OperationService _operationService;
+        private readonly TransactionService _transactionService;
 
         private readonly OperationCheckService _operationCheckService;
 
@@ -36,6 +29,8 @@ namespace FinTrack.ViewModels
         private readonly Operation _oldOperation;
 
         private readonly Dictionary<string, List<string>> _errors = new();
+
+        private readonly OperationSyncService _operationSyncService;
 
         [ObservableProperty]
         private DateTime _date;
@@ -150,11 +145,13 @@ namespace FinTrack.ViewModels
         public OperationEditorViewModel(Operation? operation)
         {
             _context = new FinTrackContext();
-            _operationService = new OperationService(_context);
+            _transactionService = new TransactionService(_context);
             _operationCheckService = new OperationCheckService(_context);
+            _operationSyncService = new OperationSyncService(_context);
             _operation = new Operation
             {
-                UserId = Session.CurrentUserId
+                UserId = Session.CurrentUserId,
+                ServerUserId = Session.CurrentServerUserId
             };
             if (operation == null)
             { 
@@ -162,12 +159,17 @@ namespace FinTrack.ViewModels
                 Type = TypeOperation.Расход;
                 SetAccessControl(true);
                 NameWork = "Добавление новой операции";
+                _operation.SyncState = SyncState.Добавлено;
             }
             else
             {
                 _oldOperation = _context.Operations.First(o => o.UserId == Session.CurrentUserId && o.Id == operation.Id);
                 _operation.CopyOperation(operation);
                 SetAccessControl(false);
+                if (_operation.SyncState != SyncState.Добавлено)
+                {
+                    _operation.SyncState = SyncState.Обновлено;
+                }
                 Date = _operation.Date;
                 Type= _operation.Type;
                 Category= _context.Categories.FirstOrDefault(c => c.UserId == Session.CurrentUserId && c.Id == operation.CategoryId);
@@ -189,7 +191,7 @@ namespace FinTrack.ViewModels
         }
 
         [RelayCommand]
-        private void Delete()
+        private async Task Delete()
         {
             string messageBoxText = "Операция будет безвозвратно удалена. Продолжить?";
             string caption = "Word Processor";
@@ -201,16 +203,16 @@ namespace FinTrack.ViewModels
 
             if (result == MessageBoxResult.Yes)
             {
-                _operationService.DeleteOperation(_oldOperation);
+                _transactionService.DeleteOperation(_oldOperation);
+                await _operationSyncService.SyncOperationsAsync();
                 RequestClose?.Invoke(true);
                 _context.Dispose();
             }
         }
 
         [RelayCommand]
-        private void Save()
+        private async Task Save()
         {
-
             ValidateDate();
             ValidateType();
             ValidateCategory();
@@ -229,17 +231,18 @@ namespace FinTrack.ViewModels
             bool success;
             if (_isEditMode)
             {
-                success=_operationService.UpdateOperation(_oldOperation, _operation);
+                success=_transactionService.UpdateOperation(_oldOperation, _operation);
             }
             else
             {
-                success = _operationService.AddOperation(_operation);
+                success = _transactionService.AddOperation(_operation);
             }
             if(!success)
             {
                 MessageBox.Show("Недостаточно денег на счету.");
                 return;
             }
+            await _operationSyncService.SyncOperationsAsync();
             _operationCheckService.ApplyRules(_operation);
             RequestClose?.Invoke(true);
             _context.Dispose();
@@ -386,6 +389,7 @@ namespace FinTrack.ViewModels
 
             _operation.CategoryId = Category?.Id;
             _operation.Category = Category;
+            _operation.ServerCategoryId = Category?.ServerId;
         }
 
         private void ValidateAccountFrom()
@@ -406,6 +410,7 @@ namespace FinTrack.ViewModels
 
             _operation.AccountFromId = AccountFrom?.Id;
             _operation.AccountFrom = AccountFrom;
+            _operation.ServerAccountFromId = AccountFrom?.ServerId;
         }
 
         private void ValidateAccountTo()
@@ -426,6 +431,7 @@ namespace FinTrack.ViewModels
 
             _operation.AccountToId = AccountTo?.Id;
             _operation.AccountTo = AccountTo;
+            _operation.ServerAccountToId = AccountTo?.ServerId;
         }
 
         private void ValidateSum()

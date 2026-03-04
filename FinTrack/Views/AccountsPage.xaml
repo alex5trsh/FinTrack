@@ -7,7 +7,7 @@
       xmlns:viewmodels="clr-namespace:FinTrack.ViewModels"
       d:DataContext="{d:DesignInstance Type=viewmodels:AccountsViewModel}"
       xmlns:i="http://schemas.microsoft.com/xaml/behaviors" 
-      xmlns:local1="clr-namespace:FinTrack.Services"
+      xmlns:local1="clr-namespace:FinTrack.UI"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
       Title="AccountsPage">

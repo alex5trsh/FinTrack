@@ -5,7 +5,7 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:FinTrack.Views" 
       xmlns:viewmodels="clr-namespace:FinTrack.ViewModels" 
-      xmlns:local1="clr-namespace:FinTrack.Services"
+      xmlns:local1="clr-namespace:FinTrack.UI"
       d:DataContext="{d:DesignInstance Type=viewmodels:CategoriesViewModel}"
       xmlns:i="http://schemas.microsoft.com/xaml/behaviors" 
       mc:Ignorable="d" 

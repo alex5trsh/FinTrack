@@ -4,7 +4,7 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:FinTrack.Views"
-      xmlns:local1="clr-namespace:FinTrack.Services"
+      xmlns:local1="clr-namespace:FinTrack.UI"
       xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
       xmlns:viewmodels="clr-namespace:FinTrack.ViewModels" 
       d:DataContext="{d:DesignInstance Type=viewmodels:FinancialGoalsViewModel}"

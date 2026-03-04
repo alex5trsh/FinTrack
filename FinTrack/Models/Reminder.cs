@@ -1,10 +1,6 @@
 ﻿using FinTrack.Models.Enums;
-using System;
-using System.Collections.Generic;
+using FinTrackLibrary.Models.Enums;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace FinTrack.Models
 {
@@ -12,11 +8,19 @@ namespace FinTrack.Models
     {
         public int Id { get; private set; }
 
+        public int? ServerId { get; set; }
+
         public int UserId { get; set; }
+
+        public int ServerUserId { get; set; }
 
         public int? AccountId { get; set; }
 
+        public int? ServerAccountId { get; set; }
+
         public int? CategoryId { get; set; }
+
+        public int? ServerCategoryId { get; set; }
 
         public TypeReminder Type { get; set; }
 
@@ -27,6 +31,8 @@ namespace FinTrack.Models
         public TimeSpan Time { get; set; }
 
         public bool IsComplete { get; set; }
+
+        public SyncState SyncState { get; set; }
 
         [NotMapped]
         public string FullName

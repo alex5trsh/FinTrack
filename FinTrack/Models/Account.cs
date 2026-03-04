@@ -1,11 +1,5 @@
-﻿using Azure;
-using FinTrack.Models.Enums;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using FinTrack.Models.Enums;
+using FinTrackLibrary.Models.Enums;
 
 namespace FinTrack.Models
 {
@@ -13,7 +7,11 @@ namespace FinTrack.Models
     {
         public int Id { get; private set; }
 
+        public int? ServerId { get; set; }
+
         public int UserId { get; set; }
+
+        public int ServerUserId { get; set; }
 
         public string Name { get; set; }
 
@@ -22,6 +20,8 @@ namespace FinTrack.Models
         public decimal CurrentBalance { get; set; }
 
         public bool IsActive { get; set; }
+
+        public SyncState SyncState { get; set; }
 
         public User? User { get; set; }
 
@@ -55,6 +55,7 @@ namespace FinTrack.Models
             Type = account.Type;
             CurrentBalance = account.CurrentBalance;
             IsActive = account.IsActive;
+            SyncState   = account.SyncState;
         }
     }
 }

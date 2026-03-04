@@ -1,11 +1,5 @@
 ﻿using FinTrack.Models.Enums;
-using Microsoft.Identity.Client;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using static System.Runtime.InteropServices.JavaScript.JSType;
+using FinTrackLibrary.Models.Enums;
 
 namespace FinTrack.Models
 {
@@ -13,21 +7,33 @@ namespace FinTrack.Models
     {
         public int Id { get; private set; }
 
+        public int? ServerId { get; set; }
+
         public int UserId { get; set; }
-        
+
+        public int ServerUserId { get; set; }
+
         public DateTime Date { get; set; }
 
         public TypeOperation Type { get; set; }
 
         public int? CategoryId { get; set; }
 
+        public int? ServerCategoryId { get; set; }
+
         public  decimal Sum { get; set; }
 
         public int? AccountFromId { get; set; }
 
+        public int? ServerAccountFromId { get; set; }
+
         public int? AccountToId { get; set; }
 
+        public int? ServerAccountToId { get; set; }
+
         public string? Description { get; set; }
+
+        public SyncState SyncState { get; set; }
 
         public User? User { get; set; }
 
@@ -80,6 +86,7 @@ namespace FinTrack.Models
             AccountFromId = operation.AccountFromId;
             AccountToId = operation.AccountToId;
             Description = operation.Description;
+            SyncState = operation.SyncState;
         }
     }
 }

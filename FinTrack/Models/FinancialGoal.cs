@@ -1,10 +1,5 @@
 ﻿using FinTrack.Models.Enums;
-using Microsoft.Identity.Client;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using FinTrackLibrary.Models.Enums;
 
 namespace FinTrack.Models
 {
@@ -12,10 +7,16 @@ namespace FinTrack.Models
     {
         public int Id { get; set; }
 
+        public int? ServerId { get; set; }
+
         public int UserId { get; set; }
 
+        public int ServerUserId { get; set; }
+
         public int AccountId { get; set; }
-  
+
+        public int ServerAccountId { get; set; }
+
         public string Name { get; set; }
 
         public DateTime DateOfStart { get; set; }
@@ -27,6 +28,8 @@ namespace FinTrack.Models
         public  Status Status { get; set; }
 
         public string? Description { get; set; }
+
+        public SyncState SyncState { get; set; }
 
         public User? User { get; set; }
 

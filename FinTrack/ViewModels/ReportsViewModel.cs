@@ -5,6 +5,7 @@ using FinTrack.DTO;
 using FinTrack.Models;
 using FinTrack.Models.Enums;
 using FinTrack.Services;
+using FinTrack.UI;
 using FinTrackLibrary.Models.Enums;
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;

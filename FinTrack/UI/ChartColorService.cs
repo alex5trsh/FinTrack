@@ -1,12 +1,7 @@
 ﻿using LiveChartsCore.SkiaSharpView.Painting;
 using SkiaSharp;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace FinTrack.Services
+namespace FinTrack.UI
 {
     public static class ChartColorService
     {

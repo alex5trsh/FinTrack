@@ -106,8 +106,17 @@ namespace FinTrack.Services.Sync
             var deleteResponse = await _client.DeleteAsync($"api/category/{category.ServerId}");
             if (deleteResponse.IsSuccessStatusCode)
             {
-                var _categoryRemoveService = new CategoryRemoveService(_context);
-                await _categoryRemoveService.RemoveCategoryDependenciesAsync(category);
+                var budgets = _context.Budgets
+                    .Where(b => b.AccountId == category.Id && b.UserId == Session.CurrentUserId)
+                    .ToList();
+
+                var reminders = _context.Reminders
+                    .Where(r => r.AccountId == category.Id && r.UserId == Session.CurrentUserId)
+                    .ToList();
+
+                _context.Budgets.RemoveRange(budgets);
+                _context.Reminders.RemoveRange(reminders);
+                _context.FinancialGoals.Remove(goal);
                 _context.Categories.Remove(category);
             }
         }

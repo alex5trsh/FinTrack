@@ -79,6 +79,16 @@ namespace FinTrack.Services.Sync
                 {
                     account.ServerId = serverAccount.ServerId;
                     account.SyncState = SyncState.Синхронизировано;
+
+                    var budgets = _context.Budgets.Where(b => b.CategoryId == account.Id
+                        && b.UserId == Session.CurrentUserId);
+                    foreach (var budget in budgets)
+                        budget.ServerAccountId = account.ServerId;
+
+                    var reminders = _context.Reminders.Where(r => r.AccountId == account.Id
+                        && r.UserId == Session.CurrentUserId);
+                    foreach (var reminder in reminders)
+                        reminder.ServerAccountId = account.ServerId;
                 }
             }
         }
@@ -115,8 +125,13 @@ namespace FinTrack.Services.Sync
                     .Where(r => r.AccountId == account.Id && r.UserId == Session.CurrentUserId)
                     .ToList();
 
+                var goal = _context.FinancialGoals
+                    .Where(r => r.AccountId == account.Id && r.UserId == Session.CurrentUserId)
+                    .First();
+
                 _context.Budgets.RemoveRange(budgets);
                 _context.Reminders.RemoveRange(reminders);
+                _context.FinancialGoals.Remove(goal);
                 _context.Accounts.Remove(account);
             }
         }

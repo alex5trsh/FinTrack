@@ -79,6 +79,16 @@ namespace FinTrack.Services.Sync
                     category.ServerId = serverCategory.ServerId;
                     category.ServerParentCategoryId = serverCategory.ServerParentCategoryId;
                     category.SyncState = SyncState.Синхронизировано;
+
+                    var budgets = _context.Budgets.Where(b => b.CategoryId == category.Id 
+                        && b.UserId == Session.CurrentUserId);
+                    foreach (var budget in budgets)
+                        budget.ServerCategoryId = category.ServerId;
+
+                    var reminders = _context.Reminders.Where(r => r.CategoryId == category.Id 
+                        && r.UserId == Session.CurrentUserId);
+                    foreach (var reminder in reminders)
+                        reminder.ServerCategoryId = category.ServerId;
                 }
             }
         }
@@ -107,16 +117,15 @@ namespace FinTrack.Services.Sync
             if (deleteResponse.IsSuccessStatusCode)
             {
                 var budgets = _context.Budgets
-                    .Where(b => b.AccountId == category.Id && b.UserId == Session.CurrentUserId)
+                    .Where(b => b.CategoryId == category.Id && b.UserId == Session.CurrentUserId)
                     .ToList();
 
                 var reminders = _context.Reminders
-                    .Where(r => r.AccountId == category.Id && r.UserId == Session.CurrentUserId)
+                    .Where(r => r.CategoryId == category.Id && r.UserId == Session.CurrentUserId)
                     .ToList();
 
                 _context.Budgets.RemoveRange(budgets);
                 _context.Reminders.RemoveRange(reminders);
-                _context.FinancialGoals.Remove(goal);
                 _context.Categories.Remove(category);
             }
         }

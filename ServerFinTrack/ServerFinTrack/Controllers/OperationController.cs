@@ -6,6 +6,7 @@ using ServerFinTrack.Services;
 namespace ServerFinTrack.Controllers
 {
     [Route("api/[controller]")]
+    [ApiController]
     public class OperationController : Controller
     {
         private readonly ServerFinTrackContext _context;

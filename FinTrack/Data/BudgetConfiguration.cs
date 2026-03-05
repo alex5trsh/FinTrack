@@ -15,11 +15,14 @@ namespace FinTrack.Data
         {
             builder.ToTable("Budgets", table =>
             {
-                table.HasCheckConstraint("CK_Budgets_EndOfPeriod", "EndOfPeriod >StartOfPeriod");
+                table.HasCheckConstraint("CK_Budgets_EndOfPeriod", "EndOfPeriod > StartOfPeriod");
 
                 table.HasCheckConstraint("CK_Budgets_AccountOrCategory", "(AccountId IS NOT NULL OR CategoryId IS NOT NULL)");
 
-                table.HasCheckConstraint("CK_Budgets_Limit", "LimitAmount >0");
+                table.HasCheckConstraint("CK_Budgets_Limit", "LimitAmount > 0");
+
+                table.HasCheckConstraint("CK_Budgets_SyncState", "SyncState IN ('Синхронизировано'," +
+                    " 'Добавлено', 'Обновлено', 'Удалено')");
 
             });
 
@@ -35,6 +38,11 @@ namespace FinTrack.Data
             builder.Property(u => u.LimitAmount)
                 .IsRequired()
                 .HasColumnType("NUMERIC");
+
+            builder.Property(u => u.SyncState)
+                .IsRequired()
+                .HasConversion<string>()
+                .HasMaxLength(20);
         }
     }
 }

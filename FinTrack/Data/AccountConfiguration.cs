@@ -19,7 +19,10 @@ namespace FinTrack.Data
                     " 'Сберегательный_счет', 'Кредитный_счет', 'Вклад', 'Дебетовый_счет', " +
                     "'Накопительный_счет', 'Финансовая_цель')");
 
-                table.HasCheckConstraint("CK_Accounts_CurrentBalance", "CurrentBalance >=0");
+                table.HasCheckConstraint("CK_Accounts_CurrentBalance", "CurrentBalance >=0");             
+
+                table.HasCheckConstraint("CK_Accounts_SyncState", "SyncState IN ('Синхронизировано'," +
+                    " 'Добавлено', 'Обновлено', 'Удалено')");
             });
 
             builder.HasKey(u => u.Id);
@@ -41,6 +44,11 @@ namespace FinTrack.Data
             builder.Property(u => u.IsActive)
                 .IsRequired()
                 .HasDefaultValue(true);
+
+            builder.Property(u => u.SyncState)
+                .IsRequired()
+                .HasConversion<string>()
+                .HasMaxLength(20);
 
             builder.HasMany(u => u.OperationsFrom)
                 .WithOne(o => o.AccountFrom)

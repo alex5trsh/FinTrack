@@ -26,6 +26,9 @@ namespace FinTrack.Data
                 table.HasCheckConstraint("CK_Operations_Accounts", "AccountFromId <> AccountToId");
 
                 table.HasCheckConstraint("CK_Operations_Sum", "[Sum] >0");
+
+                table.HasCheckConstraint("CK_Operations_SyncState", "SyncState IN ('Синхронизировано'," +
+                    " 'Добавлено', 'Обновлено', 'Удалено')");
             });
 
             builder.HasKey(u => u.Id);
@@ -45,6 +48,11 @@ namespace FinTrack.Data
 
             builder.Property(u => u.Description)
                 .HasMaxLength(500);
+
+            builder.Property(u => u.SyncState)
+                .IsRequired()
+                .HasConversion<string>()
+                .HasMaxLength(20);
         }
     }
 }

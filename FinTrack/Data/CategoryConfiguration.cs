@@ -18,6 +18,9 @@ namespace FinTrack.Data
                 table.HasCheckConstraint("CK_Categories_Type", "Type IN ('Доход', 'Расход')");
 
                 table.HasCheckConstraint("CK_Categories_ParentCategoryId", "ParentCategoryId IS NULL OR ParentCategoryId <> Id");
+
+                table.HasCheckConstraint("CK_Categories_SyncState", "SyncState IN ('Синхронизировано'," +
+                    " 'Добавлено', 'Обновлено', 'Удалено')");
             });
 
             builder.HasKey(u => u.Id);
@@ -30,6 +33,11 @@ namespace FinTrack.Data
                 .IsRequired()
                 .HasConversion<string>()
                 .HasMaxLength(10);
+
+            builder.Property(u => u.SyncState)
+                .IsRequired()
+                .HasConversion<string>()
+                .HasMaxLength(20);
 
             builder.HasMany(u => u.Subcategories)
                 .WithOne(o => o.ParentCategory)

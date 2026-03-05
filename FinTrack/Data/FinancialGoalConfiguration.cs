@@ -22,6 +22,8 @@ namespace FinTrack.Data
                 table.HasCheckConstraint("CK_FinancialGoals_Status", "Status IN ('В_процессе'," +
                     " 'Достигнуто', 'Отменено', 'Приостановлено')");
 
+                table.HasCheckConstraint("CK_FinancialGoals_SyncState", "SyncState IN ('Синхронизировано'," +
+                    " 'Добавлено', 'Обновлено', 'Удалено')");
             });
 
             builder.HasKey(u => u.Id);
@@ -44,10 +46,15 @@ namespace FinTrack.Data
             builder.Property(u => u.Status)
                 .IsRequired()
                 .HasConversion<string>()
-                .HasMaxLength(10);
+                .HasMaxLength(20);
 
             builder.Property(u => u.Description)
                 .HasMaxLength(500);
+
+            builder.Property(u => u.SyncState)
+                .IsRequired()
+                .HasConversion<string>()
+                .HasMaxLength(20);
 
             builder.HasOne(u => u.Account)
                 .WithOne(a => a.FinancialGoal)

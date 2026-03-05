@@ -31,7 +31,7 @@ namespace ServerFinTrack.Models
         }
 
         public FinancialGoal(int userId, int accountId, string name, DateTime dateOfStart,
-            DateTime dateOfEnd, decimal sum, string? description)
+            DateTime dateOfEnd, decimal sum, Status status, string? description)
         {
             UserId = userId;
             AccountId = accountId;
@@ -39,7 +39,7 @@ namespace ServerFinTrack.Models
             DateOfStart = dateOfStart;
             DateOfEnd = dateOfEnd;
             Sum = sum;
-            Status = Status.В_процессе;
+            Status = status;
             Description = description;
         }
 
@@ -53,7 +53,6 @@ namespace ServerFinTrack.Models
             Sum = financialGoal.Sum;
             Status = financialGoal.Status;
             Description = financialGoal.Description;
-
         }
     }
 }

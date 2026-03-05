@@ -32,13 +32,14 @@ namespace ServerFinTrack.Models
         {
         }
 
-        public Account(int userId, string name, TypeAccount type, decimal currentBalance)
+        public Account(int userId, string name, TypeAccount type, decimal currentBalance, 
+            bool isActive)
         {
             UserId = userId;
             Name = name;
             Type = type;
             CurrentBalance = currentBalance;
-            IsActive = true;
+            IsActive = isActive;
         }
 
         public void CopyAccount(Account account)

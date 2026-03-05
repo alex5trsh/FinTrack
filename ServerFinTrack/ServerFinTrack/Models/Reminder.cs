@@ -49,7 +49,7 @@ namespace ServerFinTrack.Models
         }
 
         public Reminder(int userId, int? accountId, int? categoryId, TypeReminder type, string text, DateTime date,
-            TimeSpan time)
+            TimeSpan time, bool isComplete)
         {
             UserId = userId;
             AccountId = accountId;
@@ -58,6 +58,7 @@ namespace ServerFinTrack.Models
             Text = text;
             Date = date;
             Time = time;
+            IsComplete = isComplete;
 
         }
 

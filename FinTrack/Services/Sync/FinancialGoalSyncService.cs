@@ -22,7 +22,8 @@ namespace FinTrack.Services.Sync
         public async Task SyncFinancialGoalsAsync()
         {
             var unsynced = _context.FinancialGoals.Where(c => c.UserId == Session.CurrentUserId
-                && c.SyncState != SyncState.Синхронизировано).ToList();
+                && c.SyncState != SyncState.Синхронизировано
+                && (c.AccountId == 0 || c.ServerAccountId != 0)).ToList();
 
             foreach (var financialGoal in unsynced)
             {
@@ -57,11 +58,15 @@ namespace FinTrack.Services.Sync
 
         private async Task SyncCreatedAsync(FinancialGoal financialGoal)
         {
+            if (financialGoal.ServerAccountId == null)
+            {
+                return;
+            }
             var createFinancialGoal = new FinancialGoalDTO
             {
                 ServerId = financialGoal.ServerId,
                 ServerUserId = financialGoal.ServerUserId,
-                ServerAccountId = financialGoal.ServerAccountId,
+                ServerAccountId = financialGoal.ServerAccountId.Value,
                 Name = financialGoal.Name,
                 DateOfStart = financialGoal.DateOfStart,
                 DateOfEnd = financialGoal.DateOfEnd,
@@ -83,11 +88,16 @@ namespace FinTrack.Services.Sync
 
         private async Task SyncUpdatedAsync(FinancialGoal financialGoal)
         {
+            if (financialGoal.ServerAccountId == null)
+            {
+                return;
+            }
+
             var updateFinancialGoal = new FinancialGoalDTO
             {
                 ServerId = financialGoal.ServerId,
                 ServerUserId = financialGoal.ServerUserId,
-                ServerAccountId = financialGoal.ServerAccountId,
+                ServerAccountId = financialGoal.ServerAccountId.Value,
                 Name = financialGoal.Name,
                 DateOfStart = financialGoal.DateOfStart,
                 DateOfEnd = financialGoal.DateOfEnd,

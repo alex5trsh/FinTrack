@@ -22,7 +22,9 @@ namespace FinTrack.Services.Sync
         public async Task SyncBudgetsAsync()
         {
             var unsynced = _context.Budgets.Where(c => c.UserId == Session.CurrentUserId
-                && c.SyncState != SyncState.Синхронизировано).ToList();
+                && c.SyncState != SyncState.Синхронизировано
+                && ((c.AccountId == null) == (c.ServerAccountId == null))
+                && ((c.CategoryId == null) == (c.ServerCategoryId == null))).ToList();
 
             foreach (var budget in unsynced)
             {

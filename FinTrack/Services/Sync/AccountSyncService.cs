@@ -89,6 +89,13 @@ namespace FinTrack.Services.Sync
                         && r.UserId == Session.CurrentUserId);
                     foreach (var reminder in reminders)
                         reminder.ServerAccountId = account.ServerId;
+
+                    var financialGoal = _context.FinancialGoals.FirstOrDefault(r => r.AccountId == account.Id
+                        && r.UserId == Session.CurrentUserId);
+                    if (financialGoal != null)
+                    {
+                        financialGoal.ServerAccountId = account.ServerId;
+                    }
                 }
             }
         }

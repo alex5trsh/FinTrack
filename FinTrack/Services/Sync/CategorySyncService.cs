@@ -2,13 +2,8 @@
 using FinTrack.Models;
 using FinTrack.Models.Enums;
 using FinTrackLibrary.DTO;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Json;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace FinTrack.Services.Sync
 {
@@ -27,7 +22,8 @@ namespace FinTrack.Services.Sync
         public async Task SyncCategoriesAsync()
         {
             var unsynced = _context.Categories.Where(c => c.UserId == Session.CurrentUserId
-                && c.SyncState != SyncState.Синхронизировано).ToList();
+                && c.SyncState != SyncState.Синхронизировано
+                && ((c.ParentCategoryId == null) == (c.ServerParentCategoryId == null))).ToList();
 
             foreach (var category in unsynced)
             {
@@ -89,6 +85,11 @@ namespace FinTrack.Services.Sync
                         && r.UserId == Session.CurrentUserId);
                     foreach (var reminder in reminders)
                         reminder.ServerCategoryId = category.ServerId;
+
+                    var subCategories = _context.Categories.Where(r => r.ParentCategoryId == category.Id
+                        && r.UserId == Session.CurrentUserId);
+                    foreach (var sub in subCategories)
+                        sub.ServerParentCategoryId = category.ServerId;
                 }
             }
         }
@@ -124,8 +125,13 @@ namespace FinTrack.Services.Sync
                     .Where(r => r.CategoryId == category.Id && r.UserId == Session.CurrentUserId)
                     .ToList();
 
+                var subCategories = _context.Categories
+                    .Where(r => r.ParentCategoryId == category.Id && r.UserId == Session.CurrentUserId)
+                    .ToList();
+
                 _context.Budgets.RemoveRange(budgets);
                 _context.Reminders.RemoveRange(reminders);
+                _context.Categories.RemoveRange(subCategories);
                 _context.Categories.Remove(category);
             }
         }

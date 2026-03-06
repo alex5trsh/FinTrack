@@ -22,7 +22,9 @@ namespace FinTrack.Services.Sync
         public async Task SyncRemindersAsync()
         {
             var unsynced = _context.Reminders.Where(c => c.UserId == Session.CurrentUserId
-                && c.SyncState != SyncState.Синхронизировано).ToList();
+                && c.SyncState != SyncState.Синхронизировано
+                && ((c.CategoryId == null) == (c.ServerCategoryId == null))
+                && ((c.AccountId == null) == (c.ServerAccountId == null))).ToList();
 
             foreach (var reminder in unsynced)
             {

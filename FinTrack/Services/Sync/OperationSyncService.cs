@@ -22,7 +22,10 @@ namespace FinTrack.Services.Sync
         public async Task SyncOperationsAsync()
         {
             var unsynced = _context.Operations.Where(c => c.UserId == Session.CurrentUserId
-                && c.SyncState != SyncState.Синхронизировано)
+                && c.SyncState != SyncState.Синхронизировано
+                && ((c.CategoryId == null) == (c.ServerCategoryId == null))
+                && ((c.AccountFromId == null) == (c.ServerAccountFromId == null))
+                && ((c.AccountToId == null) == (c.ServerAccountToId == null)))
                 .OrderBy (c => c.Date)
                 .ThenBy (c => c.Id)
                 .ToList();

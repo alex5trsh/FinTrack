@@ -1,22 +1,15 @@
-﻿using Azure;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FinTrack.Data;
 using FinTrack.Models;
 using FinTrack.Models.Enums;
 using FinTrack.Services;
+using FinTrack.Services.Sync;
 using FinTrackLibrary.Models.Enums;
-using Microsoft.EntityFrameworkCore;
-using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
-using System.Linq;
-using System.Security.Principal;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 
 namespace FinTrack.ViewModels
@@ -30,6 +23,8 @@ namespace FinTrack.ViewModels
         private readonly Budget _oldBudget;
 
         private readonly Dictionary<string, List<string>> _errors = new();
+
+        private readonly BudgetSyncService _budgetSyncService;
 
         [ObservableProperty]
         private Category _category;
@@ -120,9 +115,11 @@ namespace FinTrack.ViewModels
         public BudgetEditorViewModel(Budget? budget)
         {
             _context = new FinTrackContext();
+            _budgetSyncService = new BudgetSyncService(_context);
             _budget = new Budget
             {
-                UserId = Session.CurrentUserId
+                UserId = Session.CurrentUserId,
+                ServerUserId = Session.CurrentServerUserId
             };
             if (budget == null)
             {
@@ -130,11 +127,16 @@ namespace FinTrack.ViewModels
                 EndOfPeriod = DateTime.Today.AddDays(1);
                 SetAccessControl(true);
                 NameWork = "Добавление нового бюджета";
+                _budget.SyncState = SyncState.Добавлено;
             }
             else
             {
                 _oldBudget = _context.Budgets.First(o => o.Id == budget.Id && o.UserId == Session.CurrentUserId);
                 _budget.CopyBudget(budget);
+                if (_budget.SyncState != SyncState.Добавлено)
+                {
+                    _budget.SyncState = SyncState.Обновлено;
+                }
                 Category = _context.Categories.FirstOrDefault(c => c.Id == budget.CategoryId && c.UserId == Session.CurrentUserId);
                 Account = _context.Accounts.FirstOrDefault(c => c.Id == budget.AccountId && c.UserId == Session.CurrentUserId);
                 StartOfPeriod = _budget.StartOfPeriod;
@@ -154,7 +156,7 @@ namespace FinTrack.ViewModels
         }
 
         [RelayCommand]
-        private void Delete()
+        private async Task Delete()
         {
             string messageBoxText = "Операция будет безвозвратно удалена. Продолжить?";
             string caption = "Word Processor";
@@ -166,15 +168,25 @@ namespace FinTrack.ViewModels
 
             if (result == MessageBoxResult.Yes)
             {
-                _context.Budgets.Remove(_oldBudget);
-                _context.SaveChanges();
+                if(_oldBudget.SyncState != SyncState.Синхронизировано)
+                {
+                    _context.Budgets.Remove(_oldBudget);
+                }
+                else
+                {
+                    _oldBudget.SyncState = SyncState.Удалено;
+                    _context.Budgets.Update(_oldBudget);
+                }
+                
+                _context.SaveChanges();                       
+                await _budgetSyncService.SyncBudgetsAsync();
                 RequestClose?.Invoke(true);
                 _context.Dispose();
             }
         }
 
         [RelayCommand]
-        private void Save()
+        private async Task Save()
         {
             ValidateCategoryAndAccount();
             ValidateStartOfPeriod();
@@ -233,6 +245,7 @@ namespace FinTrack.ViewModels
                 _context.Budgets.Add(_budget);
             }
             _context.SaveChanges();
+            await _budgetSyncService.SyncBudgetsAsync();
             RequestClose?.Invoke(true);
             _context.Dispose();
         }
@@ -325,8 +338,10 @@ namespace FinTrack.ViewModels
             }
             _budget.CategoryId = Category?.Id;
             _budget.Category = Category;
+            _budget.ServerCategoryId = Category?.ServerId;
             _budget.AccountId = Account?.Id;
             _budget.Account = Account;
+            _budget.ServerAccountId = Account?.ServerId;
         }
 
         private void ValidateStartOfPeriod()

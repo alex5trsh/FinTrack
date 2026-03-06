@@ -4,17 +4,12 @@ using FinTrack.Data;
 using FinTrack.Models;
 using FinTrack.Models.Enums;
 using FinTrack.Services;
+using FinTrack.Services.Sync;
 using FinTrackLibrary.Models.Enums;
 using Microsoft.EntityFrameworkCore;
-using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Globalization;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 
 namespace FinTrack.ViewModels
@@ -28,6 +23,8 @@ namespace FinTrack.ViewModels
         private readonly Reminder _oldReminder;
 
         private readonly Dictionary<string, List<string>> _errors = new();
+
+        private readonly ReminderSyncService _reminderSyncService;
 
         [ObservableProperty]
         private Category _category;
@@ -155,9 +152,11 @@ namespace FinTrack.ViewModels
         public ReminderEditorViewModel(Reminder? reminder)
         {
             _context = new FinTrackContext();
+            _reminderSyncService = new ReminderSyncService(_context);
             _reminder = new Reminder
             {
-                UserId = Session.CurrentUserId
+                UserId = Session.CurrentUserId,
+                ServerUserId = Session.CurrentUserId
             };
             if (reminder == null)
             {
@@ -167,11 +166,16 @@ namespace FinTrack.ViewModels
                 IsComplete = false;
                 SetAccessControl(true);
                 NameWork = "Добавление нового напоминания";
+                _reminder.SyncState = SyncState.Добавлено;
             }
             else
             {
                 _oldReminder = _context.Reminders.AsNoTracking().First(o => o.UserId == Session.CurrentUserId && o.Id == reminder.Id);
                 _reminder.CopyReminder(reminder);
+                if (_oldReminder.SyncState != SyncState.Добавлено)
+                {
+                    _oldReminder.SyncState = SyncState.Обновлено;
+                }
                 Category = _context.Categories.FirstOrDefault(c => c.UserId == Session.CurrentUserId && c.Id == reminder.CategoryId);
                 Account = _context.Accounts.FirstOrDefault(c => c.UserId == Session.CurrentUserId && c.Id == reminder.AccountId);
                 Type=_reminder.Type;
@@ -195,7 +199,7 @@ namespace FinTrack.ViewModels
         }
 
         [RelayCommand]
-        private void Delete()
+        private async Task Delete()
         {
             string messageBoxText = "Напоминание будет безвозвратно удалено. Продолжить?";
             string caption = "Word Processor";
@@ -207,15 +211,26 @@ namespace FinTrack.ViewModels
 
             if (result == MessageBoxResult.Yes)
             {
-                _context.Reminders.Remove(_oldReminder);
+                if (_oldReminder.SyncState != SyncState.Синхронизировано)
+                {
+                    _context.Reminders.Remove(_oldReminder);
+                }
+                else
+                {
+                    _oldReminder.SyncState = SyncState.Удалено;
+                    _context.Reminders.Update(_oldReminder);
+                }
+
                 _context.SaveChanges();
+
+                await _reminderSyncService.SyncRemindersAsync();
                 RequestClose?.Invoke(true);
                 _context.Dispose();
             }
         }
 
         [RelayCommand]
-        private void Save()
+        private async Task Save()
         {
             ValidateCategoryAndAccount();
             ValidateType();
@@ -240,6 +255,7 @@ namespace FinTrack.ViewModels
                 _context.Reminders.Add(_reminder);
             }
             _context.SaveChanges();
+            await _reminderSyncService.SyncRemindersAsync();
             RequestClose?.Invoke(true);
             _context.Dispose();
         }
@@ -327,8 +343,10 @@ namespace FinTrack.ViewModels
             }
             _reminder.CategoryId = Category?.Id;
             _reminder.Category = Category;
+            _reminder.ServerCategoryId = Category?.ServerId;
             _reminder.AccountId = Account?.Id;
             _reminder.Account = Account;
+            _reminder.ServerAccountId = Account?.ServerId;
         }
 
         private void ValidateType()

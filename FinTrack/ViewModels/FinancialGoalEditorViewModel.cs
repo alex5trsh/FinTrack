@@ -4,20 +4,14 @@ using FinTrack.Data;
 using FinTrack.Models;
 using FinTrack.Models.Enums;
 using FinTrack.Services;
+using FinTrack.Services.Sync;
 using FinTrackLibrary.Models.Enums;
 using Microsoft.EntityFrameworkCore;
-using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
-using System.Linq;
-using System.Security.Principal;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace FinTrack.ViewModels
 {
@@ -30,6 +24,10 @@ namespace FinTrack.ViewModels
         private readonly FinancialGoal _oldFinancialGoal;
 
         private readonly Dictionary<string, List<string>> _errors = new();
+
+        private readonly FinancialGoalSyncService _financialGoalSyncService;
+
+        private readonly AccountSyncService _accountSyncService;
 
         [ObservableProperty]
         private Account _account;
@@ -134,9 +132,12 @@ namespace FinTrack.ViewModels
         public FinancialGoalEditorViewModel(FinancialGoal? financialGoal)
         {
             _context = new FinTrackContext();
+            _accountSyncService = new AccountSyncService(_context);
+            _financialGoalSyncService = new FinancialGoalSyncService(_context);
             _financialGoal = new FinancialGoal
             {
-                UserId = Session.CurrentUserId
+                UserId = Session.CurrentUserId,
+                ServerUserId = Session.CurrentUserId
             };
             if (financialGoal == null)
             {
@@ -145,11 +146,16 @@ namespace FinTrack.ViewModels
                 Status = Status.В_процессе;
                 SetAccessControl(true);
                 NameWork = "Добавление новой финансовой цели";
+                _financialGoal.SyncState = SyncState.Добавлено;
             }
             else
             {
                 _oldFinancialGoal = _context.FinancialGoals.First(o => o.Id == financialGoal.Id && o.UserId == Session.CurrentUserId);
                 _financialGoal.CopyFinancialGoal(financialGoal);
+                if (_financialGoal.SyncState != SyncState.Добавлено)
+                {
+                    _financialGoal.SyncState = SyncState.Обновлено;
+                }
                 Account = _context.Accounts.First(c => c.Id == financialGoal.AccountId && c.UserId == Session.CurrentUserId);
                 Name = _financialGoal.Name;
                 DateOfStart = _financialGoal.DateOfStart;
@@ -180,9 +186,9 @@ namespace FinTrack.ViewModels
         }
 
         [RelayCommand]
-        private void Delete()
+        private async Task Delete()
         {
-            string messageBoxText = "Операция будет безвозвратно удалена. Продолжить?";
+            string messageBoxText = "Финансовая цель будет безвозвратно удалена. Продолжить?";
             string caption = "Word Processor";
             MessageBoxButton button = MessageBoxButton.YesNo;
             MessageBoxImage icon = MessageBoxImage.Warning;
@@ -193,15 +199,31 @@ namespace FinTrack.ViewModels
             if (result == MessageBoxResult.Yes)
             {
                 Account.Type = TypeAccount.Дебетовый_счет;
-                _context.FinancialGoals.Remove(_oldFinancialGoal);
+                if (Account.SyncState == SyncState.Синхронизировано)
+                {
+                    Account.SyncState = SyncState.Обновлено;
+                }
+                if(_oldFinancialGoal.SyncState != SyncState.Синхронизировано)
+                {
+                    _context.FinancialGoals.Remove(_oldFinancialGoal);
+                }
+                else
+                {
+                    _oldFinancialGoal.SyncState = SyncState.Удалено;
+                    _context.FinancialGoals.Update(_oldFinancialGoal);
+                }
+                    
                 _context.SaveChanges();
+
+                await _accountSyncService.SyncAccountsAsync();
+                await _financialGoalSyncService.SyncFinancialGoalsAsync();
                 RequestClose?.Invoke(true);
                 _context.Dispose();
             }
         }
 
         [RelayCommand]
-        private void Save()
+        private async Task Save()
         {
             ValidateName();
             ValidateDateOfStart();
@@ -221,6 +243,7 @@ namespace FinTrack.ViewModels
                 if (_oldFinancialGoal.Name != _financialGoal.Name)
                 {
                     Account.Name = _financialGoal.Name;
+                    Account.SyncState = SyncState.Обновлено;
                 }
                 _oldFinancialGoal.CopyFinancialGoal(_financialGoal);
                 _context.FinancialGoals.Update(_oldFinancialGoal);
@@ -228,14 +251,36 @@ namespace FinTrack.ViewModels
             }
             else
             {
-                var newAccount = new Account(Session.CurrentUserId, _financialGoal.Name, TypeAccount.Финансовая_цель, 0);
+                var financialGoal = _context.FinancialGoals.AsNoTracking().FirstOrDefault(u => u.Name == _financialGoal.Name
+                && u.DateOfStart == _financialGoal.DateOfStart 
+                && u.DateOfEnd == _financialGoal.DateOfEnd
+                && u.Sum == _financialGoal.Sum
+                && u.Description == _financialGoal.Description
+                && u.UserId == Session.CurrentUserId);
+
+                if (financialGoal != null)
+                {
+                    MessageBox.Show("Такая финансовая цель уже существует.");
+                    return;
+                }
+
+                var newAccount = new Account {
+                    UserId = Session.CurrentUserId,
+                    ServerUserId = Session.CurrentServerUserId,
+                    Name = _financialGoal.Name,
+                    Type = TypeAccount.Финансовая_цель,
+                    CurrentBalance = 0,
+                    IsActive =true,
+                    SyncState = SyncState.Добавлено
+                };
                 _context.Accounts.Add(newAccount);
                 _context.SaveChanges();
-                _financialGoal.AccountId = _context.Accounts.First(c => c.Name == _financialGoal.Name
-                && c.Type == TypeAccount.Финансовая_цель && c.CurrentBalance == 0 && c.UserId == Session.CurrentUserId).Id;
+                _financialGoal.AccountId = newAccount.Id;
                 _context.FinancialGoals.Add(_financialGoal);
             }
             _context.SaveChanges();
+            await _accountSyncService.SyncAccountsAsync();
+            await _financialGoalSyncService.SyncFinancialGoalsAsync();
             RequestClose?.Invoke(true);
             _context.Dispose();
         }

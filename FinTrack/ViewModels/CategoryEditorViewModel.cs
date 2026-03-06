@@ -1,26 +1,16 @@
-﻿using Azure;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FinTrack.Data;
 using FinTrack.Models;
 using FinTrack.Models.Enums;
 using FinTrack.Services;
 using FinTrack.Services.Sync;
-using FinTrack.Views;
 using FinTrackLibrary.Models.Enums;
 using Microsoft.EntityFrameworkCore;
-using SQLitePCL;
-using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Controls;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace FinTrack.ViewModels
 {
@@ -34,7 +24,7 @@ namespace FinTrack.ViewModels
 
         private readonly Dictionary<string, List<string>> _errors = new();
 
-        private readonly CategoryRemoveService _removeService;
+        private readonly CategoryDependencyCleanupService _dependencyCleanupService;
 
         private readonly CategorySyncService _categorySyncService;
 
@@ -108,7 +98,7 @@ namespace FinTrack.ViewModels
         public CategoryEditorViewModel(Category? category)
         {   
             _context = new FinTrackContext();
-            _removeService = new CategoryRemoveService(_context);
+            _dependencyCleanupService = new CategoryDependencyCleanupService(_context);
             _categorySyncService = new CategorySyncService(_context);
             _category = new Category
             {
@@ -161,11 +151,18 @@ namespace FinTrack.ViewModels
             {
                 if (_category != null)
                 {
-                    _oldCategory.SyncState = SyncState.Удалено;
-                    //_removeService.RemoveCategoryDependencies(_oldCategory);
-                    //_context.Categories.Remove(_oldCategory);
-                    _context.Categories.Update(_oldCategory);
+                    if (_oldCategory.SyncState != SyncState.Синхронизировано)
+                    {
+                        _context.Categories.Remove(_oldCategory);
+                    }
+                    else
+                    {
+                        _oldCategory.SyncState = SyncState.Удалено;
+                        _context.Categories.Update(_oldCategory);
+                    }
+
                     _context.SaveChanges();
+                    _dependencyCleanupService.CleanupCategoryDependencies(_oldCategory);
                     await _categorySyncService.SyncCategoriesAsync();
                     RequestClose?.Invoke(true);
                     _context.Dispose();
@@ -188,6 +185,7 @@ namespace FinTrack.ViewModels
             {
                 _category.ParentCategory = null;
                 _category.ParentCategoryId = null;
+                _category.ServerParentCategoryId = null;
             }
 
             if (_isEditMode)
@@ -267,6 +265,7 @@ namespace FinTrack.ViewModels
                 AddError(nameof(ParentCategory), "Категория не может быть родителем самой себя.");
             }
             _category.ParentCategoryId = ParentCategory?.Id;
+            _category.ServerParentCategoryId = ParentCategory?.ServerId;
             AddParentType();
         }
 

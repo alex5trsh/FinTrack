@@ -25,7 +25,7 @@ namespace FinTrack.ViewModels
 
         private readonly Dictionary<string, List<string>> _errors = new();
 
-        private readonly AccountRemoveService _removeService;
+        private readonly AccountDependencyCleanupService _dependencyCleanupService;
 
         private readonly AccountSyncService _accountSyncService;
 
@@ -112,7 +112,7 @@ namespace FinTrack.ViewModels
         public AccountEditorViewModel(Account? account)
         {
             _context = new FinTrackContext();
-            _removeService = new AccountRemoveService(_context);
+            _dependencyCleanupService = new AccountDependencyCleanupService(_context);
             _accountSyncService = new AccountSyncService(_context);
             _account = new Account
             {
@@ -170,11 +170,18 @@ namespace FinTrack.ViewModels
                 {
                     if (_account != null)
                     {
-                        _oldAccount.SyncState = SyncState.Удалено;
-                        //_removeService.RemoveAccountDependencies(_oldAccount);
-                        //_context.Accounts.Remove(_oldAccount);
-                        _context.Accounts.Update(_oldAccount);
+                        if (_oldAccount.SyncState != SyncState.Синхронизировано)
+                        {
+                            _context.Accounts.Remove(_oldAccount);
+                        }
+                        else
+                        {
+                            _oldAccount.SyncState = SyncState.Удалено;
+                            _context.Accounts.Update(_oldAccount);
+                        }
+                        
                         _context.SaveChanges();
+                        _dependencyCleanupService.CleanupAccountDependencies(_oldAccount);                       
                         await _accountSyncService.SyncAccountsAsync();
                         RequestClose?.Invoke(true);
                         _context.Dispose();
@@ -195,10 +202,11 @@ namespace FinTrack.ViewModels
                 {
                     if (_account != null)
                     {
+                        _oldAccount.SyncState = SyncState.Обновлено;
                         _oldAccount.IsActive = false;
-                        IsActive = false;
                         _context.Accounts.Update(_oldAccount);
                         _context.SaveChanges();
+                        await _accountSyncService.SyncAccountsAsync();
                         RequestClose?.Invoke(true);
                         _context.Dispose();
                     }

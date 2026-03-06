@@ -15,7 +15,7 @@ namespace FinTrack.Models
 
         public int AccountId { get; set; }
 
-        public int ServerAccountId { get; set; }
+        public int? ServerAccountId { get; set; }
 
         public string Name { get; set; }
 

@@ -13,6 +13,7 @@
       Title="FinancialGoalsPage">
     <Page.Resources>
         <local1:EqualsConverter x:Key="EqualsConverter"/>
+        <local1:SyncStateToIconConverter x:Key="SyncStateToIconConverter"/>
     </Page.Resources>
 
     <DockPanel>
@@ -87,6 +88,9 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0">
                             <StackPanel Orientation="Horizontal">
+                                <TextBlock FontFamily="Segoe MDL2 Assets" 
+                                    Text="{Binding SyncState, Converter={StaticResource SyncStateToIconConverter}}" FontSize="14"/>
+                                <TextBlock Text=" " FontWeight="Bold" FontSize="14"/>
                                 <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="14"/>
                                 <TextBlock Text=": " FontWeight="Bold" FontSize="14"/>
                                 <TextBlock Text="{Binding Account.CurrentBalance, StringFormat={}{0:N2}}" FontWeight="Bold" FontSize="14"/>

@@ -7,9 +7,14 @@
       xmlns:viewmodels="clr-namespace:FinTrack.ViewModels" 
       d:DataContext="{d:DesignInstance Type=viewmodels:RemindersViewModel}"
       xmlns:i="http://schemas.microsoft.com/xaml/behaviors" 
+      xmlns:local1="clr-namespace:FinTrack.UI"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
       Title="RemindersPage">
+
+    <Page.Resources>
+        <local1:SyncStateToIconConverter x:Key="SyncStateToIconConverter"/>
+    </Page.Resources>
 
     <DockPanel>
         <Grid DockPanel.Dock="Top">
@@ -63,13 +68,13 @@
                 </i:Interaction.Triggers>
             <ListView.ItemContainerStyle>
                 <Style TargetType="ListViewItem">
-                    <Setter Property="Background" Value="White"/>
+                    <Setter Property="TextBlock.Foreground" Value="Black"/>
                     <Style.Triggers>
                         <DataTrigger Binding="{Binding IsComplete}" Value="True">
-                            <Setter Property="Background" Value="#DADADA"/>
+                            <Setter Property="TextBlock.Foreground" Value="Gray"/>
                         </DataTrigger>
                         <DataTrigger Binding="{Binding IsComplete}" Value="False">
-                            <Setter Property="Background" Value="#E0F1E0"/>
+                            <Setter Property="TextBlock.Foreground" Value="Black"/>
                         </DataTrigger>
                     </Style.Triggers>
                 </Style>
@@ -78,6 +83,9 @@
                 <DataTemplate>
                     <StackPanel Margin="5">
                         <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="Segoe MDL2 Assets" 
+                                Text="{Binding SyncState, Converter={StaticResource SyncStateToIconConverter}}" FontSize="14"/>
+                            <TextBlock Text=" " FontWeight="Bold" FontSize="14"/>
                             <TextBlock Text="{Binding FullName}" FontWeight="Bold" FontSize="14"/>
                             <TextBlock Text=": " FontSize="14"/>
                             <TextBlock Text="{Binding Type}" FontWeight="Bold" FontSize="14"/>

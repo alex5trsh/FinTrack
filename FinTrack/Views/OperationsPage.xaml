@@ -15,6 +15,7 @@
 
     <Page.Resources>
         <local1:EqualsConverter x:Key="EqualsConverter"/>
+        <local1:SyncStateToIconConverter x:Key="SyncStateToIconConverter"/>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         </Page.Resources>
 
@@ -101,7 +102,12 @@
                             <ColumnDefinition Width="100"></ColumnDefinition>
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0">
-                            <TextBlock Text="{Binding Category.FullName, FallbackValue='Перевод'}" FontWeight="Bold" FontSize="14"/>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock FontFamily="Segoe MDL2 Assets" 
+                                Text="{Binding SyncState, Converter={StaticResource SyncStateToIconConverter}}" FontSize="14"/>
+                                <TextBlock Text=" " FontWeight="Bold" FontSize="14"/>
+                                <TextBlock Text="{Binding Category.FullName, FallbackValue='Перевод'}" FontWeight="Bold" FontSize="14"/>
+                            </StackPanel>
                             <StackPanel Orientation="Horizontal">
                                 <StackPanel x:Name="ExpensePanel" Orientation="Horizontal" Visibility="Collapsed">
                                     <TextBlock Text="{Binding AccountFrom.Name}" FontSize="14"/>

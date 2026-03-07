@@ -14,6 +14,7 @@
 
     <Page.Resources>
         <local1:EqualsConverter x:Key="EqualsConverter"/>
+        <local1:SyncStateToIconConverter x:Key="SyncStateToIconConverter"/>
     </Page.Resources>
 
     <DockPanel>
@@ -68,7 +69,13 @@
             <ListView.ItemTemplate>
                 <DataTemplate >
                     <StackPanel>
-                        <TextBlock Text="{Binding FullName}" FontWeight="Bold" FontSize="14" />
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="Segoe MDL2 Assets" 
+                                       Text="{Binding SyncState, Converter={StaticResource SyncStateToIconConverter}}" 
+                                       FontSize="14"/>
+                            <TextBlock Text=" " FontWeight="Bold" FontSize="14"/>
+                            <TextBlock Text="{Binding FullName}" FontWeight="Bold" FontSize="14" />
+                        </StackPanel>
                         <TextBlock Text="{Binding Type}" FontSize="14" Foreground="Gray"/>
                         <TextBlock Text="{Binding SyncState}" FontSize="12" Foreground="Gray" FontStyle="Italic"/>
                     </StackPanel>

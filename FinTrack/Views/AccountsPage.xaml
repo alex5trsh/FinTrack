@@ -14,6 +14,7 @@
 
     <Page.Resources>
         <local1:EqualsConverter x:Key="EqualsConverter"/>
+        <local1:SyncStateToIconConverter x:Key="SyncStateToIconConverter"/>
     </Page.Resources>
 
     <DockPanel>
@@ -98,13 +99,13 @@
                 </i:Interaction.Triggers>
                 <ListView.ItemContainerStyle>
                     <Style TargetType="ListViewItem">
-                        <Setter Property="Background" Value="White"/>
+                        <Setter Property="TextBlock.Foreground" Value="Black"/>
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding IsActive}" Value="True">
-                                <Setter Property="Background" Value="#E0F1E0"/>
-                            </DataTrigger>
+                            <Setter Property="TextBlock.Foreground" Value="Black"/>
+                        </DataTrigger>
                             <DataTrigger Binding="{Binding IsActive}" Value="False">
-                                <Setter Property="Background" Value="#DADADA"/>
+                            <Setter Property="TextBlock.Foreground" Value="Gray"/>
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
@@ -114,6 +115,9 @@
                     <DataTemplate >
                         <StackPanel >
                             <StackPanel Orientation="Horizontal">
+                                <TextBlock FontFamily="Segoe MDL2 Assets" 
+                                           Text="{Binding SyncState, Converter={StaticResource SyncStateToIconConverter}}" FontSize="14"/>
+                                <TextBlock Text=" " FontWeight="Bold" FontSize="14"/>
                                 <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="14"/>
                                 <TextBlock Text=" - " FontWeight="Bold" FontSize="14"/>
                                 <TextBlock Text="{Binding Type}" FontWeight="Bold" FontSize="14"/>

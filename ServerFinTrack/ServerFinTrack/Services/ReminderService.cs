@@ -1,0 +1,111 @@
+﻿using FinTrackLibrary.DTO;
+using FinTrackLibrary.Models.Enums;
+using Microsoft.EntityFrameworkCore;
+using ServerFinTrack.Data;
+using ServerFinTrack.Models;
+
+namespace ServerFinTrack.Services
+{
+    public class ReminderService
+    {
+        private readonly ServerFinTrackContext _context;
+
+        public ReminderService(ServerFinTrackContext context)
+        {
+            _context = context;
+        }
+
+        public async Task<List<ReminderDTO>> GetAsync(int userId)
+        {
+            return await _context.Reminders.Where(a => a.UserId == userId)
+                .Select(a => new ReminderDTO
+                {
+                    ServerId = a.Id,
+                    ServerUserId = a.UserId,
+                    ServerAccountId = a.AccountId,
+                    ServerCategoryId = a.CategoryId,
+                    Type = a.Type,
+                    Text = a.Text,
+                    Date = a.Date,
+                    Time = a.Time,
+                    IsComplete = a.IsComplete,
+                })
+                .ToListAsync();
+        }
+
+        public async Task<ReminderDTO> CreateAsync(ReminderDTO dto)
+        {
+            if (!await IsReminderUniqueAsync(dto.ServerUserId, dto.ServerAccountId, dto.ServerCategoryId,
+                dto.Type, dto.Text, dto.Date, dto.Time, dto.IsComplete))
+            {
+                return null;
+            }
+
+            var reminder = new Reminder(dto.ServerUserId, dto.ServerAccountId, dto.ServerCategoryId,
+                dto.Type, dto.Text, dto.Date, dto.Time, dto.IsComplete);
+            _context.Reminders.Add(reminder);
+            await _context.SaveChangesAsync();
+
+            return new ReminderDTO
+            {
+                ServerId = reminder.Id,
+                ServerUserId = reminder.UserId,
+                ServerAccountId= reminder.AccountId,
+                ServerCategoryId = reminder.CategoryId,
+                Type = reminder.Type,
+                Text = reminder.Text,
+                Date = reminder.Date,
+                Time = reminder.Time,
+                IsComplete = reminder.IsComplete,
+                
+            };
+        }
+
+        public async Task<bool> UpdateAsync(int id, ReminderDTO dto)
+        {
+            var reminder = await _context.Reminders.FindAsync(id);
+
+            if (reminder == null)
+                return false;
+
+            reminder.AccountId = dto.ServerAccountId;
+            reminder.CategoryId = dto.ServerCategoryId;
+            reminder.Type = dto.Type;
+            reminder.Text = dto.Text;
+            reminder.Date = dto.Date;
+            reminder.Time = dto.Time;
+            reminder.IsComplete = dto.IsComplete;
+
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
+        public async Task<bool> DeleteAsync(int id)
+        {
+            var reminder = await _context.Reminders.FindAsync(id);
+
+            if (reminder == null)
+                return false;
+
+            _context.Reminders.Remove(reminder);
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
+        public async Task<bool> IsReminderUniqueAsync(int userId, int? accountId, int? categoryId, 
+            TypeReminder type, string text, DateTime date, TimeSpan time, bool isComplete)
+        {
+            return !await _context.Reminders.AnyAsync(c =>
+                c.UserId == userId
+                && c.AccountId == accountId
+                && c.CategoryId == categoryId
+                && c.Type == type
+                && c.Text == text
+                && c.Date == date
+                && c.Time == time
+                && c.IsComplete == isComplete);
+        }
+    }
+}

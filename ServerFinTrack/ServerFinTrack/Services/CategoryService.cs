@@ -18,6 +18,20 @@ namespace ServerFinTrack.Services
             _context = context;
         }
 
+        public async Task<List<CategoryDTO>> GetAsync(int userId)
+        {
+            return await _context.Categories.Where(a => a.UserId == userId)
+                .Select(a => new CategoryDTO
+                {
+                    ServerId = a.Id,
+                    ServerUserId = a.UserId,
+                    Name = a.Name,
+                    ServerParentCategoryId = a.ParentCategoryId,
+                    Type = a.Type
+                })
+                .ToListAsync();
+        }
+
         public async Task<CategoryDTO> CreateAsync(CategoryDTO dto)
         {
             if (!await IsCategoryUniqueAsync(dto.ServerUserId, dto.ServerParentCategoryId, dto.Name, dto.Type))
@@ -70,10 +84,10 @@ namespace ServerFinTrack.Services
         public async Task<bool> IsCategoryUniqueAsync(int userId, int? parentCategoryId, string name, TypeCategory type)
         {
             return !await _context.Categories.AnyAsync(c =>
-                c.UserId == userId &&
-                c.Name == name &&
-                c.Type == type &&
-                c.ParentCategoryId == parentCategoryId);
+                c.UserId == userId 
+                && c.Name == name 
+                && c.Type == type 
+                && c.ParentCategoryId == parentCategoryId);
         }
     }
 }

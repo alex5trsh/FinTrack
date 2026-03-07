@@ -18,6 +18,24 @@ namespace ServerFinTrack.Services
             _transactionService = new TransactionService(_context);
         }
 
+        public async Task<List<OperationDTO>> GetAsync(int userId)
+        {
+            return await _context.Operations.Where(a => a.UserId == userId)
+                .Select(a => new OperationDTO
+                {
+                    ServerId = a.Id,
+                    ServerUserId = a.UserId,
+                    Date = a.Date,
+                    Type = a.Type,
+                    ServerCategoryId = a.CategoryId,
+                    Sum = a.Sum,
+                    ServerAccountFromId = a.AccountFromId,
+                    ServerAccountToId = a.AccountToId,
+                    Description = a.Description
+                })
+                .ToListAsync();
+        }
+
         public async Task<OperationDTO> CreateAsync(OperationDTO dto)
         {
             if (!await IsOperationUniqueAsync(dto.ServerUserId, dto.Date, dto.Type, dto.ServerCategoryId, dto.Sum,

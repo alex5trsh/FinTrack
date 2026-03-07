@@ -19,6 +19,17 @@ namespace ServerFinTrack.Controllers
             _budgetService = new BudgetService(_context);
         }
 
+        [HttpGet("{userId}")]
+        public async Task<ActionResult<List<BudgetDTO>>> Get(int userId)
+        {
+            var results = await _budgetService.GetAsync(userId);
+
+            if (results.Count == 0)
+                return BadRequest("У пользователя нет бюджетов");
+
+            return Ok(results);
+        }
+
         [HttpPost]
         public async Task<IActionResult> Create(BudgetDTO budget)
         {

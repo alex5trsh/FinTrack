@@ -19,6 +19,17 @@ namespace ServerFinTrack.Controllers
             _financialGoalService = new FinancialGoalService(_context);
         }
 
+        [HttpGet("{userId}")]
+        public async Task<ActionResult<List<FinancialGoalDTO>>> Get(int userId)
+        {
+            var results = await _financialGoalService.GetAsync(userId);
+
+            if (results.Count == 0)
+                return BadRequest("У пользователя нет финансовых целей");
+
+            return Ok(results);
+        }
+
         [HttpPost]
         public async Task<IActionResult> Create(FinancialGoalDTO financialGoal)
         {

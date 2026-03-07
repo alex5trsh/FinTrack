@@ -20,6 +20,17 @@ namespace ServerFinTrack.Controllers
             _categoryService = new CategoryService(_context);
         }
 
+        [HttpGet("{userId}")]
+        public async Task<ActionResult<List<CategoryDTO>>> Get(int userId)
+        {
+            var results = await _categoryService.GetAsync(userId);
+
+            if (results.Count == 0)
+                return BadRequest("У пользователя нет категорий");
+
+            return Ok(results);
+        }
+
         [HttpPost]
         public async Task<IActionResult> Create(CategoryDTO category)
         {

@@ -1,15 +1,6 @@
 ﻿using FinTrack.Data;
-using FinTrack.Models;
-using FinTrack.Models.Enums;
-using FinTrackLibrary.DTO;
-using SQLitePCL;
-using System;
-using System.Collections.Generic;
-using System.Linq;
+using FinTrackLibrary.Services;
 using System.Net.Http;
-using System.Net.Http.Json;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace FinTrack.Services.Sync
 {
@@ -17,14 +8,43 @@ namespace FinTrack.Services.Sync
     {
         private readonly FinTrackContext _context;
 
-        private readonly HttpClient _client;
+        private readonly AccountSyncService _accountSyncService;
+
+        private readonly CategorySyncService _categorySyncService;
+
+        private readonly OperationSyncService _operationSyncService;
+
+        private readonly FinancialGoalSyncService _financialGoalSyncService;
+
+        private readonly BudgetSyncService _budgetSyncService;
+
+        private readonly ReminderSyncService _reminderSyncService;
 
         public SyncService(FinTrackContext context)
         {
             _context = context;
-            _client = App.HttpClient;
+            _accountSyncService = new AccountSyncService(_context);
+            _categorySyncService = new CategorySyncService(_context);
+            _operationSyncService = new OperationSyncService(_context);
+            _financialGoalSyncService = new FinancialGoalSyncService(_context);
+            _budgetSyncService = new BudgetSyncService(_context);
+            _reminderSyncService = new ReminderSyncService(_context);
         }
 
-        
+        public async Task SyncAll()
+        {
+            if (!NetworkHelper.IsInternetAvailable())
+            {
+                return;
+            }
+            
+            await _accountSyncService.SyncAccountsAsync();
+            await _categorySyncService.SyncCategoriesAsync();
+            await _operationSyncService.SyncOperationsAsync();
+            await _financialGoalSyncService.SyncFinancialGoalsAsync();
+            await _budgetSyncService.SyncBudgetsAsync();
+            await _reminderSyncService.SyncRemindersAsync();
+
+        }       
     }
 }

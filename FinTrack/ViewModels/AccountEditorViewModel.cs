@@ -154,11 +154,35 @@ namespace FinTrack.ViewModels
         [RelayCommand]
         private async Task Delete()
         {
-            var operation = _context.Operations.FirstOrDefault(c => (c.AccountFromId == _oldAccount.Id || c.AccountToId == _oldAccount.Id)
+            var operation = _context.Operations.AnyAsync(c => (c.AccountFromId == _oldAccount.Id || c.AccountToId == _oldAccount.Id)
             && c.UserId == Session.CurrentUserId);
-            if (operation == null)
+            if (!await operation)
             {
-                string messageBoxText = "Счет и связанные бюджеты, напоминания и финансовые цели будут безвозвратно удалены. Продолжить?";
+                var budget = _context.Budgets.AnyAsync(c => c.AccountId == _oldAccount.Id
+                    && c.UserId == Session.CurrentUserId);
+
+                var reminder = _context.Reminders.AnyAsync(c => c.AccountId == _oldAccount.Id
+                    && c.UserId == Session.CurrentUserId);
+
+                var finanicalGoal = _context.FinancialGoals.AnyAsync(c => c.AccountId == _oldAccount.Id
+                    && c.UserId == Session.CurrentUserId);
+
+                var related = new List<string>();
+
+                if (await budget)
+                    related.Add("бюджеты");
+
+                if (await reminder)
+                    related.Add("напоминания");
+
+                if (await finanicalGoal)
+                    related.Add("финансовая цель");
+
+                var relatedText = related.Count > 0
+                    ? $" Также будут удалены связанные {string.Join(" и ", related)}."
+                    : "";
+
+                string messageBoxText = $"Счет будет безвозвратно удален.{relatedText} Продолжить?";
                 string caption = "Word Processor";
                 MessageBoxButton button = MessageBoxButton.YesNo;
                 MessageBoxImage icon = MessageBoxImage.Warning;

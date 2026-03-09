@@ -47,7 +47,7 @@ namespace ServerFinTrack.Data
             builder.HasOne(u => u.Account)
                 .WithOne(a => a.FinancialGoal)
                 .HasForeignKey<FinancialGoal>(a => a.AccountId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

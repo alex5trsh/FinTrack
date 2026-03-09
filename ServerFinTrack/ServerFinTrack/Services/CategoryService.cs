@@ -75,6 +75,16 @@ namespace ServerFinTrack.Services
             if (category == null)
                 return false;
 
+            var hasChildren = await _context.Categories.AnyAsync(c => c.ParentCategoryId == id);
+
+            if (hasChildren)
+                return false;
+
+            var hasOperations = await _context.Operations.AnyAsync(o => o.CategoryId == id);
+
+            if (hasOperations)
+                return false;
+
             _context.Categories.Remove(category);
             await _context.SaveChangesAsync();
 

@@ -139,33 +139,82 @@ namespace FinTrack.ViewModels
         [RelayCommand]
         private async Task Delete()
         {
-            string messageBoxText = "Категория и связанные с нею операции, бюджеты и напоминания будут безвозвратно удалены. Продолжить?";
-            string caption = "Word Processor";
-            MessageBoxButton button = MessageBoxButton.YesNo;
-            MessageBoxImage icon = MessageBoxImage.Warning;
-            MessageBoxResult result;
+            var operation = _context.Operations.AnyAsync(c => c.CategoryId == _oldCategory.Id
+            && c.UserId == Session.CurrentUserId);
 
-            result = MessageBox.Show(messageBoxText, caption, button, icon, MessageBoxResult.No);
+            var subCategory = _context.Categories.AnyAsync(c => c.ParentCategoryId == _oldCategory.Id
+            && c.UserId == Session.CurrentUserId);          
 
-            if (result == MessageBoxResult.Yes)
+            if (await operation || await subCategory)
             {
-                if (_category != null)
-                {
-                    if (_oldCategory.SyncState != SyncState.Синхронизировано)
-                    {
-                        _context.Categories.Remove(_oldCategory);
-                    }
-                    else
-                    {
-                        _oldCategory.SyncState = SyncState.Удалено;
-                        _context.Categories.Update(_oldCategory);
-                    }
+                var related = new List<string>();
 
-                    _context.SaveChanges();
-                    _dependencyCleanupService.CleanupCategoryDependencies(_oldCategory);
-                    await _categorySyncService.SyncCategoriesAsync();
-                    RequestClose?.Invoke(true);
-                    _context.Dispose();
+                if (await operation)
+                    related.Add("операции");
+
+                if (await subCategory)
+                    related.Add("дочерние категории");
+
+                var relatedText = related.Count > 0
+                    ? $"{string.Join(" и ", related)}."
+                    : "";
+
+                string messageBoxText = $"Невозможно удалить категорию, поскольку имеются {relatedText}";
+                string caption = "Word Processor";
+                MessageBoxButton button = MessageBoxButton.OK;
+                MessageBoxImage icon = MessageBoxImage.Warning;
+                
+                MessageBox.Show(messageBoxText, caption, button, icon);
+            }
+            else
+
+            {
+                var budget = _context.Budgets.AnyAsync(c => c.CategoryId == _oldCategory.Id
+                    && c.UserId == Session.CurrentUserId);
+
+                var reminder = _context.Reminders.AnyAsync(c => c.CategoryId == _oldCategory.Id
+                    && c.UserId == Session.CurrentUserId);
+
+                var related = new List<string>();
+
+                if (await budget)
+                    related.Add("бюджеты");
+
+                if (await reminder)
+                    related.Add("напоминания");
+
+                var relatedText = related.Count > 0
+                    ? $" Также будут удалены связанные {string.Join(" и ", related)}."
+                    : "";
+
+                string messageBoxText = $"Категория будет безвозвратно удалена.{relatedText} Продолжить?";
+                string caption = "Word Processor";
+                MessageBoxButton button = MessageBoxButton.YesNo;
+                MessageBoxImage icon = MessageBoxImage.Warning;
+                MessageBoxResult result;
+
+                result = MessageBox.Show(messageBoxText, caption, button, icon, MessageBoxResult.No);
+
+                if (result == MessageBoxResult.Yes)
+                {
+                    if (_category != null)
+                    {
+                        if (_oldCategory.SyncState != SyncState.Синхронизировано)
+                        {
+                            _context.Categories.Remove(_oldCategory);
+                        }
+                        else
+                        {
+                            _oldCategory.SyncState = SyncState.Удалено;
+                            _context.Categories.Update(_oldCategory);
+                        }
+
+                        _context.SaveChanges();
+                        _dependencyCleanupService.CleanupCategoryDependencies(_oldCategory);
+                        await _categorySyncService.SyncCategoriesAsync();
+                        RequestClose?.Invoke(true);
+                        _context.Dispose();
+                    }
                 }
             }
         }

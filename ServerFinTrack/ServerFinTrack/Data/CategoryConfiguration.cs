@@ -40,12 +40,12 @@ namespace ServerFinTrack.Data
             builder.HasMany(u => u.Budgets)
                 .WithOne(b => b.Category)
                 .HasForeignKey(b => b.CategoryId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.Cascade);
 
             builder.HasMany(u => u.Reminders)
                 .WithOne(r => r.Category)
                 .HasForeignKey(r => r.CategoryId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

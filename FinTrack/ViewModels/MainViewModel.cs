@@ -2,15 +2,10 @@
 using CommunityToolkit.Mvvm.Input;
 using FinTrack.Data;
 using FinTrack.Models;
+using FinTrack.Services.Sync;
 using FinTrack.UI;
 using FinTrack.Views;
-using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Data;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using FinTrackLibrary.Services;
 using System.Windows;
 
 namespace FinTrack.ViewModels
@@ -20,6 +15,9 @@ namespace FinTrack.ViewModels
         private readonly Navigator _nav;
 
         public event Action? LogoutRequested;
+
+        [ObservableProperty]
+        private string _syncStatus;
 
         public MainViewModel(Navigator nav)
         {
@@ -129,6 +127,31 @@ namespace FinTrack.ViewModels
             {
                 Session.Loogout();
                 LogoutRequested?.Invoke();
+            }
+        }
+
+        [RelayCommand]
+        private async Task SyncAll()
+        {
+            if(NetworkHelper.IsInternetAvailable())
+            {
+                try
+                {
+                    using var context = new FinTrackContext();
+                    var syncService = new SyncService(context);
+                    await syncService.SyncAll();
+                    SyncStatus = "\uE73E";
+                    await Task.Delay(4000);
+                    SyncStatus = "";
+                }
+                catch
+                {
+                    SyncStatus = "\uE783";
+                }
+            }
+            else
+            {
+                SyncStatus = "\uE871";
             }
         }
 

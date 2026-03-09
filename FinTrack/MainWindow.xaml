@@ -39,13 +39,18 @@
         <Border BorderBrush="LightGray" BorderThickness="1" DockPanel.Dock="Top">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="130"/>
+                    <ColumnDefinition Width="1*"/>
                     <ColumnDefinition Width="1*"/>
                     <ColumnDefinition Width="1*"/>
                     <ColumnDefinition Width="1*"/>
                     <ColumnDefinition Width="0.5*"/>
                 </Grid.ColumnDefinitions>
-
+                <StackPanel Margin="5" Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Left">
+                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="{Binding SyncStatus}" FontSize="16" />
+                    <TextBlock Text=" "/>
+                    <Button  Content="Синхронизировать" Command="{Binding SyncAllCommand}" 
+                            Background="Transparent" BorderThickness="0"/>
+                </StackPanel>
                 <Button Grid.Column="1" Margin="5" Content="Добавить операцию" Command="{Binding OpenOperationEditorWindowCommand}" 
                     Background="Transparent" BorderThickness="0"/>
                 <Button Grid.Column="2" Margin="5" Content="Добавить счет" Command="{Binding OpenAccountEditorWindowCommand}" 

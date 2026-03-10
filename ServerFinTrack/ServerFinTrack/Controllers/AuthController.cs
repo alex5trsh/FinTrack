@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ServerFinTrack.Data;
 using ServerFinTrack.Models;
+using ServerFinTrack.Services;
 using System.Text;
 
 namespace ServerFinTrack.Controllers
@@ -15,43 +16,39 @@ namespace ServerFinTrack.Controllers
     {
         private readonly ServerFinTrackContext _context;
 
+        private readonly AuthService _authService;
+
         public AuthController(ServerFinTrackContext context)
         {
             _context = context;
+            _authService = new AuthService(_context);
         }
 
 
         [HttpPost("register")]
         public async Task<IActionResult> Register(AuthRequest request)
         {
-            var existingUser= await _context.Users.FirstOrDefaultAsync(u => u.Name == request.Name && u.Surname == request.Surname);
-            if (existingUser != null) 
-            {
-                return BadRequest("Пользователь уже существует");
-            }
-            var passwordHash = PasswordHelper.HashPassword(request.Password);
-            var user = new User(request.Name, request.Surname, passwordHash);
-            _context.Users.Add(user);
-            await _context.SaveChangesAsync();
+            var result = await _authService.RegisterAsync(request);
 
-            return Ok(new AuthResponse { Id = user.Id, DateOfRegistration = DateTime.Now });
+            if (result == null)
+            {
+                return BadRequest("Ошибка при регистрации.");
+            }
+
+            return Ok(result);
         }
 
         [HttpPost("login")]
         public async Task<IActionResult> Login(AuthRequest request)
         {
-            var user = await _context.Users.FirstOrDefaultAsync(u => u.Name == request.Name && u.Surname == request.Surname);
-            if (user == null)
+            var result = await _authService.LoginAsync(request);
+
+            if (result == null)
             {
-                return BadRequest("Пользователь не найден");
+                return BadRequest("Ошибка при входе.");
             }
 
-            if(!PasswordHelper.VerifyPassword(request.Password, user.Password))
-            {
-                return BadRequest("Неверный пароль");
-            }           
-
-            return Ok(new AuthResponse { Id = user.Id, DateOfRegistration = user.DateOfRegistration});
+            return Ok(result);
         }
 
     }

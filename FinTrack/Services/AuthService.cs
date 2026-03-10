@@ -37,13 +37,13 @@ namespace FinTrack.Services
             return await response.Content.ReadFromJsonAsync<AuthResponse>();
         }
 
-        public async Task<AuthResponse?> Login(User user)
+        public async Task<AuthResponse?> Login(User user, string password)
         {
             var request = new AuthRequest
             {
                 Name = user.Name,
                 Surname = user.Surname,
-                Password = user.PasswordHash
+                Password = password
             };
 
             var response = await _client.PostAsJsonAsync("api/auth/login", request);

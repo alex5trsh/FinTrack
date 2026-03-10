@@ -74,26 +74,19 @@ namespace ServerFinTrack.Services
 
         public async Task<bool> DeleteAsync(int id)
         {
-            try
-            {
-                var account = await _context.Accounts.FindAsync(id);
+            var account = await _context.Accounts.FindAsync(id);
 
-                if (account == null)
-                    return false;
+            if (account == null)
+                return false;
 
-                var hasOperations = await _context.Operations.AnyAsync(o => o.AccountToId == id || o.AccountFromId == id);
+            var hasOperations = await _context.Operations.AnyAsync(o => o.AccountToId == id || o.AccountFromId == id);
 
-                if (hasOperations)
-                    return false;
+            if (hasOperations)
+                return false;
 
-                _context.Accounts.Remove(account);
-                await _context.SaveChangesAsync();
+            _context.Accounts.Remove(account);
+            await _context.SaveChangesAsync();
 
-                
-            }
-            catch (Exception ex)
-            {
-            }
             return true;
         }
 

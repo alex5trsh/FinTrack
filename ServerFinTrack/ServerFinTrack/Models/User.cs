@@ -12,7 +12,7 @@ namespace ServerFinTrack.Models
 
         //public string Email { get; set; }
 
-        public string Password { get; set; }
+        public string PasswordHash { get; set; }
 
         public DateTime DateOfRegistration { get; private set; }
 
@@ -33,18 +33,18 @@ namespace ServerFinTrack.Models
 
         }
 
-        public User(string name, string surname, string password)
+        public User(string name, string surname, string passwordHash)
         {
             Name = name;
             Surname = surname;
-            Password = password;
+            PasswordHash = passwordHash;
         }
 
         public void CopyUser(User user)
         {
             Name = user.Name;
             Surname = user.Surname;
-            Password = user.Password;
+            PasswordHash = user.PasswordHash;
         }
     }
 }

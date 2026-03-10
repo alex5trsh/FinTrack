@@ -2,10 +2,10 @@
 using CommunityToolkit.Mvvm.Input;
 using FinTrack.Data;
 using FinTrack.Models;
+using FinTrack.Services;
 using FinTrack.Services.Sync;
 using FinTrack.UI;
 using FinTrack.Views;
-using FinTrackLibrary.Services;
 using System.Windows;
 
 namespace FinTrack.ViewModels
@@ -133,7 +133,7 @@ namespace FinTrack.ViewModels
         [RelayCommand]
         private async Task SyncAll()
         {
-            if(NetworkHelper.IsInternetAvailable())
+            if(await NetworkHelper.IsInternetAvailable())
             {
                 try
                 {

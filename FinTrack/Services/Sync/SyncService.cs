@@ -33,7 +33,7 @@ namespace FinTrack.Services.Sync
 
         public async Task SyncAll()
         {
-            if (!NetworkHelper.IsInternetAvailable())
+            if (! await NetworkHelper.IsInternetAvailable())
             {
                 return;
             }

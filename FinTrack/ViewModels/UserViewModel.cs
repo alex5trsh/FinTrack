@@ -100,9 +100,9 @@ namespace FinTrack.ViewModels
         }
 
         [RelayCommand]
-        private void EditData()
+        private async Task EditData()
         {
-            if(!NetworkHelper.IsInternetAvailable())
+            if(! await NetworkHelper.IsInternetAvailable())
             {
                 string messageBoxText = "Для изменения данных пользователя необходимо подключение к интернету.";
                 string caption = "Нет подключения к интернету";
@@ -115,9 +115,9 @@ namespace FinTrack.ViewModels
         }
 
         [RelayCommand]
-        private void EditPassword()
+        private async Task EditPassword()
         {
-            if (!NetworkHelper.IsInternetAvailable())
+            if (! await NetworkHelper.IsInternetAvailable())
             {
                 string messageBoxText = "Для изменения пароля пользователя необходимо подключение к интернету.";
                 string caption = "Нет подключения к интернету";
@@ -155,7 +155,7 @@ namespace FinTrack.ViewModels
             context.Users.Update(_oldUser);
             await context.SaveChangesAsync();
 
-            if (NetworkHelper.IsInternetAvailable())
+            if (await NetworkHelper.IsInternetAvailable())
             {
                 var dto = new UserDTO
                 {
@@ -197,7 +197,7 @@ namespace FinTrack.ViewModels
         [RelayCommand]
         private async Task Delete()
         {
-            if (!NetworkHelper.IsInternetAvailable())
+            if (! await NetworkHelper.IsInternetAvailable())
             {
                 string messageBoxTextNoInternet = "Для удаления пользователя из системы необходимо подключение к интернету.";
                 string captionNoInternet = "Нет подключения к интернету";

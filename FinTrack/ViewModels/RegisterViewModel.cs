@@ -87,7 +87,7 @@ namespace FinTrack.ViewModels
                 return;
             }
 
-            if (!NetworkHelper.IsInternetAvailable())
+            if (!await NetworkHelper.IsInternetAvailable())
             {
                 MessageBox.Show("Для регистрации необходим доступ к интернету");
                 return;

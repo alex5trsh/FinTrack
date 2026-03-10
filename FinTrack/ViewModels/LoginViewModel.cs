@@ -97,7 +97,7 @@ namespace FinTrack.ViewModels
                 return;
             }
 
-            if (NetworkHelper.IsInternetAvailable())
+            if (await NetworkHelper.IsInternetAvailable())
             {
                 var result =await _authService.Login(_user, Password);
                 if(result == null)

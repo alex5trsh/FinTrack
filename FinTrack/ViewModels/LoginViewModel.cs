@@ -2,22 +2,14 @@
 using CommunityToolkit.Mvvm.Input;
 using FinTrack.Data;
 using FinTrack.Models;
+using FinTrack.Models.Enums;
 using FinTrack.Services;
+using FinTrack.Services.Sync;
 using FinTrack.Views;
-using FinTrackLibrary.DTO;
 using FinTrackLibrary.Services;
-using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Linq;
-using System.Net.Http;
-using System.Net.Http.Json;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Input;
 
 namespace FinTrack.ViewModels
 {
@@ -28,6 +20,12 @@ namespace FinTrack.ViewModels
         private readonly User _user;
 
         private readonly Dictionary<string, List<string>> _errors = new();
+
+        private readonly AuthService _authService;
+
+        private readonly SyncService _syncService;
+
+        private readonly InitialSyncService _initialSyncService;
 
         [ObservableProperty]
         private string _name;
@@ -40,6 +38,8 @@ namespace FinTrack.ViewModels
 
         [ObservableProperty]
         private string? _passwordError;
+
+        private bool _isFirstLogin = false;
 
         private void OnErrorsChanged(string propertyName)
         {
@@ -79,6 +79,9 @@ namespace FinTrack.ViewModels
         {
             _context = new FinTrackContext();
             _user = new User();
+            _authService = new AuthService (_context);
+            _syncService = new SyncService(_context);
+            _initialSyncService = new InitialSyncService(_context);
         }
 
         [RelayCommand]
@@ -96,48 +99,42 @@ namespace FinTrack.ViewModels
 
             if (NetworkHelper.IsInternetAvailable())
             {
-                using var client = new HttpClient();
-                //TODO: CHANGE LOCAL HOST
-                client.BaseAddress = new Uri("http://localhost:5223/");
-
-                var request = new AuthRequest
+                var result =await _authService.Login(_user, Password);
+                if(result == null)
                 {
-                    Name = _user.Name,
-                    Surname = _user.Surname,
-                    Password = _user.PasswordHash
-                };
-
-                var response = await client.PostAsJsonAsync("api/auth/login", request);
-
-                if (!response.IsSuccessStatusCode)
-                {
-                    var error = await response.Content.ReadAsStringAsync();
-                    MessageBox.Show($"Ошибка: {error}");
+                    MessageBox.Show("Произошла ошибка. Попробуйте позже.");
                     return;
                 }
-
-                var result = await response.Content.ReadFromJsonAsync<AuthResponse>();
 
                 var localUser = _context.Users.FirstOrDefault(u => u.ServerId == result.Id);
                 if (localUser == null)
                 {
+                    _isFirstLogin = true;
+
                     localUser = new User
                     {
                         ServerId = result.Id,
                         Name = _user.Name,
                         Surname = _user.Surname,
-                        PasswordHash = PasswordHelper.HashPassword(_user.PasswordHash),
-                        DateOfRegistration = result.DateOfRegistration
+                        PasswordHash = _user.PasswordHash,
+                        DateOfRegistration = result.DateOfRegistration,
                     };
                     _context.Users.Add(localUser);
                 }
-                //localUser.AccessToken = result.AccessToken;
                 localUser.LastSync = DateTime.Now;
 
                 await _context.SaveChangesAsync();
+                
+                CreateSession(localUser);
+                if(_isFirstLogin)
+                {
+                    await _initialSyncService.SyncAllAsync();
+                }
+                else
+                {
+                    await _syncService.SyncAll();
+                }
                 _context.Dispose();
-                Session.CurrentUserId = localUser.Id;
-                Session.CurrentUserDateOfRegistration = localUser.DateOfRegistration;                
                 OpenMainWindow();
             }
             else
@@ -146,8 +143,7 @@ namespace FinTrack.ViewModels
 
                 if (user != null && PasswordHelper.VerifyPassword(Password, user.PasswordHash))
                 {
-                    Session.CurrentUserId = user.Id;
-                    Session.CurrentUserDateOfRegistration = user.DateOfRegistration;
+                    CreateSession(user);
                     OpenMainWindow();
                 }
                 else
@@ -155,14 +151,6 @@ namespace FinTrack.ViewModels
                     MessageBox.Show("Пользователь не найден в системе.");
                 }
             }
-
-                //var user = _context.Users.FirstOrDefault(u => u.Name == "Александра" && u.Surname == "Трещагина");
-                //Session.CurrentUserId = user.Id;
-                //Session.CurrentUserDateOfRegistration = user.DateOfRegistration;
-                //var mainWindow = new MainWindow();
-                //Application.Current.MainWindow = mainWindow;
-                //mainWindow.Show();
-                //Application.Current.Windows.OfType<LoginWindow>().First().Close();
         }
 
         private void OpenMainWindow()
@@ -171,6 +159,13 @@ namespace FinTrack.ViewModels
             Application.Current.MainWindow = mainWindow;
             mainWindow.Show();
             Application.Current.Windows.OfType<LoginWindow>().First().Close();
+        }
+
+        private void CreateSession(User user)
+        {
+            Session.CurrentUserId = user.Id;
+            Session.CurrentServerUserId = user.ServerId;
+            Session.CurrentUserDateOfRegistration = user.DateOfRegistration;
         }
 
         [RelayCommand]
@@ -232,8 +227,8 @@ namespace FinTrack.ViewModels
                 PasswordError = "Длина пароля должна быть от 8 до 50 символов.";
                 return;
             }
-            //_user.PasswordHash = PasswordHelper.HashPassword(Password);
-            _user.PasswordHash = Password;
+            _user.PasswordHash = PasswordHelper.HashPassword(Password);
+            //_user.PasswordHash = Password;
         }
 
         private void AddError(string propertyName, string error)

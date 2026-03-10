@@ -2,15 +2,11 @@
 using CommunityToolkit.Mvvm.Input;
 using FinTrack.Data;
 using FinTrack.Models;
+using FinTrack.Models.Enums;
 using FinTrack.Services;
-using FinTrackLibrary.DTO;
 using FinTrackLibrary.Services;
-using System;
 using System.Collections;
 using System.ComponentModel;
-using System.Configuration;
-using System.Net.Http;
-using System.Net.Http.Json;
 using System.Windows;
 
 namespace FinTrack.ViewModels
@@ -22,6 +18,8 @@ namespace FinTrack.ViewModels
         private readonly User _user;
 
         private readonly Dictionary<string, List<string>> _errors = new();
+
+        private readonly AuthService _authService;
 
         [ObservableProperty]
         private string _name;
@@ -73,6 +71,7 @@ namespace FinTrack.ViewModels
         {
             _context = new FinTrackContext();
             _user = new User();
+            _authService = new AuthService(_context);
         }
 
         [RelayCommand]
@@ -94,31 +93,15 @@ namespace FinTrack.ViewModels
                 return;
             }
 
-            var client = new HttpClient();
-            //TODO: CHANGE LOCAL HOST
-            client.BaseAddress = new Uri("http://localhost:5223/");
-
-            var request = new AuthRequest
+            var result = await _authService.Register(_user, Password);
+            if (result == null)
             {
-                Name = _user.Name,
-                Surname = _user.Surname,
-                Password = Password
-            };
-
-            var response = await client.PostAsJsonAsync("api/auth/register", request);
-
-            if (!response.IsSuccessStatusCode)
-            {
-                var error = await response.Content.ReadAsStringAsync();
-                MessageBox.Show($"Ошибка: {error}");
+                MessageBox.Show("Произошла ошибка. Попробуйте позже.");
                 return;
             }
-
-            var result = await response.Content.ReadFromJsonAsync<AuthResponse>();
             _user.ServerId = result.Id;
             _user.DateOfRegistration = result.DateOfRegistration;
             _user.LastSync = DateTime.Now;
-            //_user.PasswordHash = PasswordHelper.HashPassword(_user.PasswordHash);
 
             _context.Users.Add(_user);
             await _context.SaveChangesAsync();
@@ -175,7 +158,6 @@ namespace FinTrack.ViewModels
                 return;
             }
             _user.PasswordHash = PasswordHelper.HashPassword(Password);
-            //_user.PasswordHash = Password;
         }
 
         private void AddError(string propertyName, string error)

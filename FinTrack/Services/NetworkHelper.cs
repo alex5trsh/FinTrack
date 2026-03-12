@@ -10,9 +10,9 @@ namespace FinTrack.Services
             {
                 var client = App.HttpClient;
 
-                client.Timeout = TimeSpan.FromSeconds(timeoutSeconds);
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(timeoutSeconds));
 
-                var response = await client.GetAsync("health");
+                var response = await client.GetAsync("health", cts.Token);
 
                 return response.IsSuccessStatusCode;
             }

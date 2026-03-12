@@ -158,7 +158,7 @@ namespace FinTrack.ViewModels
         [RelayCommand]
         private async Task Delete()
         {
-            string messageBoxText = "Операция будет безвозвратно удалена. Продолжить?";
+            string messageBoxText = "Бюджет будет безвозвратно удален. Продолжить?";
             string caption = "Word Processor";
             MessageBoxButton button = MessageBoxButton.YesNo;
             MessageBoxImage icon = MessageBoxImage.Warning;

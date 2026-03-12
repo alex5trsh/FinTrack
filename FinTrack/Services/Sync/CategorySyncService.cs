@@ -62,11 +62,6 @@ namespace FinTrack.Services.Sync
 
                             await SyncUpdatedAsync(category);
                             break;
-
-                        case SyncState.Удалено:
-                           
-                            await SyncDeletedAsync(category);
-                            break;
                     }
                 }
                 catch

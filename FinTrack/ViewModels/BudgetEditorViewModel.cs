@@ -168,7 +168,7 @@ namespace FinTrack.ViewModels
 
             if (result == MessageBoxResult.Yes)
             {
-                if(_oldBudget.SyncState != SyncState.Синхронизировано)
+                if(_oldBudget.SyncState == SyncState.Добавлено)
                 {
                     _context.Budgets.Remove(_oldBudget);
                 }
@@ -179,7 +179,7 @@ namespace FinTrack.ViewModels
                 }
                 
                 _context.SaveChanges();                       
-                await _budgetSyncService.SyncBudgetsAsync();
+                await _budgetSyncService.SyncDeletedBudgetsAsync();
                 RequestClose?.Invoke(true);
                 _context.Dispose();
             }
@@ -245,7 +245,7 @@ namespace FinTrack.ViewModels
                 _context.Budgets.Add(_budget);
             }
             _context.SaveChanges();
-            await _budgetSyncService.SyncBudgetsAsync();
+            await _budgetSyncService.SyncCreatedBudgetsAsync();
             RequestClose?.Invoke(true);
             _context.Dispose();
         }

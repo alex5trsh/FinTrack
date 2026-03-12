@@ -204,7 +204,7 @@ namespace FinTrack.ViewModels
             if (result == MessageBoxResult.Yes)
             {
                 _transactionService.DeleteOperation(_oldOperation);
-                await _operationSyncService.SyncOperationsAsync();
+                await _operationSyncService.SyncDeletedOperationsAsync();
                 RequestClose?.Invoke(true);
                 _context.Dispose();
             }
@@ -242,7 +242,7 @@ namespace FinTrack.ViewModels
                 MessageBox.Show("Недостаточно денег на счету.");
                 return;
             }
-            await _operationSyncService.SyncOperationsAsync();
+            await _operationSyncService.SyncCreatedOperationsAsync();
             _operationCheckService.ApplyRules(_operation);
             RequestClose?.Invoke(true);
             _context.Dispose();

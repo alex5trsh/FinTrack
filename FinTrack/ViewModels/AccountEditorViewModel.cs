@@ -155,17 +155,17 @@ namespace FinTrack.ViewModels
         private async Task Delete()
         {
             var operation = _context.Operations.AnyAsync(c => (c.AccountFromId == _oldAccount.Id || c.AccountToId == _oldAccount.Id)
-            && c.UserId == Session.CurrentUserId);
+            && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Удалено);
             if (!await operation)
             {
                 var budget = _context.Budgets.AnyAsync(c => c.AccountId == _oldAccount.Id
-                    && c.UserId == Session.CurrentUserId);
+                    && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Удалено);
 
                 var reminder = _context.Reminders.AnyAsync(c => c.AccountId == _oldAccount.Id
-                    && c.UserId == Session.CurrentUserId);
+                    && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Удалено);
 
                 var finanicalGoal = _context.FinancialGoals.AnyAsync(c => c.AccountId == _oldAccount.Id
-                    && c.UserId == Session.CurrentUserId);
+                    && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Удалено);
 
                 var related = new List<string>();
 
@@ -194,7 +194,7 @@ namespace FinTrack.ViewModels
                 {
                     if (_account != null)
                     {
-                        if (_oldAccount.SyncState != SyncState.Синхронизировано)
+                        if (_oldAccount.SyncState == SyncState.Добавлено)
                         {
                             _context.Accounts.Remove(_oldAccount);
                         }
@@ -206,7 +206,7 @@ namespace FinTrack.ViewModels
                         
                         _context.SaveChanges();
                         _dependencyCleanupService.CleanupAccountDependencies(_oldAccount);                       
-                        await _accountSyncService.SyncAccountsAsync();
+                        await _accountSyncService.SyncDeletedAccountsAsync();
                         RequestClose?.Invoke(true);
                         _context.Dispose();
                     }
@@ -230,7 +230,7 @@ namespace FinTrack.ViewModels
                         _oldAccount.IsActive = false;
                         _context.Accounts.Update(_oldAccount);
                         _context.SaveChanges();
-                        await _accountSyncService.SyncAccountsAsync();
+                        await _accountSyncService.SyncCreatedAccountsAsync();
                         RequestClose?.Invoke(true);
                         _context.Dispose();
                     }
@@ -272,7 +272,7 @@ namespace FinTrack.ViewModels
                 _context.Accounts.Add(_account);
             }
             _context.SaveChanges();
-            await _accountSyncService.SyncAccountsAsync();
+            await _accountSyncService.SyncCreatedAccountsAsync();
             RequestClose?.Invoke(true);
             _context.Dispose();
         }

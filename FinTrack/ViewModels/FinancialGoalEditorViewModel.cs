@@ -137,7 +137,7 @@ namespace FinTrack.ViewModels
             _financialGoal = new FinancialGoal
             {
                 UserId = Session.CurrentUserId,
-                ServerUserId = Session.CurrentUserId
+                ServerUserId = Session.CurrentServerUserId
             };
             if (financialGoal == null)
             {
@@ -203,7 +203,7 @@ namespace FinTrack.ViewModels
                 {
                     Account.SyncState = SyncState.Обновлено;
                 }
-                if(_oldFinancialGoal.SyncState != SyncState.Синхронизировано)
+                if(_oldFinancialGoal.SyncState == SyncState.Добавлено)
                 {
                     _context.FinancialGoals.Remove(_oldFinancialGoal);
                 }
@@ -215,8 +215,8 @@ namespace FinTrack.ViewModels
                     
                 _context.SaveChanges();
 
-                await _accountSyncService.SyncAccountsAsync();
-                await _financialGoalSyncService.SyncFinancialGoalsAsync();
+                await _accountSyncService.SyncCreatedAccountsAsync();
+                await _financialGoalSyncService.SyncDeletedFinancialGoalsAsync();
                 RequestClose?.Invoke(true);
                 _context.Dispose();
             }
@@ -279,8 +279,8 @@ namespace FinTrack.ViewModels
                 _context.FinancialGoals.Add(_financialGoal);
             }
             _context.SaveChanges();
-            await _accountSyncService.SyncAccountsAsync();
-            await _financialGoalSyncService.SyncFinancialGoalsAsync();
+            await _accountSyncService.SyncCreatedAccountsAsync();
+            await _financialGoalSyncService.SyncCreatedFinancialGoalsAsync();
             RequestClose?.Invoke(true);
             _context.Dispose();
         }
@@ -354,7 +354,7 @@ namespace FinTrack.ViewModels
         }
 
         // TODO: ДОРАБОТАТЬ
-        private void CheckFinancialGoalAchieved()
+        private async Task CheckFinancialGoalAchieved()
         {
 
             if (Account.CurrentBalance >= _oldFinancialGoal.Sum && _oldFinancialGoal.Status != Status.Достигнуто)
@@ -373,6 +373,7 @@ namespace FinTrack.ViewModels
                     Status = Status.Достигнуто;
                     _context.FinancialGoals.Update(_oldFinancialGoal);
                     _context.SaveChanges();
+                    await _financialGoalSyncService.SyncCreatedFinancialGoalsAsync();
                 }
             }
         }

@@ -156,7 +156,7 @@ namespace FinTrack.ViewModels
             _reminder = new Reminder
             {
                 UserId = Session.CurrentUserId,
-                ServerUserId = Session.CurrentUserId
+                ServerUserId = Session.CurrentServerUserId
             };
             if (reminder == null)
             {
@@ -211,7 +211,7 @@ namespace FinTrack.ViewModels
 
             if (result == MessageBoxResult.Yes)
             {
-                if (_oldReminder.SyncState != SyncState.Синхронизировано)
+                if (_oldReminder.SyncState == SyncState.Добавлено)
                 {
                     _context.Reminders.Remove(_oldReminder);
                 }
@@ -223,7 +223,7 @@ namespace FinTrack.ViewModels
 
                 _context.SaveChanges();
 
-                await _reminderSyncService.SyncRemindersAsync();
+                await _reminderSyncService.SyncDeletedRemindersAsync();
                 RequestClose?.Invoke(true);
                 _context.Dispose();
             }
@@ -255,7 +255,7 @@ namespace FinTrack.ViewModels
                 _context.Reminders.Add(_reminder);
             }
             _context.SaveChanges();
-            await _reminderSyncService.SyncRemindersAsync();
+            await _reminderSyncService.SyncCreatedRemindersAsync();
             RequestClose?.Invoke(true);
             _context.Dispose();
         }

@@ -5,6 +5,7 @@ using FinTrack.DTO;
 using FinTrack.Models;
 using FinTrack.Models.Enums;
 using FinTrack.Services;
+using FinTrack.Services.Sync;
 using FinTrack.UI;
 using FinTrackLibrary.Models.Enums;
 using LiveChartsCore;
@@ -27,6 +28,8 @@ namespace FinTrack.ViewModels
         private readonly ReportService _reportService;
 
         private readonly BudgetService _budgetService;
+
+        private readonly ReminderSyncService _reminderSyncService;
 
         [ObservableProperty]
         private ISeries[] _pieSeries;
@@ -53,6 +56,7 @@ namespace FinTrack.ViewModels
         {           
             _reportService = new ReportService(new FinTrackContext());
             _budgetService = new BudgetService(new FinTrackContext());
+            _reminderSyncService = new ReminderSyncService(new FinTrackContext());
             LoadTodayReminders();
             LoadBudgets();
             LoadFinancialGoals();
@@ -60,13 +64,15 @@ namespace FinTrack.ViewModels
         }
 
         [RelayCommand]
-        private void ToggleReminderComplete(Reminder reminder)
+        private async Task ToggleReminderComplete(Reminder reminder)
         {
             if (reminder == null)
                 return;
             using var context = new FinTrackContext();
+            reminder.SyncState = SyncState.Обновлено;
             context.Reminders.Update(reminder);
             context.SaveChanges();
+            await _reminderSyncService.SyncCreatedRemindersAsync();
         }
 
         private void LoadTodayReminders()

@@ -140,10 +140,10 @@ namespace FinTrack.ViewModels
         private async Task Delete()
         {
             var operation = _context.Operations.AnyAsync(c => c.CategoryId == _oldCategory.Id
-            && c.UserId == Session.CurrentUserId);
+            && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Удалено);
 
             var subCategory = _context.Categories.AnyAsync(c => c.ParentCategoryId == _oldCategory.Id
-            && c.UserId == Session.CurrentUserId);          
+            && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Удалено);          
 
             if (await operation || await subCategory)
             {
@@ -170,10 +170,10 @@ namespace FinTrack.ViewModels
 
             {
                 var budget = _context.Budgets.AnyAsync(c => c.CategoryId == _oldCategory.Id
-                    && c.UserId == Session.CurrentUserId);
+                    && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Удалено);
 
                 var reminder = _context.Reminders.AnyAsync(c => c.CategoryId == _oldCategory.Id
-                    && c.UserId == Session.CurrentUserId);
+                    && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Удалено);
 
                 var related = new List<string>();
 
@@ -199,7 +199,7 @@ namespace FinTrack.ViewModels
                 {
                     if (_category != null)
                     {
-                        if (_oldCategory.SyncState != SyncState.Синхронизировано)
+                        if (_oldCategory.SyncState == SyncState.Добавлено)
                         {
                             _context.Categories.Remove(_oldCategory);
                         }
@@ -211,7 +211,7 @@ namespace FinTrack.ViewModels
 
                         _context.SaveChanges();
                         _dependencyCleanupService.CleanupCategoryDependencies(_oldCategory);
-                        await _categorySyncService.SyncCategoriesAsync();
+                        await _categorySyncService.SyncDeletedCategoriesAsync();
                         RequestClose?.Invoke(true);
                         _context.Dispose();
                     }
@@ -256,7 +256,7 @@ namespace FinTrack.ViewModels
             }
             
             _context.SaveChanges();
-            await _categorySyncService.SyncCategoriesAsync();
+            await _categorySyncService.SyncCreatedCategoriesAsync();
             RequestClose?.Invoke(true);
             _context.Dispose();           
         }

@@ -19,7 +19,28 @@ namespace FinTrack.Services.Sync
             _client = App.HttpClient;
         }
 
-        public async Task SyncFinancialGoalsAsync()
+        public async Task SyncDeletedFinancialGoalsAsync()
+        {
+            var unsynced = _context.FinancialGoals.Where(c => c.UserId == Session.CurrentUserId
+                && c.SyncState == SyncState.Удалено
+                && (c.AccountId == 0 || c.ServerAccountId != 0)).ToList();
+
+            foreach (var financialGoal in unsynced)
+            {
+                try
+                {
+                    await SyncDeletedAsync(financialGoal);
+                }
+                catch
+                {
+                    return;
+                }
+                await _context.SaveChangesAsync();
+
+            }
+        }
+
+        public async Task SyncCreatedFinancialGoalsAsync()
         {
             var unsynced = _context.FinancialGoals.Where(c => c.UserId == Session.CurrentUserId
                 && c.SyncState != SyncState.Синхронизировано
@@ -39,11 +60,6 @@ namespace FinTrack.Services.Sync
                         case SyncState.Обновлено:
 
                             await SyncUpdatedAsync(financialGoal);
-                            break;
-
-                        case SyncState.Удалено:
-
-                            await SyncDeletedAsync(financialGoal);
                             break;
                     }
                 }

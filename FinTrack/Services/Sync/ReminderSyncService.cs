@@ -19,7 +19,29 @@ namespace FinTrack.Services.Sync
             _client = App.HttpClient;
         }
 
-        public async Task SyncRemindersAsync()
+        public async Task SyncDeletedRemindersAsync()
+        {
+            var unsynced = _context.Reminders.Where(c => c.UserId == Session.CurrentUserId
+                && c.SyncState == SyncState.Удалено
+                && ((c.CategoryId == null) == (c.ServerCategoryId == null))
+                && ((c.AccountId == null) == (c.ServerAccountId == null))).ToList();
+
+            foreach (var reminder in unsynced)
+            {
+                try
+                {
+                    await SyncDeletedAsync(reminder);
+                }
+                catch
+                {
+                    return;
+                }
+                await _context.SaveChangesAsync();
+
+            }
+        }
+
+        public async Task SyncCreatedRemindersAsync()
         {
             var unsynced = _context.Reminders.Where(c => c.UserId == Session.CurrentUserId
                 && c.SyncState != SyncState.Синхронизировано

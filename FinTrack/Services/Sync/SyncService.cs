@@ -37,14 +37,29 @@ namespace FinTrack.Services.Sync
             {
                 return;
             }
-            
-            await _accountSyncService.SyncAccountsAsync();
-            await _categorySyncService.SyncCategoriesAsync();
-            await _operationSyncService.SyncOperationsAsync();
-            await _financialGoalSyncService.SyncFinancialGoalsAsync();
-            await _budgetSyncService.SyncBudgetsAsync();
-            await _reminderSyncService.SyncRemindersAsync();
 
-        }       
+            await SyncDeleted();
+            await SyncCreated();
+        }  
+        
+        private async Task SyncDeleted()
+        {            
+            await _reminderSyncService.SyncDeletedRemindersAsync();
+            await _budgetSyncService.SyncDeletedBudgetsAsync();
+            await _financialGoalSyncService.SyncDeletedFinancialGoalsAsync();
+            await _operationSyncService.SyncDeletedOperationsAsync();
+            await _categorySyncService.SyncDeletedCategoriesAsync();
+            await _accountSyncService.SyncDeletedAccountsAsync();
+        }
+
+        private async Task SyncCreated()
+        {
+            await _accountSyncService.SyncCreatedAccountsAsync();
+            await _categorySyncService.SyncCreatedCategoriesAsync();
+            await _operationSyncService.SyncCreatedOperationsAsync();
+            await _financialGoalSyncService.SyncCreatedFinancialGoalsAsync();
+            await _budgetSyncService.SyncCreatedBudgetsAsync();
+            await _reminderSyncService.SyncCreatedRemindersAsync();
+        }
     }
 }

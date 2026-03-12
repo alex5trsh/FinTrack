@@ -19,7 +19,29 @@ namespace FinTrack.Services.Sync
             _client = App.HttpClient;
         }
 
-        public async Task SyncCategoriesAsync()
+        public async Task SyncDeletedCategoriesAsync()
+        {
+            var unsynced = _context.Categories.Where(c => c.UserId == Session.CurrentUserId
+                && c.SyncState == SyncState.Удалено
+                && ((c.ParentCategoryId == null) == (c.ServerParentCategoryId == null))).ToList();
+
+            foreach (var category in unsynced)
+            {
+                try
+                {
+
+                    await SyncDeletedAsync(category);
+                }
+                catch
+                {
+                    return;
+                }
+                await _context.SaveChangesAsync();
+
+            }
+        }
+
+        public async Task SyncCreatedCategoriesAsync()
         {
             var unsynced = _context.Categories.Where(c => c.UserId == Session.CurrentUserId
                 && c.SyncState != SyncState.Синхронизировано

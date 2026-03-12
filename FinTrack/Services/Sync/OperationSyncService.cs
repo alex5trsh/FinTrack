@@ -19,7 +19,33 @@ namespace FinTrack.Services.Sync
             _client = App.HttpClient;
         }
 
-        public async Task SyncOperationsAsync()
+        public async Task SyncDeletedOperationsAsync()
+        {
+            var unsynced = _context.Operations.Where(c => c.UserId == Session.CurrentUserId
+                && c.SyncState == SyncState.Удалено
+                && ((c.CategoryId == null) == (c.ServerCategoryId == null))
+                && ((c.AccountFromId == null) == (c.ServerAccountFromId == null))
+                && ((c.AccountToId == null) == (c.ServerAccountToId == null)))
+                .OrderBy(c => c.Date)
+                .ThenBy(c => c.Id)
+                .ToList();
+
+            foreach (var operation in unsynced)
+            {
+                try
+                {
+                    await SyncDeletedAsync(operation);
+                }
+                catch
+                {
+                    return;
+                }
+                await _context.SaveChangesAsync();
+
+            }
+        }
+
+        public async Task SyncCreatedOperationsAsync()
         {
             var unsynced = _context.Operations.Where(c => c.UserId == Session.CurrentUserId
                 && c.SyncState != SyncState.Синхронизировано
@@ -44,11 +70,6 @@ namespace FinTrack.Services.Sync
                         case SyncState.Обновлено:
 
                             await SyncUpdatedAsync(operation);
-                            break;
-
-                        case SyncState.Удалено:
-
-                            await SyncDeletedAsync(operation);
                             break;
                     }
                 }

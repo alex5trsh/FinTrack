@@ -33,7 +33,8 @@ namespace FinTrack.Services
                 .ThenInclude(c => c.ParentCategory)
                 .Include(o => o.AccountFrom)
                 .Include(o => o.AccountTo)
-                .Where(o => o.UserId == Session.CurrentUserId);
+                .Where(o => o.UserId == Session.CurrentUserId
+                 && o.SyncState != SyncState.Удалено);
 
             if (start != default)
                 query = query.Where(o => o.Date.Date >= start.Date);
@@ -80,7 +81,8 @@ namespace FinTrack.Services
                 .Include(o => o.Category)
                 .Include(o => o.AccountFrom)
                 .Include(o => o.AccountTo)
-                .Where(o => o.UserId == Session.CurrentUserId);
+                .Where(o => o.UserId == Session.CurrentUserId
+                && o.SyncState != SyncState.Удалено);
 
             if (start != default)
                 query = query.Where(o => o.Date.Date >= start.Date);
@@ -128,7 +130,8 @@ namespace FinTrack.Services
             var query = _context.Budgets
                 .Include(b => b.Account)
                 .Include(b => b.Category)
-                .Where(b => b.UserId == Session.CurrentUserId);
+                .Where(b => b.UserId == Session.CurrentUserId
+                 && b.SyncState != SyncState.Удалено);
 
             if (start != default)
                 query = query.Where(o => o.EndOfPeriod.Date >= start.Date);
@@ -162,7 +165,8 @@ namespace FinTrack.Services
         {
             var query = _context.FinancialGoals
                 .Include(b => b.Account)
-                .Where(b => b.UserId == Session.CurrentUserId);
+                .Where(b => b.UserId == Session.CurrentUserId
+                && b.SyncState != SyncState.Удалено);
 
             if (start != default)
                 query = query.Where(o => o.DateOfEnd.Date >= start.Date);

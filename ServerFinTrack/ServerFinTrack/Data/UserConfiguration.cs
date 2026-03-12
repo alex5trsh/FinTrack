@@ -20,7 +20,7 @@ namespace ServerFinTrack.Data
                 .IsRequired()
                 .HasMaxLength(50);
 
-            builder.Property(u => u.Password)
+            builder.Property(u => u.PasswordHash)
                 .IsRequired()
                 .HasMaxLength(200);
 

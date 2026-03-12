@@ -62,6 +62,7 @@ namespace FinTrack.Models
             Sum = financialGoal.Sum;
             Status = financialGoal.Status;
             Description = financialGoal.Description;
+            SyncState = financialGoal.SyncState;
 
         }
     }

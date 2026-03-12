@@ -82,6 +82,7 @@ namespace FinTrack.Models
             Date = reminder.Date;
             Time = reminder.Time;
             IsComplete= reminder.IsComplete;
+            SyncState = reminder.SyncState;
         }
 
     }

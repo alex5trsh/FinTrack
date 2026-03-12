@@ -3,19 +3,10 @@ using CommunityToolkit.Mvvm.Input;
 using FinTrack.Data;
 using FinTrack.Models;
 using FinTrack.Models.Enums;
-using FinTrack.Services;
 using FinTrack.Views;
 using FinTrackLibrary.Models.Enums;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows;
-using System.Windows.Documents;
-using System.Windows.Input;
 
 namespace FinTrack.ViewModels
 {
@@ -81,14 +72,15 @@ namespace FinTrack.ViewModels
         {
             using var context = new FinTrackContext();
             var categories = context.Categories.Include(c => c.ParentCategory)
-                .Where(c => c.UserId==Session.CurrentUserId).ToList();
+                .Where(c => c.UserId==Session.CurrentUserId && c.SyncState != SyncState.Удалено).ToList();
             SortByParents(categories);            
         }
 
         private void ApplyFilter()
         {
             using var context = new FinTrackContext();
-            var query = context.Categories.Where(c => c.UserId==Session.CurrentUserId).Include(c => c.ParentCategory).AsQueryable();
+            var query = context.Categories.Where(c => c.UserId==Session.CurrentUserId
+                && c.SyncState != SyncState.Удалено).Include(c => c.ParentCategory).AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(FindCategory))
             {

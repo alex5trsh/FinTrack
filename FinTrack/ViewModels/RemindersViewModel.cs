@@ -3,16 +3,10 @@ using CommunityToolkit.Mvvm.Input;
 using FinTrack.Data;
 using FinTrack.Models;
 using FinTrack.Models.Enums;
-using FinTrack.Services;
 using FinTrack.Views;
 using FinTrackLibrary.Models.Enums;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace FinTrack.ViewModels
 {
@@ -91,7 +85,7 @@ namespace FinTrack.ViewModels
             var reminders = context.Reminders
                 .Include(r => r.Category)
                 .Include(r => r.Account)
-                .Where(c => c.UserId == Session.CurrentUserId) 
+                .Where(c => c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Удалено) 
                 .ToList();
 
             var sortedReminders = reminders
@@ -109,7 +103,8 @@ namespace FinTrack.ViewModels
         private void ApplyFilter()
         {
             using var context = new FinTrackContext();
-            var query = context.Reminders.Where(c => c.UserId == Session.CurrentUserId).AsQueryable();
+            var query = context.Reminders.Where(c => c.UserId == Session.CurrentUserId
+                && c.SyncState != SyncState.Удалено).AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(FindReminder))
             {

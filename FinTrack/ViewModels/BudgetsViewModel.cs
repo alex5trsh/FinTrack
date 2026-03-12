@@ -7,13 +7,7 @@ using FinTrack.Services;
 using FinTrack.Views;
 using FinTrackLibrary.Models.Enums;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace FinTrack.ViewModels
 {
@@ -102,7 +96,7 @@ namespace FinTrack.ViewModels
             _allBudgets = context.Budgets
                 .Include(r => r.Category)
                 .Include(r => r.Account)
-                .Where(r => r.UserId == Session.CurrentUserId)
+                .Where(r => r.UserId == Session.CurrentUserId && r.SyncState != SyncState.Удалено)
                 .ToList();
 
             var sortedBudgets = _allBudgets

@@ -6,12 +6,7 @@ using FinTrack.Models.Enums;
 using FinTrack.Views;
 using FinTrackLibrary.Models.Enums;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace FinTrack.ViewModels
 {
@@ -94,7 +89,7 @@ namespace FinTrack.ViewModels
             FinancialGoals.Clear();
             var financialGoals = context.FinancialGoals
                 .Include(r => r.Account)
-                .Where(c => c.UserId == Session.CurrentUserId)
+                .Where(c => c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Удалено)
                 .ToList();
 
             var sortedFinancialGoals= financialGoals
@@ -120,7 +115,8 @@ namespace FinTrack.ViewModels
         private void ApplyFilter()
         {
             using var context = new FinTrackContext();
-            var query = context.FinancialGoals.Where(c => c.UserId == Session.CurrentUserId).AsQueryable();
+            var query = context.FinancialGoals.Where(c => c.UserId == Session.CurrentUserId
+                && c.SyncState != SyncState.Удалено).AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(FindFinancialGoal))
             {

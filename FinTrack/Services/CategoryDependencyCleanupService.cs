@@ -36,7 +36,7 @@ namespace FinTrack.Services
                 .ToList();
             foreach (var budget in budgets)
             {
-                if (budget.SyncState != SyncState.Синхронизировано)
+                if (budget.SyncState == SyncState.Добавлено)
                 {
                     _context.Budgets.Remove(budget);
                 }
@@ -64,7 +64,7 @@ namespace FinTrack.Services
                 .ToList();
             foreach (var reminder in reminders)
             {
-                if (reminder.SyncState != SyncState.Синхронизировано)
+                if (reminder.SyncState == SyncState.Добавлено)
                 {
                     _context.Reminders.Remove(reminder);
                 }

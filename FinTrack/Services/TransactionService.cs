@@ -52,7 +52,7 @@ namespace FinTrack.Services
             AssignAccounts(operation);
             UpdateAccountBalance(operation, undo: true);
 
-            if (operation.SyncState != SyncState.Синхронизировано)
+            if (operation.SyncState == SyncState.Добавлено)
             {
                 _context.Operations.Remove(operation);
             }

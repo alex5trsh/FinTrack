@@ -1,12 +1,6 @@
 ﻿using FinTrack.Data;
 using FinTrack.Models;
 using FinTrack.Models.Enums;
-using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace FinTrack.Services
 {
@@ -34,7 +28,7 @@ namespace FinTrack.Services
                 .ToList();
             foreach (var budget in budgets)
             {
-                if (budget.SyncState != SyncState.Синхронизировано)
+                if (budget.SyncState == SyncState.Добавлено)
                 {
                     _context.Budgets.Remove(budget);
                 }
@@ -53,7 +47,7 @@ namespace FinTrack.Services
                 .ToList();
             foreach (var reminder in reminders)
             {
-                if (reminder.SyncState != SyncState.Синхронизировано)
+                if (reminder.SyncState == SyncState.Добавлено)
                 {
                     _context.Reminders.Remove(reminder);
                 }
@@ -74,7 +68,7 @@ namespace FinTrack.Services
                 return;
             }
 
-            if (financialGoal.SyncState != SyncState.Синхронизировано)
+            if (financialGoal.SyncState == SyncState.Добавлено)
             {
                 _context.FinancialGoals.Remove(financialGoal);
             }

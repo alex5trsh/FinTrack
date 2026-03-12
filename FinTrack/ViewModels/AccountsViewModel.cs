@@ -86,7 +86,7 @@ namespace FinTrack.ViewModels
             using var context = new FinTrackContext();
             Accounts.Clear();
             var accounts = context.Accounts
-                .Where(c => c.UserId == Session.CurrentUserId).ToList();
+                .Where(c => c.UserId == Session.CurrentUserId /*&& c.SyncState != SyncState.Удалено*/).ToList();
             foreach (var account in accounts)
             {
                 Accounts.Add(account);
@@ -113,7 +113,8 @@ namespace FinTrack.ViewModels
         private void ApplyFilter()
         {
             using var context = new FinTrackContext();
-            var query = context.Accounts.Where(c => c.UserId == Session.CurrentUserId).AsQueryable();
+            var query = context.Accounts.Where(c => c.UserId == Session.CurrentUserId 
+               /* && c.SyncState != SyncState.Удалено*/).AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(FindAccount))
             {

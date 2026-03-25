@@ -96,7 +96,6 @@
                             <TextBlock Text=": " FontSize="14"/>
                             <TextBlock Text="{Binding Time, StringFormat={} {0:hh\\:mm}}" FontSize="14"/>
                         </StackPanel>
-                        <TextBlock Text="{Binding SyncState}" FontSize="12" Foreground="Gray" FontStyle="Italic"/>
                     </StackPanel>
                 </DataTemplate>
                 </ListView.ItemTemplate>

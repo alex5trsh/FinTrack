@@ -24,6 +24,7 @@ namespace FinTrack.Models
 
         public SyncState SyncState { get; set; }
 
+        public DateTime UpdatedAt { get; set; }
         public User? User { get; set; }
 
         public Category? ParentCategory { get; set; }

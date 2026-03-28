@@ -29,6 +29,7 @@ namespace FinTrack.Models
 
         public SyncState SyncState { get; set; }
 
+        public DateTime UpdatedAt { get; set; }
         [NotMapped]
         public decimal Spent { get; set; }
 

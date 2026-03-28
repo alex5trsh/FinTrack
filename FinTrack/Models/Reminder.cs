@@ -34,6 +34,7 @@ namespace FinTrack.Models
 
         public SyncState SyncState { get; set; }
 
+        public DateTime UpdatedAt { get; set; }
         [NotMapped]
         public string FullName
         {

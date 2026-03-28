@@ -1,6 +1,6 @@
 ﻿using FinTrack.Data;
-using FinTrackLibrary.Services;
-using System.Net.Http;
+using FinTrack.Services.Infrastructure;
+
 
 namespace FinTrack.Services.Sync
 {

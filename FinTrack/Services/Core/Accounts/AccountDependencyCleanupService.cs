@@ -2,7 +2,7 @@
 using FinTrack.Models;
 using FinTrack.Models.Enums;
 
-namespace FinTrack.Services
+namespace FinTrack.Services.Core.Accounts
 {
     public class AccountDependencyCleanupService
     {

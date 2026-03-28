@@ -4,7 +4,7 @@ using FinTrackLibrary.DTO;
 using System.Net.Http;
 using System.Net.Http.Json;
 
-namespace FinTrack.Services
+namespace FinTrack.Services.Auth
 {
     public class AuthService
     {

@@ -1,6 +1,7 @@
 ﻿using FinTrack.Data;
 using FinTrack.Models;
 using FinTrack.Models.Enums;
+using FinTrack.Services.Validation;
 using FinTrackLibrary.Models.Enums;
 using System;
 using System.Collections.Generic;
@@ -8,7 +9,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace FinTrack.Services
+namespace FinTrack.Services.Core.Reminders
 {
     public class ReminderService
     {

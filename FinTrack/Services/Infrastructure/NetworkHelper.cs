@@ -1,6 +1,4 @@
-﻿
-
-namespace FinTrack.Services
+﻿namespace FinTrack.Services.Infrastructure
 {
     public static class NetworkHelper
     {

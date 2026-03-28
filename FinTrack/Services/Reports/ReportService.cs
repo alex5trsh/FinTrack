@@ -4,12 +4,13 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace FinTrack.Services
+namespace FinTrack.Services.Reports
 {
     using FinTrack.Data;
     using FinTrack.DTO;
     using FinTrack.Models;
     using FinTrack.Models.Enums;
+    using FinTrack.Services.Core.Budgets;
     using FinTrackLibrary.Models.Enums;
     using Microsoft.EntityFrameworkCore;
     using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
@@ -96,7 +97,7 @@ namespace FinTrack.Services
 
             if (categoryId != 0)
                 query = query.Where(o => 
-                (o.CategoryId == categoryId || o.Category.ParentCategoryId == categoryId));
+                o.CategoryId == categoryId || o.Category.ParentCategoryId == categoryId);
 
             var filtered = query.AsEnumerable()
                 .GroupBy(o => groupBy switch
@@ -111,9 +112,9 @@ namespace FinTrack.Services
                     Income=g.Where(x => x.Type == TypeOperation.Доход).Sum(x => x.Sum),
                     Expense = g.Where(x => x.Type == TypeOperation.Расход).Sum(x => x.Sum),
                     IncomingTransfer = g.Where(x => x.Type == TypeOperation.Перевод 
-                    && (x.AccountToId == accountId && accountId != null)).Sum(x => x.Sum),
+                    && x.AccountToId == accountId && accountId != null).Sum(x => x.Sum),
                     OutgoingTransfer = g.Where(x => x.Type == TypeOperation.Перевод 
-                    && (x.AccountFromId == accountId && accountId != null)).Sum(x => x.Sum)
+                    && x.AccountFromId == accountId && accountId != null).Sum(x => x.Sum)
                 }
                 )
                 .OrderBy(x => x.Label)

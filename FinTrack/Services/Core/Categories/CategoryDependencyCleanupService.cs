@@ -3,7 +3,7 @@ using FinTrack.Models;
 using FinTrack.Models.Enums;
 using FinTrackLibrary.Models.Enums;
 
-namespace FinTrack.Services
+namespace FinTrack.Services.Core.Categories
 {
     public class CategoryDependencyCleanupService
     {

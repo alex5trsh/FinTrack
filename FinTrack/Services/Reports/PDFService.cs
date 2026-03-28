@@ -16,7 +16,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
-namespace FinTrack.Services
+namespace FinTrack.Services.Reports
 {
     public class PDFService
     {
@@ -73,7 +73,7 @@ namespace FinTrack.Services
             string fileName= $"{reportName} {date}.pdf";
             string filePath = Path.Combine(reportsFolder, fileName);
 
-            QuestPDF.Fluent.Document.Create(container =>
+            Document.Create(container =>
                 {
                     container.Page(page =>
                     {

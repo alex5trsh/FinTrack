@@ -3,7 +3,7 @@ using FinTrack.Models.Enums;
 using FinTrackLibrary.Models.Enums;
 using Operation = FinTrack.Models.Operation;
 
-namespace FinTrack.Services
+namespace FinTrack.Services.Core.Accounts
 {
     public class TransactionService
     {

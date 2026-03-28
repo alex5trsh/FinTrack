@@ -8,7 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace FinTrack.Services
+namespace FinTrack.Services.Core.Budgets
 {
     public class BudgetService
     {

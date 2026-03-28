@@ -4,7 +4,7 @@ using FinTrack.Data;
 using FinTrack.DTO;
 using FinTrack.Models;
 using FinTrack.Models.Enums;
-using FinTrack.Services;
+using FinTrack.Services.Reports;
 using FinTrack.UI;
 using FinTrackLibrary.Models.Enums;
 using LiveChartsCore;

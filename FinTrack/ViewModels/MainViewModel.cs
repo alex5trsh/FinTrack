@@ -2,7 +2,7 @@
 using CommunityToolkit.Mvvm.Input;
 using FinTrack.Data;
 using FinTrack.Models;
-using FinTrack.Services;
+using FinTrack.Services.Infrastructure;
 using FinTrack.Services.Sync;
 using FinTrack.UI;
 using FinTrack.Views;

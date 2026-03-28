@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using FinTrack.Data;
 using FinTrack.Models;
 using FinTrack.Models.Enums;
-using FinTrack.Services;
+using FinTrack.Services.Core.Budgets;
 using FinTrack.Views;
 using FinTrackLibrary.Models.Enums;
 using Microsoft.EntityFrameworkCore;

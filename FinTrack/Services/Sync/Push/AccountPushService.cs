@@ -2,29 +2,24 @@
 using FinTrack.Models;
 using FinTrack.Models.Enums;
 using FinTrackLibrary.DTO;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Json;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace FinTrack.Services.Sync
+namespace FinTrack.Services.Sync.Push
 {
-    public class AccountSyncService
+    public class AccountPushService
     {
         private readonly FinTrackContext _context;
 
         private readonly HttpClient _client;
 
-        public AccountSyncService(FinTrackContext context)
+        public AccountPushService(FinTrackContext context)
         {
             _context = context;
             _client = App.HttpClient;
         }
 
-        public async Task SyncDeletedAccountsAsync()
+        public async Task PushDeletedAccountsAsync()
         {
             var unsynced = _context.Accounts.Where(c => c.UserId == Session.CurrentUserId
                 && c.SyncState == SyncState.Удалено).ToList();
@@ -33,7 +28,7 @@ namespace FinTrack.Services.Sync
             {
                 try
                 {
-                    await SyncDeletedAsync(account);
+                    await PushDeletedAsync(account);
                 }
                 catch
                 {
@@ -43,7 +38,7 @@ namespace FinTrack.Services.Sync
             }         
         }
 
-        public async Task SyncCreatedAccountsAsync()
+        public async Task PushCreatedAccountsAsync()
         {
             var unsynced = _context.Accounts.Where(c => c.UserId == Session.CurrentUserId
                 && c.SyncState != SyncState.Синхронизировано).ToList();
@@ -56,12 +51,12 @@ namespace FinTrack.Services.Sync
                     {
                         case SyncState.Добавлено:
 
-                            await SyncCreatedAsync(account);
+                            await PushCreatedAsync(account);
                             break;
 
                         case SyncState.Обновлено:
 
-                            await SyncUpdatedAsync(account);
+                            await PushUpdatedAsync(account);
                             break;
                     }
                 }
@@ -73,7 +68,7 @@ namespace FinTrack.Services.Sync
             }
         }
 
-        private async Task SyncCreatedAsync(Account account)
+        private async Task PushCreatedAsync(Account account)
         {
             var createAccount = new AccountDTO
             {
@@ -113,7 +108,7 @@ namespace FinTrack.Services.Sync
             }
         }
 
-        private async Task SyncUpdatedAsync(Account account)
+        private async Task PushUpdatedAsync(Account account)
         {
             var updateAccount = new AccountDTO
             {
@@ -132,7 +127,7 @@ namespace FinTrack.Services.Sync
             }
         }
 
-        private async Task SyncDeletedAsync(Account account)
+        private async Task PushDeletedAsync(Account account)
         {
             var deleteResponse = await _client.DeleteAsync($"api/account/{account.ServerId}");
             if (deleteResponse.IsSuccessStatusCode)

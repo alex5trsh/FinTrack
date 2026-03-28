@@ -5,32 +5,32 @@ using FinTrackLibrary.DTO;
 using System.Net.Http;
 using System.Net.Http.Json;
 
-namespace FinTrack.Services.Sync
+namespace FinTrack.Services.Sync.Push
 {
-    public class BudgetSyncService
+    public class BudgetPushService
     {
         private readonly FinTrackContext _context;
 
         private readonly HttpClient _client;
 
-        public BudgetSyncService(FinTrackContext context)
+        public BudgetPushService(FinTrackContext context)
         {
             _context = context;
             _client = App.HttpClient;
         }
 
-        public async Task SyncDeletedBudgetsAsync()
+        public async Task PushDeletedBudgetsAsync()
         {
             var unsynced = _context.Budgets.Where(c => c.UserId == Session.CurrentUserId
                 && c.SyncState == SyncState.Удалено
-                && ((c.AccountId == null) == (c.ServerAccountId == null))
-                && ((c.CategoryId == null) == (c.ServerCategoryId == null))).ToList();
+                && c.AccountId == null == (c.ServerAccountId == null)
+                && c.CategoryId == null == (c.ServerCategoryId == null)).ToList();
 
             foreach (var budget in unsynced)
             {
                 try
                 {
-                    await SyncDeletedAsync(budget);
+                    await PushDeletedAsync(budget);
                 }
                 catch
                 {
@@ -40,12 +40,12 @@ namespace FinTrack.Services.Sync
             }
         }
 
-        public async Task SyncCreatedBudgetsAsync()
+        public async Task PushCreatedBudgetsAsync()
         {
             var unsynced = _context.Budgets.Where(c => c.UserId == Session.CurrentUserId
                 && c.SyncState != SyncState.Синхронизировано
-                && ((c.AccountId == null) == (c.ServerAccountId == null))
-                && ((c.CategoryId == null) == (c.ServerCategoryId == null))).ToList();
+                && c.AccountId == null == (c.ServerAccountId == null)
+                && c.CategoryId == null == (c.ServerCategoryId == null)).ToList();
 
             foreach (var budget in unsynced)
             {
@@ -55,12 +55,12 @@ namespace FinTrack.Services.Sync
                     {
                         case SyncState.Добавлено:
 
-                            await SyncCreatedAsync(budget);
+                            await PushCreatedAsync(budget);
                             break;
 
                         case SyncState.Обновлено:
 
-                            await SyncUpdatedAsync(budget);
+                            await PushUpdatedAsync(budget);
                             break;
                     }
                 }
@@ -72,7 +72,7 @@ namespace FinTrack.Services.Sync
             }
         }
 
-        private async Task SyncCreatedAsync(Budget budget)
+        private async Task PushCreatedAsync(Budget budget)
         {
             var createBudget = new BudgetDTO
             {
@@ -96,7 +96,7 @@ namespace FinTrack.Services.Sync
             }
         }
 
-        private async Task SyncUpdatedAsync(Budget budget)
+        private async Task PushUpdatedAsync(Budget budget)
         {
             var updateBudget = new BudgetDTO
             {
@@ -116,7 +116,7 @@ namespace FinTrack.Services.Sync
             }
         }
 
-        private async Task SyncDeletedAsync(Budget budget)
+        private async Task PushDeletedAsync(Budget budget)
         {
             var deleteResponse = await _client.DeleteAsync($"api/budget/{budget.ServerId}");
             if (deleteResponse.IsSuccessStatusCode)

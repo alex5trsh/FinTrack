@@ -5,27 +5,27 @@ using FinTrackLibrary.DTO;
 using System.Net.Http;
 using System.Net.Http.Json;
 
-namespace FinTrack.Services.Sync
+namespace FinTrack.Services.Sync.Push
 {
-    public class OperationSyncService
+    public class OperationPushService
     {
         private readonly FinTrackContext _context;
 
         private readonly HttpClient _client;
 
-        public OperationSyncService(FinTrackContext context)
+        public OperationPushService(FinTrackContext context)
         {
             _context = context;
             _client = App.HttpClient;
         }
 
-        public async Task SyncDeletedOperationsAsync()
+        public async Task PushDeletedOperationsAsync()
         {
             var unsynced = _context.Operations.Where(c => c.UserId == Session.CurrentUserId
                 && c.SyncState == SyncState.Удалено
-                && ((c.CategoryId == null) == (c.ServerCategoryId == null))
-                && ((c.AccountFromId == null) == (c.ServerAccountFromId == null))
-                && ((c.AccountToId == null) == (c.ServerAccountToId == null)))
+                && c.CategoryId == null == (c.ServerCategoryId == null)
+                && c.AccountFromId == null == (c.ServerAccountFromId == null)
+                && c.AccountToId == null == (c.ServerAccountToId == null))
                 .OrderBy(c => c.Date)
                 .ThenBy(c => c.Id)
                 .ToList();
@@ -34,7 +34,7 @@ namespace FinTrack.Services.Sync
             {
                 try
                 {
-                    await SyncDeletedAsync(operation);
+                    await PushDeletedAsync(operation);
                 }
                 catch
                 {
@@ -45,13 +45,13 @@ namespace FinTrack.Services.Sync
             }
         }
 
-        public async Task SyncCreatedOperationsAsync()
+        public async Task PushCreatedOperationsAsync()
         {
             var unsynced = _context.Operations.Where(c => c.UserId == Session.CurrentUserId
                 && c.SyncState != SyncState.Синхронизировано
-                && ((c.CategoryId == null) == (c.ServerCategoryId == null))
-                && ((c.AccountFromId == null) == (c.ServerAccountFromId == null))
-                && ((c.AccountToId == null) == (c.ServerAccountToId == null)))
+                && c.CategoryId == null == (c.ServerCategoryId == null)
+                && c.AccountFromId == null == (c.ServerAccountFromId == null)
+                && c.AccountToId == null == (c.ServerAccountToId == null))
                 .OrderBy (c => c.Date)
                 .ThenBy (c => c.Id)
                 .ToList();
@@ -64,12 +64,12 @@ namespace FinTrack.Services.Sync
                     {
                         case SyncState.Добавлено:
 
-                            await SyncCreatedAsync(operation);
+                            await PushCreatedAsync(operation);
                             break;
 
                         case SyncState.Обновлено:
 
-                            await SyncUpdatedAsync(operation);
+                            await PushUpdatedAsync(operation);
                             break;
                     }
                 }
@@ -82,7 +82,7 @@ namespace FinTrack.Services.Sync
             }
         }
 
-        private async Task SyncCreatedAsync(Operation operation)
+        private async Task PushCreatedAsync(Operation operation)
         {
             var createOperation = new OperationDTO
             {
@@ -108,7 +108,7 @@ namespace FinTrack.Services.Sync
             }
         }
 
-        private async Task SyncUpdatedAsync(Operation operation)
+        private async Task PushUpdatedAsync(Operation operation)
         {
             var updateOperation = new OperationDTO
             {
@@ -130,7 +130,7 @@ namespace FinTrack.Services.Sync
             }
         }
 
-        private async Task SyncDeletedAsync(Operation operation)
+        private async Task PushDeletedAsync(Operation operation)
         {
             var deleteResponse = await _client.DeleteAsync($"api/operation/{operation.ServerId}");
             if (deleteResponse.IsSuccessStatusCode)

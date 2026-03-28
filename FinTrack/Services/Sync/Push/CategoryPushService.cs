@@ -5,32 +5,32 @@ using FinTrackLibrary.DTO;
 using System.Net.Http;
 using System.Net.Http.Json;
 
-namespace FinTrack.Services.Sync
+namespace FinTrack.Services.Sync.Push
 {
-    public class CategorySyncService
+    public class CategoryPushService
     {
         private readonly FinTrackContext _context;
 
         private readonly HttpClient _client;
 
-        public CategorySyncService(FinTrackContext context)
+        public CategoryPushService(FinTrackContext context)
         {
             _context = context;
             _client = App.HttpClient;
         }
 
-        public async Task SyncDeletedCategoriesAsync()
+        public async Task PushDeletedCategoriesAsync()
         {
             var unsynced = _context.Categories.Where(c => c.UserId == Session.CurrentUserId
                 && c.SyncState == SyncState.Удалено
-                && ((c.ParentCategoryId == null) == (c.ServerParentCategoryId == null))).ToList();
+                && c.ParentCategoryId == null == (c.ServerParentCategoryId == null)).ToList();
 
             foreach (var category in unsynced)
             {
                 try
                 {
 
-                    await SyncDeletedAsync(category);
+                    await PushDeletedAsync(category);
                 }
                 catch
                 {
@@ -41,11 +41,11 @@ namespace FinTrack.Services.Sync
             }
         }
 
-        public async Task SyncCreatedCategoriesAsync()
+        public async Task PushCreatedCategoriesAsync()
         {
             var unsynced = _context.Categories.Where(c => c.UserId == Session.CurrentUserId
                 && c.SyncState != SyncState.Синхронизировано
-                && ((c.ParentCategoryId == null) == (c.ServerParentCategoryId == null))).ToList();
+                && c.ParentCategoryId == null == (c.ServerParentCategoryId == null)).ToList();
 
             foreach (var category in unsynced)
             {
@@ -55,12 +55,12 @@ namespace FinTrack.Services.Sync
                     {
                         case SyncState.Добавлено:
 
-                            await SyncCreatedAsync(category);
+                            await PushCreatedAsync(category);
                             break;
 
                         case SyncState.Обновлено:
 
-                            await SyncUpdatedAsync(category);
+                            await PushUpdatedAsync(category);
                             break;
                     }
                 }
@@ -73,7 +73,7 @@ namespace FinTrack.Services.Sync
             }
         }
 
-        private async Task SyncCreatedAsync(Category category)
+        private async Task PushCreatedAsync(Category category)
         {
             var createCategory = new CategoryDTO
             {
@@ -111,7 +111,7 @@ namespace FinTrack.Services.Sync
             }
         }
 
-        private async Task SyncUpdatedAsync(Category category)
+        private async Task PushUpdatedAsync(Category category)
         {
             var updateCategory = new CategoryDTO
             {
@@ -129,7 +129,7 @@ namespace FinTrack.Services.Sync
             }
         }
 
-        private async Task SyncDeletedAsync(Category category)
+        private async Task PushDeletedAsync(Category category)
         {
             var deleteResponse = await _client.DeleteAsync($"api/category/{category.ServerId}");
             if (deleteResponse.IsSuccessStatusCode)

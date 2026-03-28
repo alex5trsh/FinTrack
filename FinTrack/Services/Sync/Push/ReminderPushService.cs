@@ -5,32 +5,32 @@ using FinTrackLibrary.DTO;
 using System.Net.Http;
 using System.Net.Http.Json;
 
-namespace FinTrack.Services.Sync
+namespace FinTrack.Services.Sync.Push
 {
-    public class ReminderSyncService
+    public class ReminderPushService
     {
         private readonly FinTrackContext _context;
 
         private readonly HttpClient _client;
 
-        public ReminderSyncService(FinTrackContext context)
+        public ReminderPushService(FinTrackContext context)
         {
             _context = context;
             _client = App.HttpClient;
         }
 
-        public async Task SyncDeletedRemindersAsync()
+        public async Task PushDeletedRemindersAsync()
         {
             var unsynced = _context.Reminders.Where(c => c.UserId == Session.CurrentUserId
                 && c.SyncState == SyncState.Удалено
-                && ((c.CategoryId == null) == (c.ServerCategoryId == null))
-                && ((c.AccountId == null) == (c.ServerAccountId == null))).ToList();
+                && c.CategoryId == null == (c.ServerCategoryId == null)
+                && c.AccountId == null == (c.ServerAccountId == null)).ToList();
 
             foreach (var reminder in unsynced)
             {
                 try
                 {
-                    await SyncDeletedAsync(reminder);
+                    await PushDeletedAsync(reminder);
                 }
                 catch
                 {
@@ -41,12 +41,12 @@ namespace FinTrack.Services.Sync
             }
         }
 
-        public async Task SyncCreatedRemindersAsync()
+        public async Task PushCreatedRemindersAsync()
         {
             var unsynced = _context.Reminders.Where(c => c.UserId == Session.CurrentUserId
                 && c.SyncState != SyncState.Синхронизировано
-                && ((c.CategoryId == null) == (c.ServerCategoryId == null))
-                && ((c.AccountId == null) == (c.ServerAccountId == null))).ToList();
+                && c.CategoryId == null == (c.ServerCategoryId == null)
+                && c.AccountId == null == (c.ServerAccountId == null)).ToList();
 
             foreach (var reminder in unsynced)
             {
@@ -56,12 +56,12 @@ namespace FinTrack.Services.Sync
                     {
                         case SyncState.Добавлено:
 
-                            await SyncCreatedAsync(reminder);
+                            await PushCreatedAsync(reminder);
                             break;
 
                         case SyncState.Обновлено:
 
-                            await SyncUpdatedAsync(reminder);
+                            await PushUpdatedAsync(reminder);
                             break;
                     }
                 }
@@ -74,7 +74,7 @@ namespace FinTrack.Services.Sync
             }
         }
 
-        private async Task SyncCreatedAsync(Reminder reminder)
+        private async Task PushCreatedAsync(Reminder reminder)
         {
             var createReminder = new ReminderDTO
             {
@@ -100,7 +100,7 @@ namespace FinTrack.Services.Sync
             }
         }
 
-        private async Task SyncUpdatedAsync(Reminder reminder)
+        private async Task PushUpdatedAsync(Reminder reminder)
         {
             var updateReminder = new ReminderDTO
             {
@@ -122,7 +122,7 @@ namespace FinTrack.Services.Sync
             }
         }
 
-        private async Task SyncDeletedAsync(Reminder reminder)
+        private async Task PushDeletedAsync(Reminder reminder)
         {
             var deleteResponse = await _client.DeleteAsync($"api/reminder/{reminder.ServerId}");
             if (deleteResponse.IsSuccessStatusCode)

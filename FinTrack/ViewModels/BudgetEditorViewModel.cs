@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using FinTrack.Data;
 using FinTrack.Models;
 using FinTrack.Models.Enums;
-using FinTrack.Services.Sync;
+using FinTrack.Services.Sync.Push;
 using FinTrack.Services.Validation;
 using FinTrackLibrary.Models.Enums;
 using System.Collections;
@@ -24,7 +24,7 @@ namespace FinTrack.ViewModels
 
         private readonly Dictionary<string, List<string>> _errors = new();
 
-        private readonly BudgetSyncService _budgetSyncService;
+        private readonly BudgetPushService _budgetPushService;
 
         [ObservableProperty]
         private Category _category;
@@ -115,7 +115,7 @@ namespace FinTrack.ViewModels
         public BudgetEditorViewModel(Budget? budget)
         {
             _context = new FinTrackContext();
-            _budgetSyncService = new BudgetSyncService(_context);
+            _budgetPushService = new BudgetPushService(_context);
             _budget = new Budget
             {
                 UserId = Session.CurrentUserId,
@@ -179,7 +179,7 @@ namespace FinTrack.ViewModels
                 }
                 
                 _context.SaveChanges();                       
-                await _budgetSyncService.SyncDeletedBudgetsAsync();
+                await _budgetPushService.PushDeletedBudgetsAsync();
                 RequestClose?.Invoke(true);
                 _context.Dispose();
             }
@@ -245,7 +245,7 @@ namespace FinTrack.ViewModels
                 _context.Budgets.Add(_budget);
             }
             _context.SaveChanges();
-            await _budgetSyncService.SyncCreatedBudgetsAsync();
+            await _budgetPushService.PushCreatedBudgetsAsync();
             RequestClose?.Invoke(true);
             _context.Dispose();
         }

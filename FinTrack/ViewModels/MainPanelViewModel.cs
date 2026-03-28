@@ -1,26 +1,17 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FinTrack.Data;
-using FinTrack.DTO;
 using FinTrack.Models;
 using FinTrack.Models.Enums;
 using FinTrack.Services.Core.Budgets;
 using FinTrack.Services.Reports;
-using FinTrack.Services.Sync;
+using FinTrack.Services.Sync.Push;
 using FinTrack.UI;
 using FinTrackLibrary.Models.Enums;
 using LiveChartsCore;
-using LiveChartsCore.Kernel.Sketches;
 using LiveChartsCore.SkiaSharpView;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Diagnostics;
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows;
 
 namespace FinTrack.ViewModels
 {
@@ -30,7 +21,7 @@ namespace FinTrack.ViewModels
 
         private readonly BudgetService _budgetService;
 
-        private readonly ReminderSyncService _reminderSyncService;
+        private readonly ReminderPushService _reminderPushService;
 
         [ObservableProperty]
         private ISeries[] _pieSeries;
@@ -57,7 +48,7 @@ namespace FinTrack.ViewModels
         {           
             _reportService = new ReportService(new FinTrackContext());
             _budgetService = new BudgetService(new FinTrackContext());
-            _reminderSyncService = new ReminderSyncService(new FinTrackContext());
+            _reminderPushService = new ReminderPushService(new FinTrackContext());
             LoadTodayReminders();
             LoadBudgets();
             LoadFinancialGoals();
@@ -73,7 +64,7 @@ namespace FinTrack.ViewModels
             reminder.SyncState = SyncState.Обновлено;
             context.Reminders.Update(reminder);
             context.SaveChanges();
-            await _reminderSyncService.SyncCreatedRemindersAsync();
+            await _reminderPushService.PushCreatedRemindersAsync();
         }
 
         private void LoadTodayReminders()

@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using FinTrack.Data;
 using FinTrack.Models;
 using FinTrack.Models.Enums;
-using FinTrack.Services.Sync;
+using FinTrack.Services.Sync.Push;
 using FinTrack.Services.Validation;
 using FinTrackLibrary.Models.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -25,9 +25,9 @@ namespace FinTrack.ViewModels
 
         private readonly Dictionary<string, List<string>> _errors = new();
 
-        private readonly FinancialGoalSyncService _financialGoalSyncService;
+        private readonly FinancialGoalPushService _financialGoalPushService;
 
-        private readonly AccountSyncService _accountSyncService;
+        private readonly AccountPushService _accountPushService;
 
         [ObservableProperty]
         private Account _account;
@@ -132,8 +132,8 @@ namespace FinTrack.ViewModels
         public FinancialGoalEditorViewModel(FinancialGoal? financialGoal)
         {
             _context = new FinTrackContext();
-            _accountSyncService = new AccountSyncService(_context);
-            _financialGoalSyncService = new FinancialGoalSyncService(_context);
+            _accountPushService = new AccountPushService(_context);
+            _financialGoalPushService = new FinancialGoalPushService(_context);
             _financialGoal = new FinancialGoal
             {
                 UserId = Session.CurrentUserId,
@@ -215,8 +215,8 @@ namespace FinTrack.ViewModels
                     
                 _context.SaveChanges();
 
-                await _accountSyncService.SyncCreatedAccountsAsync();
-                await _financialGoalSyncService.SyncDeletedFinancialGoalsAsync();
+                await _accountPushService.PushCreatedAccountsAsync();
+                await _financialGoalPushService.PushDeletedFinancialGoalsAsync();
                 RequestClose?.Invoke(true);
                 _context.Dispose();
             }
@@ -279,8 +279,8 @@ namespace FinTrack.ViewModels
                 _context.FinancialGoals.Add(_financialGoal);
             }
             _context.SaveChanges();
-            await _accountSyncService.SyncCreatedAccountsAsync();
-            await _financialGoalSyncService.SyncCreatedFinancialGoalsAsync();
+            await _accountPushService.PushCreatedAccountsAsync();
+            await _financialGoalPushService.PushCreatedFinancialGoalsAsync();
             RequestClose?.Invoke(true);
             _context.Dispose();
         }
@@ -373,7 +373,7 @@ namespace FinTrack.ViewModels
                     Status = Status.Достигнуто;
                     _context.FinancialGoals.Update(_oldFinancialGoal);
                     _context.SaveChanges();
-                    await _financialGoalSyncService.SyncCreatedFinancialGoalsAsync();
+                    await _financialGoalPushService.PushCreatedFinancialGoalsAsync();
                 }
             }
         }

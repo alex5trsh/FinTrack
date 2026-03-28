@@ -4,7 +4,7 @@ using FinTrack.Data;
 using FinTrack.Models;
 using FinTrack.Models.Enums;
 using FinTrack.Services.Core.Accounts;
-using FinTrack.Services.Sync;
+using FinTrack.Services.Sync.Push;
 using FinTrack.Services.Validation;
 using FinTrackLibrary.Models.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -28,7 +28,7 @@ namespace FinTrack.ViewModels
 
         private readonly AccountDependencyCleanupService _dependencyCleanupService;
 
-        private readonly AccountSyncService _accountSyncService;
+        private readonly AccountPushService _accountPushService;
 
         [ObservableProperty]
         private string _name;
@@ -114,7 +114,7 @@ namespace FinTrack.ViewModels
         {
             _context = new FinTrackContext();
             _dependencyCleanupService = new AccountDependencyCleanupService(_context);
-            _accountSyncService = new AccountSyncService(_context);
+            _accountPushService = new AccountPushService(_context);
             _account = new Account
             {
                 UserId = Session.CurrentUserId,
@@ -207,7 +207,7 @@ namespace FinTrack.ViewModels
                         
                         _context.SaveChanges();
                         _dependencyCleanupService.CleanupAccountDependencies(_oldAccount);                       
-                        await _accountSyncService.SyncDeletedAccountsAsync();
+                        await _accountPushService.PushDeletedAccountsAsync();
                         RequestClose?.Invoke(true);
                         _context.Dispose();
                     }
@@ -231,7 +231,7 @@ namespace FinTrack.ViewModels
                         _oldAccount.IsActive = false;
                         _context.Accounts.Update(_oldAccount);
                         _context.SaveChanges();
-                        await _accountSyncService.SyncCreatedAccountsAsync();
+                        await _accountPushService.PushCreatedAccountsAsync();
                         RequestClose?.Invoke(true);
                         _context.Dispose();
                     }
@@ -273,7 +273,7 @@ namespace FinTrack.ViewModels
                 _context.Accounts.Add(_account);
             }
             _context.SaveChanges();
-            await _accountSyncService.SyncCreatedAccountsAsync();
+            await _accountPushService.PushCreatedAccountsAsync();
             RequestClose?.Invoke(true);
             _context.Dispose();
         }

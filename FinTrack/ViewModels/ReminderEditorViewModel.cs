@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using FinTrack.Data;
 using FinTrack.Models;
 using FinTrack.Models.Enums;
-using FinTrack.Services.Sync;
+using FinTrack.Services.Sync.Push;
 using FinTrack.Services.Validation;
 using FinTrackLibrary.Models.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -24,7 +24,7 @@ namespace FinTrack.ViewModels
 
         private readonly Dictionary<string, List<string>> _errors = new();
 
-        private readonly ReminderSyncService _reminderSyncService;
+        private readonly ReminderPushService _reminderPushService;
 
         [ObservableProperty]
         private Category _category;
@@ -152,7 +152,7 @@ namespace FinTrack.ViewModels
         public ReminderEditorViewModel(Reminder? reminder)
         {
             _context = new FinTrackContext();
-            _reminderSyncService = new ReminderSyncService(_context);
+            _reminderPushService = new ReminderPushService(_context);
             _reminder = new Reminder
             {
                 UserId = Session.CurrentUserId,
@@ -223,7 +223,7 @@ namespace FinTrack.ViewModels
 
                 _context.SaveChanges();
 
-                await _reminderSyncService.SyncDeletedRemindersAsync();
+                await _reminderPushService.PushDeletedRemindersAsync();
                 RequestClose?.Invoke(true);
                 _context.Dispose();
             }
@@ -255,7 +255,7 @@ namespace FinTrack.ViewModels
                 _context.Reminders.Add(_reminder);
             }
             _context.SaveChanges();
-            await _reminderSyncService.SyncCreatedRemindersAsync();
+            await _reminderPushService.PushCreatedRemindersAsync();
             RequestClose?.Invoke(true);
             _context.Dispose();
         }

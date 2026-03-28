@@ -5,7 +5,7 @@ using FinTrack.Models;
 using FinTrack.Models.Enums;
 using FinTrack.Services.Core.Accounts;
 using FinTrack.Services.Core.Operations;
-using FinTrack.Services.Sync;
+using FinTrack.Services.Sync.Push;
 using FinTrack.Services.Validation;
 using FinTrackLibrary.Models.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -32,7 +32,7 @@ namespace FinTrack.ViewModels
 
         private readonly Dictionary<string, List<string>> _errors = new();
 
-        private readonly OperationSyncService _operationSyncService;
+        private readonly OperationPushService _operationPushService;
 
         [ObservableProperty]
         private DateTime _date;
@@ -149,7 +149,7 @@ namespace FinTrack.ViewModels
             _context = new FinTrackContext();
             _transactionService = new TransactionService(_context);
             _operationCheckService = new OperationCheckService(_context);
-            _operationSyncService = new OperationSyncService(_context);
+            _operationPushService = new OperationPushService(_context);
             _operation = new Operation
             {
                 UserId = Session.CurrentUserId,
@@ -206,7 +206,7 @@ namespace FinTrack.ViewModels
             if (result == MessageBoxResult.Yes)
             {
                 _transactionService.DeleteOperation(_oldOperation);
-                await _operationSyncService.SyncDeletedOperationsAsync();
+                await _operationPushService.PushDeletedOperationsAsync();
                 RequestClose?.Invoke(true);
                 _context.Dispose();
             }
@@ -244,7 +244,7 @@ namespace FinTrack.ViewModels
                 MessageBox.Show("Недостаточно денег на счету.");
                 return;
             }
-            await _operationSyncService.SyncCreatedOperationsAsync();
+            await _operationPushService.PushCreatedOperationsAsync();
             _operationCheckService.ApplyRules(_operation);
             RequestClose?.Invoke(true);
             _context.Dispose();

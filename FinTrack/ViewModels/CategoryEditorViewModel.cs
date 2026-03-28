@@ -4,7 +4,7 @@ using FinTrack.Data;
 using FinTrack.Models;
 using FinTrack.Models.Enums;
 using FinTrack.Services.Core.Categories;
-using FinTrack.Services.Sync;
+using FinTrack.Services.Sync.Push;
 using FinTrack.Services.Validation;
 using FinTrackLibrary.Models.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -27,7 +27,7 @@ namespace FinTrack.ViewModels
 
         private readonly CategoryDependencyCleanupService _dependencyCleanupService;
 
-        private readonly CategorySyncService _categorySyncService;
+        private readonly CategoryPushService _categoryPushService;
 
         [ObservableProperty]
         private Category? _parentCategory;
@@ -100,7 +100,7 @@ namespace FinTrack.ViewModels
         {   
             _context = new FinTrackContext();
             _dependencyCleanupService = new CategoryDependencyCleanupService(_context);
-            _categorySyncService = new CategorySyncService(_context);
+            _categoryPushService = new CategoryPushService(_context);
             _category = new Category
             {
                 UserId = Session.CurrentUserId,
@@ -212,7 +212,7 @@ namespace FinTrack.ViewModels
 
                         _context.SaveChanges();
                         _dependencyCleanupService.CleanupCategoryDependencies(_oldCategory);
-                        await _categorySyncService.SyncDeletedCategoriesAsync();
+                        await _categoryPushService.PushDeletedCategoriesAsync();
                         RequestClose?.Invoke(true);
                         _context.Dispose();
                     }
@@ -257,7 +257,7 @@ namespace FinTrack.ViewModels
             }
             
             _context.SaveChanges();
-            await _categorySyncService.SyncCreatedCategoriesAsync();
+            await _categoryPushService.PushCreatedCategoriesAsync();
             RequestClose?.Invoke(true);
             _context.Dispose();           
         }

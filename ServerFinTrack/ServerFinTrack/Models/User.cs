@@ -1,5 +1,4 @@
-﻿using System.Security.Principal;
-
+﻿
 namespace ServerFinTrack.Models
 {
     public class User
@@ -10,11 +9,17 @@ namespace ServerFinTrack.Models
 
         public string Surname { get; set; }
 
-        //public string Email { get; set; }
+        public string Email { get; set; }
 
         public string PasswordHash { get; set; }
 
         public DateTime DateOfRegistration { get; private set; }
+
+        public DateTime CreatedAt { get; set; }
+
+        public DateTime UpdatedAt { get; set; }
+
+        public bool IsDeleted { get; set; }
 
         public ICollection<Account> Accounts { get; set; } = new List<Account>();
 
@@ -33,18 +38,12 @@ namespace ServerFinTrack.Models
 
         }
 
-        public User(string name, string surname, string passwordHash)
+        public User(string name, string surname, string email, string passwordHash)
         {
             Name = name;
             Surname = surname;
+            Email = email;
             PasswordHash = passwordHash;
-        }
-
-        public void CopyUser(User user)
-        {
-            Name = user.Name;
-            Surname = user.Surname;
-            PasswordHash = user.PasswordHash;
         }
     }
 }

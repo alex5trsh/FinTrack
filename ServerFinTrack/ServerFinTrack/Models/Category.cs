@@ -1,5 +1,4 @@
 ﻿using FinTrackLibrary.Models.Enums;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ServerFinTrack.Models
 {
@@ -15,21 +14,15 @@ namespace ServerFinTrack.Models
 
         public TypeCategory Type { get; set; }
 
+        public DateTime CreatedAt { get; set; }
+
+        public DateTime UpdatedAt { get; set; }
+
+        public bool IsDeleted { get; set; }
+
         public User? User { get; set; }
 
         public Category? ParentCategory { get; set; }
-
-        [NotMapped]
-        public string FullName
-        {
-            get
-            {
-                if (ParentCategory != null)
-                    return $"{ParentCategory.Name}: {Name}";
-                else
-                    return $"{Name}";
-            }
-        }
 
         public ICollection<Category> Subcategories { get; set; } = new List<Category>();
 
@@ -50,14 +43,6 @@ namespace ServerFinTrack.Models
             ParentCategoryId = parentCategoryId;
             Name = name;
             Type = type;
-        }
-
-        public void CopyCategory(Category category)
-        {
-            UserId = category.UserId;
-            ParentCategoryId = category.ParentCategoryId;
-            Name = category.Name;
-            Type = category.Type;
         }
     }
 }

@@ -1,5 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
-
+﻿
 namespace ServerFinTrack.Models
 {
     public class Budget
@@ -18,28 +17,11 @@ namespace ServerFinTrack.Models
 
         public decimal LimitAmount { get; set; }
 
-        [NotMapped]
-        public decimal Spent { get; set; }
+        public DateTime CreatedAt { get; set; }
 
-        [NotMapped]
-        public decimal Remaining { get; set; }
+        public DateTime UpdatedAt { get; set; }
 
-        [NotMapped]
-        public bool IsExceeded { get; set; }
-
-        [NotMapped]
-        public string FullName
-        {
-            get
-            {
-                if (Category != null && Account != null)
-                    return $"{Category.Name}: {Account.Name}";
-                else if (Category != null)
-                    return $"{Category.Name}";
-                else
-                    return $"{Account.Name}";
-            }
-        }
+        public bool IsDeleted { get; set; }
 
         public User? User { get; set; }
 
@@ -61,16 +43,6 @@ namespace ServerFinTrack.Models
             StartOfPeriod = startOfPeriod;
             EndOfPeriod = endOfPeriod;
             LimitAmount = limitAmount;
-        }
-
-        public void CopyBudget(Budget budget)
-        {
-            UserId = budget.UserId;
-            CategoryId = budget.CategoryId;
-            AccountId = budget.AccountId;
-            StartOfPeriod = budget.StartOfPeriod;
-            EndOfPeriod = budget.EndOfPeriod;
-            LimitAmount = budget.LimitAmount;
         }
     }
 }

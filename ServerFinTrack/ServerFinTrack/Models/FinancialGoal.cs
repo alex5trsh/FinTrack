@@ -22,6 +22,12 @@ namespace ServerFinTrack.Models
 
         public string? Description { get; set; }
 
+        public DateTime CreatedAt { get; set; }
+
+        public DateTime UpdatedAt { get; set; }
+
+        public bool IsDeleted { get; set; }
+
         public User? User { get; set; }
 
         public Account? Account { get; set; }
@@ -41,18 +47,6 @@ namespace ServerFinTrack.Models
             Sum = sum;
             Status = status;
             Description = description;
-        }
-
-        public void CopyFinancialGoal(FinancialGoal financialGoal)
-        {
-            UserId = financialGoal.UserId;
-            AccountId = financialGoal.AccountId;
-            Name = financialGoal.Name;
-            DateOfStart = financialGoal.DateOfStart;
-            DateOfEnd = financialGoal.DateOfEnd;
-            Sum = financialGoal.Sum;
-            Status = financialGoal.Status;
-            Description = financialGoal.Description;
         }
     }
 }

@@ -1,5 +1,4 @@
 ﻿using FinTrackLibrary.Models.Enums;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ServerFinTrack.Models
 {
@@ -23,19 +22,11 @@ namespace ServerFinTrack.Models
 
         public bool IsComplete { get; set; }
 
-        [NotMapped]
-        public string FullName
-        {
-            get
-            {
-                if (Category != null && Account != null)
-                    return $"{Category.Name}: {Account.Name}";
-                else if (Category != null)
-                    return $"{Category.Name}";
-                else
-                    return $"{Account.Name}";
-            }
-        }
+        public DateTime CreatedAt { get; set; }
+
+        public DateTime UpdatedAt { get; set; }
+
+        public bool IsDeleted { get; set; }
 
         public User? User { get; set; }
 
@@ -59,19 +50,6 @@ namespace ServerFinTrack.Models
             Date = date;
             Time = time;
             IsComplete = isComplete;
-
-        }
-
-        public void CopyReminder(Reminder reminder)
-        {
-            UserId = reminder.UserId;
-            AccountId = reminder.AccountId;
-            CategoryId = reminder.CategoryId;
-            Type = reminder.Type;
-            Text = reminder.Text;
-            Date = reminder.Date;
-            Time = reminder.Time;
-            IsComplete = reminder.IsComplete;
         }
     }
 }

@@ -22,6 +22,12 @@ namespace ServerFinTrack.Models
 
         public string? Description { get; set; }
 
+        public DateTime CreatedAt { get; set; }
+
+        public DateTime UpdatedAt { get; set; }
+
+        public bool IsDeleted { get; set; }
+
         public User? User { get; set; }
 
         public Category? Category { get; set; }
@@ -61,18 +67,6 @@ namespace ServerFinTrack.Models
                 AccountToId = accountToId;
                 CategoryId = null;
             }
-        }
-
-        public void CopyOperation(Operation operation)
-        {
-            UserId = operation.UserId;
-            Date = operation.Date;
-            Type = operation.Type;
-            Sum = operation.Sum;
-            Category = operation.Category;
-            AccountFromId = operation.AccountFromId;
-            AccountToId = operation.AccountToId;
-            Description = operation.Description;
         }
     }
 }

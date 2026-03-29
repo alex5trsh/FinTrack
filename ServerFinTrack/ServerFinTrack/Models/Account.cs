@@ -16,6 +16,12 @@ namespace ServerFinTrack.Models
 
         public bool IsActive { get; set; }
 
+        public DateTime CreatedAt { get; set; }
+
+        public DateTime UpdatedAt { get; set; }
+
+        public bool IsDeleted { get; set; }
+
         public User? User { get; set; }
 
         public FinancialGoal? FinancialGoal { get; set; }
@@ -40,15 +46,6 @@ namespace ServerFinTrack.Models
             Type = type;
             CurrentBalance = currentBalance;
             IsActive = isActive;
-        }
-
-        public void CopyAccount(Account account)
-        {
-            UserId = account.UserId;
-            Name = account.Name;
-            Type = account.Type;
-            CurrentBalance = account.CurrentBalance;
-            IsActive = account.IsActive;
         }
     }
 }

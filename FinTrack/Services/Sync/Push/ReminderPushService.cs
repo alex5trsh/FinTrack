@@ -22,7 +22,7 @@ namespace FinTrack.Services.Sync.Push
         public async Task PushDeletedRemindersAsync()
         {
             var unsynced = _context.Reminders.Where(c => c.UserId == Session.CurrentUserId
-                && c.SyncState == SyncState.Удалено
+                && c.SyncState == SyncState.Deleted
                 && c.CategoryId == null == (c.ServerCategoryId == null)
                 && c.AccountId == null == (c.ServerAccountId == null)).ToList();
 
@@ -44,7 +44,7 @@ namespace FinTrack.Services.Sync.Push
         public async Task PushCreatedRemindersAsync()
         {
             var unsynced = _context.Reminders.Where(c => c.UserId == Session.CurrentUserId
-                && c.SyncState != SyncState.Синхронизировано
+                && c.SyncState != SyncState.Synchronized
                 && c.CategoryId == null == (c.ServerCategoryId == null)
                 && c.AccountId == null == (c.ServerAccountId == null)).ToList();
 
@@ -54,12 +54,12 @@ namespace FinTrack.Services.Sync.Push
                 {
                     switch (reminder.SyncState)
                     {
-                        case SyncState.Добавлено:
+                        case SyncState.Created:
 
                             await PushCreatedAsync(reminder);
                             break;
 
-                        case SyncState.Обновлено:
+                        case SyncState.Updated:
 
                             await PushUpdatedAsync(reminder);
                             break;
@@ -95,7 +95,7 @@ namespace FinTrack.Services.Sync.Push
                 if (serverReminder != null)
                 {
                     reminder.ServerId = serverReminder.ServerId;
-                    reminder.SyncState = SyncState.Синхронизировано;
+                    reminder.SyncState = SyncState.Synchronized;
                 }
             }
         }
@@ -118,7 +118,7 @@ namespace FinTrack.Services.Sync.Push
                 updateReminder);
             if (updateResponse.IsSuccessStatusCode)
             {
-                reminder.SyncState = SyncState.Синхронизировано;
+                reminder.SyncState = SyncState.Synchronized;
             }
         }
 

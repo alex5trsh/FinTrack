@@ -72,7 +72,7 @@ namespace FinTrack.ViewModels
         {
             using var context = new FinTrackContext();
             var categories = context.Categories.Include(c => c.ParentCategory)
-                .Where(c => c.UserId==Session.CurrentUserId && c.SyncState != SyncState.Удалено).ToList();
+                .Where(c => c.UserId==Session.CurrentUserId && c.SyncState != SyncState.Deleted).ToList();
             SortByParents(categories);            
         }
 
@@ -80,7 +80,7 @@ namespace FinTrack.ViewModels
         {
             using var context = new FinTrackContext();
             var query = context.Categories.Where(c => c.UserId==Session.CurrentUserId
-                && c.SyncState != SyncState.Удалено).Include(c => c.ParentCategory).AsQueryable();
+                && c.SyncState != SyncState.Deleted).Include(c => c.ParentCategory).AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(FindCategory))
             {

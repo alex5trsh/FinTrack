@@ -161,16 +161,16 @@ namespace FinTrack.ViewModels
                 Type = TypeOperation.Расход;
                 SetAccessControl(true);
                 NameWork = "Добавление новой операции";
-                _operation.SyncState = SyncState.Добавлено;
+                _operation.SyncState = SyncState.Created;
             }
             else
             {
                 _oldOperation = _context.Operations.First(o => o.UserId == Session.CurrentUserId && o.Id == operation.Id);
                 _operation.CopyOperation(operation);
                 SetAccessControl(false);
-                if (_operation.SyncState != SyncState.Добавлено)
+                if (_operation.SyncState != SyncState.Created)
                 {
-                    _operation.SyncState = SyncState.Обновлено;
+                    _operation.SyncState = SyncState.Updated;
                 }
                 Date = _operation.Date;
                 Type= _operation.Type;

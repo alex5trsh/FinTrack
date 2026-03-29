@@ -22,7 +22,7 @@ namespace FinTrack.Services.Sync.Push
         public async Task PushDeletedFinancialGoalsAsync()
         {
             var unsynced = _context.FinancialGoals.Where(c => c.UserId == Session.CurrentUserId
-                && c.SyncState == SyncState.Удалено
+                && c.SyncState == SyncState.Deleted
                 && (c.AccountId == 0 || c.ServerAccountId != 0)).ToList();
 
             foreach (var financialGoal in unsynced)
@@ -43,7 +43,7 @@ namespace FinTrack.Services.Sync.Push
         public async Task PushCreatedFinancialGoalsAsync()
         {
             var unsynced = _context.FinancialGoals.Where(c => c.UserId == Session.CurrentUserId
-                && c.SyncState != SyncState.Синхронизировано
+                && c.SyncState != SyncState.Synchronized
                 && (c.AccountId == 0 || c.ServerAccountId != 0)).ToList();
 
             foreach (var financialGoal in unsynced)
@@ -52,12 +52,12 @@ namespace FinTrack.Services.Sync.Push
                 {
                     switch (financialGoal.SyncState)
                     {
-                        case SyncState.Добавлено:
+                        case SyncState.Created:
 
                             await PushCreatedAsync(financialGoal);
                             break;
 
-                        case SyncState.Обновлено:
+                        case SyncState.Updated:
 
                             await PushUpdatedAsync(financialGoal);
                             break;
@@ -97,7 +97,7 @@ namespace FinTrack.Services.Sync.Push
                 if (serverFinancialGoal != null)
                 {
                     financialGoal.ServerId = serverFinancialGoal.ServerId;
-                    financialGoal.SyncState = SyncState.Синхронизировано;
+                    financialGoal.SyncState = SyncState.Synchronized;
                 }
             }
         }
@@ -125,7 +125,7 @@ namespace FinTrack.Services.Sync.Push
                 updateFinancialGoal);
             if (updateResponse.IsSuccessStatusCode)
             {
-                financialGoal.SyncState = SyncState.Синхронизировано;
+                financialGoal.SyncState = SyncState.Synchronized;
             }
         }
 

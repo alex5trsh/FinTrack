@@ -52,13 +52,13 @@ namespace FinTrack.Services.Core.Accounts
             AssignAccounts(operation);
             UpdateAccountBalance(operation, undo: true);
 
-            if (operation.SyncState == SyncState.Добавлено)
+            if (operation.SyncState == SyncState.Created)
             {
                 _context.Operations.Remove(operation);
             }
             else
             {
-                operation.SyncState = SyncState.Удалено;
+                operation.SyncState = SyncState.Deleted;
                 _context.Operations.Update(operation);
             }
 

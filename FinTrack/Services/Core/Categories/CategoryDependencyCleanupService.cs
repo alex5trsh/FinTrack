@@ -36,13 +36,13 @@ namespace FinTrack.Services.Core.Categories
                 .ToList();
             foreach (var budget in budgets)
             {
-                if (budget.SyncState == SyncState.Добавлено)
+                if (budget.SyncState == SyncState.Created)
                 {
                     _context.Budgets.Remove(budget);
                 }
                 else
                 {
-                    budget.SyncState = SyncState.Удалено;
+                    budget.SyncState = SyncState.Deleted;
                     _context.Budgets.Update(budget);
                 }
             }
@@ -64,13 +64,13 @@ namespace FinTrack.Services.Core.Categories
                 .ToList();
             foreach (var reminder in reminders)
             {
-                if (reminder.SyncState == SyncState.Добавлено)
+                if (reminder.SyncState == SyncState.Created)
                 {
                     _context.Reminders.Remove(reminder);
                 }
                 else
                 {
-                    reminder.SyncState = SyncState.Удалено;
+                    reminder.SyncState = SyncState.Deleted;
                     _context.Reminders.Update(reminder);
                 }
             }

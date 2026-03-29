@@ -35,7 +35,7 @@ namespace FinTrack.Services.Reports
                 .Include(o => o.AccountFrom)
                 .Include(o => o.AccountTo)
                 .Where(o => o.UserId == Session.CurrentUserId
-                 && o.SyncState != SyncState.Удалено);
+                 && o.SyncState != SyncState.Deleted);
 
             if (start != default)
                 query = query.Where(o => o.Date.Date >= start.Date);
@@ -83,7 +83,7 @@ namespace FinTrack.Services.Reports
                 .Include(o => o.AccountFrom)
                 .Include(o => o.AccountTo)
                 .Where(o => o.UserId == Session.CurrentUserId
-                && o.SyncState != SyncState.Удалено);
+                && o.SyncState != SyncState.Deleted);
 
             if (start != default)
                 query = query.Where(o => o.Date.Date >= start.Date);
@@ -132,7 +132,7 @@ namespace FinTrack.Services.Reports
                 .Include(b => b.Account)
                 .Include(b => b.Category)
                 .Where(b => b.UserId == Session.CurrentUserId
-                 && b.SyncState != SyncState.Удалено);
+                 && b.SyncState != SyncState.Deleted);
 
             if (start != default)
                 query = query.Where(o => o.EndOfPeriod.Date >= start.Date);
@@ -167,7 +167,7 @@ namespace FinTrack.Services.Reports
             var query = _context.FinancialGoals
                 .Include(b => b.Account)
                 .Where(b => b.UserId == Session.CurrentUserId
-                && b.SyncState != SyncState.Удалено);
+                && b.SyncState != SyncState.Deleted);
 
             if (start != default)
                 query = query.Where(o => o.DateOfEnd.Date >= start.Date);

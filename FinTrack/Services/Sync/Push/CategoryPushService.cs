@@ -22,7 +22,7 @@ namespace FinTrack.Services.Sync.Push
         public async Task PushDeletedCategoriesAsync()
         {
             var unsynced = _context.Categories.Where(c => c.UserId == Session.CurrentUserId
-                && c.SyncState == SyncState.Удалено
+                && c.SyncState == SyncState.Deleted
                 && c.ParentCategoryId == null == (c.ServerParentCategoryId == null)).ToList();
 
             foreach (var category in unsynced)
@@ -44,7 +44,7 @@ namespace FinTrack.Services.Sync.Push
         public async Task PushCreatedCategoriesAsync()
         {
             var unsynced = _context.Categories.Where(c => c.UserId == Session.CurrentUserId
-                && c.SyncState != SyncState.Синхронизировано
+                && c.SyncState != SyncState.Synchronized
                 && c.ParentCategoryId == null == (c.ServerParentCategoryId == null)).ToList();
 
             foreach (var category in unsynced)
@@ -53,12 +53,12 @@ namespace FinTrack.Services.Sync.Push
                 {
                     switch (category.SyncState)
                     {
-                        case SyncState.Добавлено:
+                        case SyncState.Created:
 
                             await PushCreatedAsync(category);
                             break;
 
-                        case SyncState.Обновлено:
+                        case SyncState.Updated:
 
                             await PushUpdatedAsync(category);
                             break;
@@ -91,7 +91,7 @@ namespace FinTrack.Services.Sync.Push
                 {
                     category.ServerId = serverCategory.ServerId;
                     category.ServerParentCategoryId = serverCategory.ServerParentCategoryId;
-                    category.SyncState = SyncState.Синхронизировано;
+                    category.SyncState = SyncState.Synchronized;
 
                     var budgets = _context.Budgets.Where(b => b.CategoryId == category.Id 
                         && b.UserId == Session.CurrentUserId);
@@ -125,7 +125,7 @@ namespace FinTrack.Services.Sync.Push
                 updateCategory);
             if (updateResponse.IsSuccessStatusCode)
             {
-                category.SyncState = SyncState.Синхронизировано;
+                category.SyncState = SyncState.Synchronized;
             }
         }
 

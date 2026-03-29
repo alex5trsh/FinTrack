@@ -22,7 +22,7 @@ namespace FinTrack.Services.Sync.Push
         public async Task PushDeletedOperationsAsync()
         {
             var unsynced = _context.Operations.Where(c => c.UserId == Session.CurrentUserId
-                && c.SyncState == SyncState.Удалено
+                && c.SyncState == SyncState.Deleted
                 && c.CategoryId == null == (c.ServerCategoryId == null)
                 && c.AccountFromId == null == (c.ServerAccountFromId == null)
                 && c.AccountToId == null == (c.ServerAccountToId == null))
@@ -48,7 +48,7 @@ namespace FinTrack.Services.Sync.Push
         public async Task PushCreatedOperationsAsync()
         {
             var unsynced = _context.Operations.Where(c => c.UserId == Session.CurrentUserId
-                && c.SyncState != SyncState.Синхронизировано
+                && c.SyncState != SyncState.Synchronized
                 && c.CategoryId == null == (c.ServerCategoryId == null)
                 && c.AccountFromId == null == (c.ServerAccountFromId == null)
                 && c.AccountToId == null == (c.ServerAccountToId == null))
@@ -62,12 +62,12 @@ namespace FinTrack.Services.Sync.Push
                 {
                     switch (operation.SyncState)
                     {
-                        case SyncState.Добавлено:
+                        case SyncState.Created:
 
                             await PushCreatedAsync(operation);
                             break;
 
-                        case SyncState.Обновлено:
+                        case SyncState.Updated:
 
                             await PushUpdatedAsync(operation);
                             break;
@@ -103,7 +103,7 @@ namespace FinTrack.Services.Sync.Push
                 if (serverOperation != null)
                 {
                     operation.ServerId = serverOperation.ServerId;
-                    operation.SyncState = SyncState.Синхронизировано;
+                    operation.SyncState = SyncState.Synchronized;
                 }
             }
         }
@@ -126,7 +126,7 @@ namespace FinTrack.Services.Sync.Push
                 updateOperation);
             if (updateResponse.IsSuccessStatusCode)
             {
-                operation.SyncState = SyncState.Синхронизировано;
+                operation.SyncState = SyncState.Synchronized;
             }
         }
 

@@ -13,10 +13,10 @@ namespace FinTrack.UI
 
             return state switch
             {
-                SyncState.Синхронизировано => "\uE73E",
-                SyncState.Обновлено => "\uE895",
-                SyncState.Добавлено => "\uE895",
-                SyncState.Удалено => "\uE895",
+                SyncState.Synchronized => "\uE73E",
+                SyncState.Updated => "\uE895",
+                SyncState.Created => "\uE895",
+                SyncState.Deleted => "\uE895",
                 _ => ""
             };
         }

@@ -61,7 +61,7 @@ namespace FinTrack.ViewModels
             if (reminder == null)
                 return;
             using var context = new FinTrackContext();
-            reminder.SyncState = SyncState.Обновлено;
+            reminder.SyncState = SyncState.Updated;
             context.Reminders.Update(reminder);
             context.SaveChanges();
             await _reminderPushService.PushCreatedRemindersAsync();

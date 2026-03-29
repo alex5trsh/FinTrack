@@ -127,15 +127,15 @@ namespace FinTrack.ViewModels
                 EndOfPeriod = DateTime.Today.AddDays(1);
                 SetAccessControl(true);
                 NameWork = "Добавление нового бюджета";
-                _budget.SyncState = SyncState.Добавлено;
+                _budget.SyncState = SyncState.Created;
             }
             else
             {
                 _oldBudget = _context.Budgets.First(o => o.Id == budget.Id && o.UserId == Session.CurrentUserId);
                 _budget.CopyBudget(budget);
-                if (_budget.SyncState != SyncState.Добавлено)
+                if (_budget.SyncState != SyncState.Created)
                 {
-                    _budget.SyncState = SyncState.Обновлено;
+                    _budget.SyncState = SyncState.Updated;
                 }
                 Category = _context.Categories.FirstOrDefault(c => c.Id == budget.CategoryId && c.UserId == Session.CurrentUserId);
                 Account = _context.Accounts.FirstOrDefault(c => c.Id == budget.AccountId && c.UserId == Session.CurrentUserId);
@@ -168,13 +168,13 @@ namespace FinTrack.ViewModels
 
             if (result == MessageBoxResult.Yes)
             {
-                if(_oldBudget.SyncState == SyncState.Добавлено)
+                if(_oldBudget.SyncState == SyncState.Created)
                 {
                     _context.Budgets.Remove(_oldBudget);
                 }
                 else
                 {
-                    _oldBudget.SyncState = SyncState.Удалено;
+                    _oldBudget.SyncState = SyncState.Deleted;
                     _context.Budgets.Update(_oldBudget);
                 }
                 

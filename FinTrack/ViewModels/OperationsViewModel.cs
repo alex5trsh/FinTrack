@@ -110,7 +110,7 @@ namespace FinTrack.ViewModels
             using var context = new FinTrackContext();
             Operations.Clear();
             var operations = context.Operations
-                .Where(c => c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Удалено)
+                .Where(c => c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Deleted)
                 .Include(c => c.Category)
                 .ThenInclude(n => n.ParentCategory)
                 .Include(b=> b.AccountFrom)
@@ -153,7 +153,7 @@ namespace FinTrack.ViewModels
         {
             using var context = new FinTrackContext();
             var query = context.Operations.Where(c => c.UserId == Session.CurrentUserId
-                && c.SyncState != SyncState.Удалено).AsQueryable();
+                && c.SyncState != SyncState.Deleted).AsQueryable();
 
             switch (SelectedTypeFilter)
             {

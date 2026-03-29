@@ -125,15 +125,15 @@ namespace FinTrack.ViewModels
                 SetAccessControl(true);
                 NameWork = "Добавление нового счета";
                 CurrentBalance = "0,00";
-                _account.SyncState = SyncState.Добавлено;
+                _account.SyncState = SyncState.Created;
             }
             else
             {
                 _oldAccount = _context.Accounts.First(c => c.Id == account.Id && c.UserId == Session.CurrentUserId);
                 _account.CopyAccount(_oldAccount);
-                if (_account.SyncState != SyncState.Добавлено)
+                if (_account.SyncState != SyncState.Created)
                 {
-                    _account.SyncState = SyncState.Обновлено;
+                    _account.SyncState = SyncState.Updated;
                 }
                 Name = _account.Name;
                 Type = _account.Type;
@@ -156,17 +156,17 @@ namespace FinTrack.ViewModels
         private async Task Delete()
         {
             var operation = _context.Operations.AnyAsync(c => (c.AccountFromId == _oldAccount.Id || c.AccountToId == _oldAccount.Id)
-            && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Удалено);
+            && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Deleted);
             if (!await operation)
             {
                 var budget = _context.Budgets.AnyAsync(c => c.AccountId == _oldAccount.Id
-                    && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Удалено);
+                    && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Deleted);
 
                 var reminder = _context.Reminders.AnyAsync(c => c.AccountId == _oldAccount.Id
-                    && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Удалено);
+                    && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Deleted);
 
                 var finanicalGoal = _context.FinancialGoals.AnyAsync(c => c.AccountId == _oldAccount.Id
-                    && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Удалено);
+                    && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Deleted);
 
                 var related = new List<string>();
 
@@ -195,13 +195,13 @@ namespace FinTrack.ViewModels
                 {
                     if (_account != null)
                     {
-                        if (_oldAccount.SyncState == SyncState.Добавлено)
+                        if (_oldAccount.SyncState == SyncState.Created)
                         {
                             _context.Accounts.Remove(_oldAccount);
                         }
                         else
                         {
-                            _oldAccount.SyncState = SyncState.Удалено;
+                            _oldAccount.SyncState = SyncState.Deleted;
                             _context.Accounts.Update(_oldAccount);
                         }
                         
@@ -227,7 +227,7 @@ namespace FinTrack.ViewModels
                 {
                     if (_account != null)
                     {
-                        _oldAccount.SyncState = SyncState.Обновлено;
+                        _oldAccount.SyncState = SyncState.Updated;
                         _oldAccount.IsActive = false;
                         _context.Accounts.Update(_oldAccount);
                         _context.SaveChanges();

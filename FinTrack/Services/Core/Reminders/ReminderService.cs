@@ -33,7 +33,7 @@ namespace FinTrack.Services.Core.Reminders
             var idCategory = category?.Id;
             var reminder = new Reminder(Session.CurrentUserId, idAccount, idCategory, type, text, date,
                     time);
-            reminder.SyncState = SyncState.Добавлено;
+            reminder.SyncState = SyncState.Created;
             _context.Reminders.Add(reminder);
             _context.SaveChanges();
 

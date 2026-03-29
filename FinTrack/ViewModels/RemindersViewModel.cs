@@ -85,7 +85,7 @@ namespace FinTrack.ViewModels
             var reminders = context.Reminders
                 .Include(r => r.Category)
                 .Include(r => r.Account)
-                .Where(c => c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Удалено) 
+                .Where(c => c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Deleted) 
                 .ToList();
 
             var sortedReminders = reminders
@@ -104,7 +104,7 @@ namespace FinTrack.ViewModels
         {
             using var context = new FinTrackContext();
             var query = context.Reminders.Where(c => c.UserId == Session.CurrentUserId
-                && c.SyncState != SyncState.Удалено).AsQueryable();
+                && c.SyncState != SyncState.Deleted).AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(FindReminder))
             {

@@ -110,15 +110,15 @@ namespace FinTrack.ViewModels
             {
                 SetAccessControl(true);
                 NameWork = "Добавление новой категории";
-                _category.SyncState = SyncState.Добавлено;
+                _category.SyncState = SyncState.Created;
             }
             else 
             {
                 _oldCategory= _context.Categories.First(o => o.Id == category.Id && o.UserId == Session.CurrentUserId);
                 _category.CopyCategory(category);
-                if(_category.SyncState != SyncState.Добавлено)
+                if(_category.SyncState != SyncState.Created)
                 {
-                    _category.SyncState = SyncState.Обновлено;
+                    _category.SyncState = SyncState.Updated;
                 }               
                 Name = _category.Name;
                 Type= _category.Type;
@@ -141,10 +141,10 @@ namespace FinTrack.ViewModels
         private async Task Delete()
         {
             var operation = _context.Operations.AnyAsync(c => c.CategoryId == _oldCategory.Id
-            && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Удалено);
+            && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Deleted);
 
             var subCategory = _context.Categories.AnyAsync(c => c.ParentCategoryId == _oldCategory.Id
-            && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Удалено);          
+            && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Deleted);          
 
             if (await operation || await subCategory)
             {
@@ -171,10 +171,10 @@ namespace FinTrack.ViewModels
 
             {
                 var budget = _context.Budgets.AnyAsync(c => c.CategoryId == _oldCategory.Id
-                    && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Удалено);
+                    && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Deleted);
 
                 var reminder = _context.Reminders.AnyAsync(c => c.CategoryId == _oldCategory.Id
-                    && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Удалено);
+                    && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Deleted);
 
                 var related = new List<string>();
 
@@ -200,13 +200,13 @@ namespace FinTrack.ViewModels
                 {
                     if (_category != null)
                     {
-                        if (_oldCategory.SyncState == SyncState.Добавлено)
+                        if (_oldCategory.SyncState == SyncState.Created)
                         {
                             _context.Categories.Remove(_oldCategory);
                         }
                         else
                         {
-                            _oldCategory.SyncState = SyncState.Удалено;
+                            _oldCategory.SyncState = SyncState.Deleted;
                             _context.Categories.Update(_oldCategory);
                         }
 

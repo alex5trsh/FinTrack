@@ -146,15 +146,15 @@ namespace FinTrack.ViewModels
                 Status = Status.В_процессе;
                 SetAccessControl(true);
                 NameWork = "Добавление новой финансовой цели";
-                _financialGoal.SyncState = SyncState.Добавлено;
+                _financialGoal.SyncState = SyncState.Created;
             }
             else
             {
                 _oldFinancialGoal = _context.FinancialGoals.First(o => o.Id == financialGoal.Id && o.UserId == Session.CurrentUserId);
                 _financialGoal.CopyFinancialGoal(financialGoal);
-                if (_financialGoal.SyncState != SyncState.Добавлено)
+                if (_financialGoal.SyncState != SyncState.Created)
                 {
-                    _financialGoal.SyncState = SyncState.Обновлено;
+                    _financialGoal.SyncState = SyncState.Updated;
                 }
                 Account = _context.Accounts.First(c => c.Id == financialGoal.AccountId && c.UserId == Session.CurrentUserId);
                 Name = _financialGoal.Name;
@@ -199,17 +199,17 @@ namespace FinTrack.ViewModels
             if (result == MessageBoxResult.Yes)
             {
                 Account.Type = TypeAccount.Дебетовый_счет;
-                if (Account.SyncState == SyncState.Синхронизировано)
+                if (Account.SyncState == SyncState.Synchronized)
                 {
-                    Account.SyncState = SyncState.Обновлено;
+                    Account.SyncState = SyncState.Updated;
                 }
-                if(_oldFinancialGoal.SyncState == SyncState.Добавлено)
+                if(_oldFinancialGoal.SyncState == SyncState.Created)
                 {
                     _context.FinancialGoals.Remove(_oldFinancialGoal);
                 }
                 else
                 {
-                    _oldFinancialGoal.SyncState = SyncState.Удалено;
+                    _oldFinancialGoal.SyncState = SyncState.Deleted;
                     _context.FinancialGoals.Update(_oldFinancialGoal);
                 }
                     
@@ -243,7 +243,7 @@ namespace FinTrack.ViewModels
                 if (_oldFinancialGoal.Name != _financialGoal.Name)
                 {
                     Account.Name = _financialGoal.Name;
-                    Account.SyncState = SyncState.Обновлено;
+                    Account.SyncState = SyncState.Updated;
                 }
                 _oldFinancialGoal.CopyFinancialGoal(_financialGoal);
                 _context.FinancialGoals.Update(_oldFinancialGoal);
@@ -271,7 +271,7 @@ namespace FinTrack.ViewModels
                     Type = TypeAccount.Финансовая_цель,
                     CurrentBalance = 0,
                     IsActive =true,
-                    SyncState = SyncState.Добавлено
+                    SyncState = SyncState.Created
                 };
                 _context.Accounts.Add(newAccount);
                 _context.SaveChanges();

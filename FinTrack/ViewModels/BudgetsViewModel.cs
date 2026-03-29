@@ -96,7 +96,7 @@ namespace FinTrack.ViewModels
             _allBudgets = context.Budgets
                 .Include(r => r.Category)
                 .Include(r => r.Account)
-                .Where(r => r.UserId == Session.CurrentUserId && r.SyncState != SyncState.Удалено)
+                .Where(r => r.UserId == Session.CurrentUserId && r.SyncState != SyncState.Deleted)
                 .ToList();
 
             var sortedBudgets = _allBudgets

@@ -166,15 +166,15 @@ namespace FinTrack.ViewModels
                 IsComplete = false;
                 SetAccessControl(true);
                 NameWork = "Добавление нового напоминания";
-                _reminder.SyncState = SyncState.Добавлено;
+                _reminder.SyncState = SyncState.Created;
             }
             else
             {
                 _oldReminder = _context.Reminders.AsNoTracking().First(o => o.UserId == Session.CurrentUserId && o.Id == reminder.Id);
                 _reminder.CopyReminder(reminder);
-                if (_oldReminder.SyncState != SyncState.Добавлено)
+                if (_oldReminder.SyncState != SyncState.Created)
                 {
-                    _oldReminder.SyncState = SyncState.Обновлено;
+                    _oldReminder.SyncState = SyncState.Updated;
                 }
                 Category = _context.Categories.FirstOrDefault(c => c.UserId == Session.CurrentUserId && c.Id == reminder.CategoryId);
                 Account = _context.Accounts.FirstOrDefault(c => c.UserId == Session.CurrentUserId && c.Id == reminder.AccountId);
@@ -211,13 +211,13 @@ namespace FinTrack.ViewModels
 
             if (result == MessageBoxResult.Yes)
             {
-                if (_oldReminder.SyncState == SyncState.Добавлено)
+                if (_oldReminder.SyncState == SyncState.Created)
                 {
                     _context.Reminders.Remove(_oldReminder);
                 }
                 else
                 {
-                    _oldReminder.SyncState = SyncState.Удалено;
+                    _oldReminder.SyncState = SyncState.Deleted;
                     _context.Reminders.Update(_oldReminder);
                 }
 

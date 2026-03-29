@@ -22,7 +22,7 @@ namespace FinTrack.Services.Sync.Push
         public async Task PushDeletedAccountsAsync()
         {
             var unsynced = _context.Accounts.Where(c => c.UserId == Session.CurrentUserId
-                && c.SyncState == SyncState.Удалено).ToList();
+                && c.SyncState == SyncState.Deleted).ToList();
 
             foreach (var account in unsynced)
             {
@@ -41,7 +41,7 @@ namespace FinTrack.Services.Sync.Push
         public async Task PushCreatedAccountsAsync()
         {
             var unsynced = _context.Accounts.Where(c => c.UserId == Session.CurrentUserId
-                && c.SyncState != SyncState.Синхронизировано).ToList();
+                && c.SyncState != SyncState.Synchronized).ToList();
 
             foreach (var account in unsynced)
             {
@@ -49,12 +49,12 @@ namespace FinTrack.Services.Sync.Push
                 {
                     switch (account.SyncState)
                     {
-                        case SyncState.Добавлено:
+                        case SyncState.Created:
 
                             await PushCreatedAsync(account);
                             break;
 
-                        case SyncState.Обновлено:
+                        case SyncState.Updated:
 
                             await PushUpdatedAsync(account);
                             break;
@@ -86,7 +86,7 @@ namespace FinTrack.Services.Sync.Push
                 if (serverAccount != null)
                 {
                     account.ServerId = serverAccount.ServerId;
-                    account.SyncState = SyncState.Синхронизировано;
+                    account.SyncState = SyncState.Synchronized;
 
                     var budgets = _context.Budgets.Where(b => b.CategoryId == account.Id
                         && b.UserId == Session.CurrentUserId);
@@ -123,7 +123,7 @@ namespace FinTrack.Services.Sync.Push
                 updateAccount);
             if (updateResponse.IsSuccessStatusCode)
             {
-                account.SyncState = SyncState.Синхронизировано;
+                account.SyncState = SyncState.Synchronized;
             }
         }
 

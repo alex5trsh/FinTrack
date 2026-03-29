@@ -22,7 +22,7 @@ namespace FinTrack.Services.Sync.Push
         public async Task PushDeletedBudgetsAsync()
         {
             var unsynced = _context.Budgets.Where(c => c.UserId == Session.CurrentUserId
-                && c.SyncState == SyncState.Удалено
+                && c.SyncState == SyncState.Deleted
                 && c.AccountId == null == (c.ServerAccountId == null)
                 && c.CategoryId == null == (c.ServerCategoryId == null)).ToList();
 
@@ -43,7 +43,7 @@ namespace FinTrack.Services.Sync.Push
         public async Task PushCreatedBudgetsAsync()
         {
             var unsynced = _context.Budgets.Where(c => c.UserId == Session.CurrentUserId
-                && c.SyncState != SyncState.Синхронизировано
+                && c.SyncState != SyncState.Synchronized
                 && c.AccountId == null == (c.ServerAccountId == null)
                 && c.CategoryId == null == (c.ServerCategoryId == null)).ToList();
 
@@ -53,12 +53,12 @@ namespace FinTrack.Services.Sync.Push
                 {
                     switch (budget.SyncState)
                     {
-                        case SyncState.Добавлено:
+                        case SyncState.Created:
 
                             await PushCreatedAsync(budget);
                             break;
 
-                        case SyncState.Обновлено:
+                        case SyncState.Updated:
 
                             await PushUpdatedAsync(budget);
                             break;
@@ -91,7 +91,7 @@ namespace FinTrack.Services.Sync.Push
                 if (serverBudget != null)
                 {
                     budget.ServerId = serverBudget.ServerId;
-                    budget.SyncState = SyncState.Синхронизировано;
+                    budget.SyncState = SyncState.Synchronized;
                 }
             }
         }
@@ -112,7 +112,7 @@ namespace FinTrack.Services.Sync.Push
                 updateBudget);
             if (updateResponse.IsSuccessStatusCode)
             {
-                budget.SyncState = SyncState.Синхронизировано;
+                budget.SyncState = SyncState.Synchronized;
             }
         }
 

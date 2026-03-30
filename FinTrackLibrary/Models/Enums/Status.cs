@@ -1,14 +1,20 @@
 ﻿
+using System.ComponentModel.DataAnnotations;
+
 namespace FinTrackLibrary.Models.Enums
 {
     public enum Status
     {
-        Достигнуто,
+        [Display(Name = "Достигнуто")]
+        Achieved,
 
-        В_процессе,
+        [Display(Name = "В процессе")]
+        InProcess,
 
-        Приостановлено,
+        [Display(Name = "Приостановлено")]
+        Paused,
 
-        Отменено
+        [Display(Name = "Отменено")]
+        Canceled
     }
 }

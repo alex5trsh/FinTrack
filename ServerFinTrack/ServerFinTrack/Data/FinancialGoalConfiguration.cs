@@ -14,8 +14,8 @@ namespace ServerFinTrack.Data
 
                 table.HasCheckConstraint("CK_FinancialGoals_Sum", "Sum > 0");
 
-                table.HasCheckConstraint("CK_FinancialGoals_Status", "Status IN (N'В_процессе'," +
-                    " N'Достигнуто', N'Отменено', N'Приостановлено')");
+                table.HasCheckConstraint("CK_FinancialGoals_Status", "Status IN ('InProcess'," +
+                    " 'Achieved', 'Canceled', 'Paused')");
             });
 
             builder.HasKey(u => u.Id);

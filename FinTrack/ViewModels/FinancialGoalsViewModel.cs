@@ -95,11 +95,11 @@ namespace FinTrack.ViewModels
             var sortedFinancialGoals= financialGoals
                 .OrderBy(r =>
                 {
-                    if (r.Status == Status.В_процессе)
+                    if (r.Status == Status.InProcess)
                         return 0;
-                    if (r.Status == Status.Приостановлено)
+                    if (r.Status == Status.Paused)
                         return 1;
-                    if (r.Status == Status.Отменено)
+                    if (r.Status == Status.Canceled)
                         return 2;
                     return 3;
                 })
@@ -126,16 +126,16 @@ namespace FinTrack.ViewModels
             switch (SelectedStatusFilter)
             {
                 case "Achieved":
-                    query = query.Where(c => c.Status == Status.Достигнуто);
+                    query = query.Where(c => c.Status == Status.Achieved);
                     break;
                 case "InProccess":
-                    query = query.Where(c => c.Status == Status.В_процессе);
+                    query = query.Where(c => c.Status == Status.InProcess);
                     break;
                 case "Paused":
-                    query = query.Where(c => c.Status == Status.Приостановлено);
+                    query = query.Where(c => c.Status == Status.Paused);
                     break;
                 case "Cancelled":
-                    query = query.Where(c => c.Status == Status.Отменено);
+                    query = query.Where(c => c.Status == Status.Canceled);
                     break;
             }
 
@@ -168,7 +168,7 @@ namespace FinTrack.ViewModels
                 .ToList();
 
             var sortedFinancialGoals = filteredFinancialGoals
-                .OrderByDescending(r => r.Status == Status.В_процессе)
+                .OrderByDescending(r => r.Status == Status.InProcess)
                 .ThenByDescending(r => r.Sum)
                 .ToList();
 

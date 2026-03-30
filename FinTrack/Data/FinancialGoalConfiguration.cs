@@ -19,8 +19,8 @@ namespace FinTrack.Data
 
                 table.HasCheckConstraint("CK_FinancialGoals_Sum", "Sum >0");
 
-                table.HasCheckConstraint("CK_FinancialGoals_Status", "Status IN ('В_процессе'," +
-                    " 'Достигнуто', 'Отменено', 'Приостановлено')");
+                table.HasCheckConstraint("CK_FinancialGoals_Status", "Status IN ('InProcess'," +
+                    " 'Achieved', 'Canceled', 'Paused')");
 
                 table.HasCheckConstraint("CK_FinancialGoals_SyncState", "SyncState IN ('Synchronized'," +
                     " 'Created', 'Updated', 'Deleted')");

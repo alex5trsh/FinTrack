@@ -191,7 +191,7 @@ namespace FinTrack.ViewModels
             SelectedStartDate = Session.CurrentUserDateOfRegistration.Date;
             SelectedEndDate = DateTime.Today;
             SelectedDetaile = Details[1];
-            SelectedStatus = Status.В_процессе;
+            SelectedStatus = Status.InProcess;
         }
 
         private void AddActiveFilter()

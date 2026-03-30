@@ -143,7 +143,7 @@ namespace FinTrack.ViewModels
             {
                 DateOfStart = DateTime.Today;
                 DateOfEnd = DateTime.Today.AddDays(1);
-                Status = Status.В_процессе;
+                Status = Status.InProcess;
                 SetAccessControl(true);
                 NameWork = "Добавление новой финансовой цели";
                 _financialGoal.SyncState = SyncState.Created;
@@ -172,7 +172,7 @@ namespace FinTrack.ViewModels
 
         public void OnWindowClosing()
         {
-            if(_financialGoal.Status == Status.Достигнуто)
+            if(_financialGoal.Status == Status.Achieved)
             {
                 GoalUpdated?.Invoke();
             }
@@ -327,20 +327,20 @@ namespace FinTrack.ViewModels
             {
                 switch (Status)
                 {
-                    case (Status.Достигнуто):
+                    case (Status.Achieved):
                         IsVisibleDeleteButton = true;
                         IsVisibleEditButton = false;
                         break;
 
-                    case (Status.В_процессе):
+                    case (Status.InProcess):
                         IsVisibleDeleteButton = false;
                         IsVisibleEditButton = true;
                         break;
-                    case (Status.Приостановлено):
+                    case (Status.Paused):
                         IsVisibleDeleteButton = false;
                         IsVisibleEditButton = true;
                         break;
-                    case (Status.Отменено):
+                    case (Status.Canceled):
                         IsVisibleDeleteButton = true;
                         IsVisibleEditButton = true;
                         break;
@@ -357,7 +357,7 @@ namespace FinTrack.ViewModels
         private async Task CheckFinancialGoalAchieved()
         {
 
-            if (Account.CurrentBalance >= _oldFinancialGoal.Sum && _oldFinancialGoal.Status != Status.Достигнуто)
+            if (Account.CurrentBalance >= _oldFinancialGoal.Sum && _oldFinancialGoal.Status != Status.Achieved)
             {
                 string messageBoxText = "Ваша цель достигнута, подтвердите достижение цели.";
                 string caption = "Word Processor";
@@ -369,8 +369,8 @@ namespace FinTrack.ViewModels
 
                 if (result == MessageBoxResult.OK)
                 {
-                    _oldFinancialGoal.Status = Status.Достигнуто;
-                    Status = Status.Достигнуто;
+                    _oldFinancialGoal.Status = Status.Achieved;
+                    Status = Status.Achieved;
                     _context.FinancialGoals.Update(_oldFinancialGoal);
                     _context.SaveChanges();
                     await _financialGoalPushService.PushCreatedFinancialGoalsAsync();
@@ -382,14 +382,14 @@ namespace FinTrack.ViewModels
         {
             Statuses.Clear();
             bool includeFinancialGoal = true;
-            if (_oldFinancialGoal != null && _oldFinancialGoal.Status != Status.Достигнуто)
+            if (_oldFinancialGoal != null && _oldFinancialGoal.Status != Status.Achieved)
             {
                 includeFinancialGoal = false;
             }
 
             foreach (var status in Enum.GetValues(typeof(Status)).Cast<Status>())
             {
-                if (!includeFinancialGoal && status == Status.Достигнуто)
+                if (!includeFinancialGoal && status == Status.Achieved)
                     continue;
                 Statuses.Add(status);
             }

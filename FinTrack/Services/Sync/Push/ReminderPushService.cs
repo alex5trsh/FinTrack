@@ -86,7 +86,9 @@ namespace FinTrack.Services.Sync.Push
                 Text = reminder.Text,
                 Date = reminder.Date,
                 Time = reminder.Time,
-                IsComplete = reminder.IsComplete
+                IsComplete = reminder.IsComplete,
+                CreatedAt = reminder.CreatedAt,
+                UpdatedAt = reminder.UpdatedAt
             };
             var createResponse = await _client.PostAsJsonAsync("api/reminder", createReminder);
             if (createResponse.IsSuccessStatusCode)
@@ -112,7 +114,9 @@ namespace FinTrack.Services.Sync.Push
                 Text = reminder.Text,
                 Date = reminder.Date,
                 Time = reminder.Time,
-                IsComplete = reminder.IsComplete
+                IsComplete = reminder.IsComplete,
+                CreatedAt = reminder.CreatedAt,
+                UpdatedAt = reminder.UpdatedAt
             };
             var updateResponse = await _client.PutAsJsonAsync($"api/reminder/{reminder.ServerId}",
                 updateReminder);

@@ -88,7 +88,9 @@ namespace FinTrack.Services.Sync.Push
                 DateOfEnd = financialGoal.DateOfEnd,
                 Sum = financialGoal.Sum,
                 Status = financialGoal.Status,
-                Description = financialGoal.Description
+                Description = financialGoal.Description,
+                CreatedAt = financialGoal.CreatedAt,
+                UpdatedAt = financialGoal.UpdatedAt
             };
             var createResponse = await _client.PostAsJsonAsync("api/financialGoal", createFinancialGoal);
             if (createResponse.IsSuccessStatusCode)
@@ -119,7 +121,9 @@ namespace FinTrack.Services.Sync.Push
                 DateOfEnd = financialGoal.DateOfEnd,
                 Sum = financialGoal.Sum,
                 Status = financialGoal.Status,
-                Description = financialGoal.Description
+                Description = financialGoal.Description,
+                CreatedAt = financialGoal.CreatedAt,
+                UpdatedAt = financialGoal.UpdatedAt
             };
             var updateResponse = await _client.PutAsJsonAsync($"api/financialGoal/{financialGoal.ServerId}",
                 updateFinancialGoal);

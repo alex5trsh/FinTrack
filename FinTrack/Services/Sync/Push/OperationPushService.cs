@@ -94,7 +94,9 @@ namespace FinTrack.Services.Sync.Push
                 Sum = operation.Sum,
                 ServerAccountFromId = operation.ServerAccountFromId,
                 ServerAccountToId = operation.ServerAccountToId,
-                Description = operation.Description
+                Description = operation.Description,
+                CreatedAt = operation.CreatedAt,
+                UpdatedAt = operation.UpdatedAt
             };
             var createResponse = await _client.PostAsJsonAsync("api/operation", createOperation);
             if (createResponse.IsSuccessStatusCode)
@@ -120,7 +122,9 @@ namespace FinTrack.Services.Sync.Push
                 Sum = operation.Sum,
                 ServerAccountFromId = operation.ServerAccountFromId,
                 ServerAccountToId = operation.ServerAccountToId,
-                Description = operation.Description
+                Description = operation.Description,
+                CreatedAt = operation.CreatedAt,
+                UpdatedAt = operation.UpdatedAt
             };
             var updateResponse = await _client.PutAsJsonAsync($"api/operation/{operation.ServerId}",
                 updateOperation);

@@ -77,7 +77,9 @@ namespace FinTrack.Services.Sync.Push
                 Name = account.Name,
                 Type = account.Type,
                 CurrentBalance = account.CurrentBalance,
-                IsActive = account.IsActive
+                IsActive = account.IsActive,
+                CreatedAt = account.CreatedAt,
+                UpdatedAt = account.UpdatedAt
             };
             var createResponse = await _client.PostAsJsonAsync("api/account", createAccount);
             if (createResponse.IsSuccessStatusCode)
@@ -117,7 +119,9 @@ namespace FinTrack.Services.Sync.Push
                 Name = account.Name,
                 Type = account.Type,
                 CurrentBalance = account.CurrentBalance,
-                IsActive = account.IsActive
+                IsActive = account.IsActive,
+                CreatedAt = account.CreatedAt,
+                UpdatedAt = account.UpdatedAt
             };
             var updateResponse = await _client.PutAsJsonAsync($"api/account/{account.ServerId}",
                 updateAccount);

@@ -81,7 +81,9 @@ namespace FinTrack.Services.Sync.Push
                 ServerUserId = category.ServerUserId,
                 ServerParentCategoryId = category.ServerParentCategoryId,
                 Name = category.Name,
-                Type = category.Type
+                Type = category.Type,
+                CreatedAt = category.CreatedAt,
+                UpdatedAt = category.UpdatedAt
             };
             var createResponse = await _client.PostAsJsonAsync("api/category", createCategory);
             if (createResponse.IsSuccessStatusCode)
@@ -119,7 +121,9 @@ namespace FinTrack.Services.Sync.Push
                 ServerUserId = category.ServerUserId,
                 ServerParentCategoryId = category.ServerParentCategoryId,
                 Name = category.Name,
-                Type = category.Type
+                Type = category.Type,
+                CreatedAt = category.CreatedAt,
+                UpdatedAt = category.UpdatedAt
             };
             var updateResponse = await _client.PutAsJsonAsync($"api/category/{category.ServerId}",
                 updateCategory);

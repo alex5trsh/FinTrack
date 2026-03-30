@@ -82,7 +82,9 @@ namespace FinTrack.Services.Sync.Push
                 ServerAccountId = budget.ServerAccountId,
                 StartOfPeriod = budget.StartOfPeriod,
                 EndOfPeriod = budget.EndOfPeriod,
-                LimitAmount = budget.LimitAmount
+                LimitAmount = budget.LimitAmount,
+                CreatedAt = budget.CreatedAt,
+                UpdatedAt = budget.UpdatedAt
             };
             var createResponse = await _client.PostAsJsonAsync("api/budget", createBudget);
             if (createResponse.IsSuccessStatusCode)
@@ -106,7 +108,9 @@ namespace FinTrack.Services.Sync.Push
                 ServerAccountId = budget.ServerAccountId,
                 StartOfPeriod = budget.StartOfPeriod,
                 EndOfPeriod = budget.EndOfPeriod,
-                LimitAmount = budget.LimitAmount
+                LimitAmount = budget.LimitAmount,
+                CreatedAt = budget.CreatedAt,
+                UpdatedAt = budget.UpdatedAt
             };
             var updateResponse = await _client.PutAsJsonAsync($"api/budget/{budget.ServerId}",
                 updateBudget);

@@ -1,5 +1,7 @@
 ﻿using FinTrack.Data;
 using FinTrack.Services.Infrastructure;
+using FinTrack.Services.Sync.Pull;
+using FinTrack.Services.Sync.Push;
 
 
 namespace FinTrack.Services.Sync
@@ -8,27 +10,15 @@ namespace FinTrack.Services.Sync
     {
         private readonly FinTrackContext _context;
 
-        private readonly AccountSyncService _accountSyncService;
+        private readonly PushService _pushService;
 
-        private readonly CategorySyncService _categorySyncService;
-
-        private readonly OperationSyncService _operationSyncService;
-
-        private readonly FinancialGoalSyncService _financialGoalSyncService;
-
-        private readonly BudgetSyncService _budgetSyncService;
-
-        private readonly ReminderSyncService _reminderSyncService;
+        private readonly PullService _pullService;
 
         public SyncService(FinTrackContext context)
         {
             _context = context;
-            _accountSyncService = new AccountSyncService(_context);
-            _categorySyncService = new CategorySyncService(_context);
-            _operationSyncService = new OperationSyncService(_context);
-            _financialGoalSyncService = new FinancialGoalSyncService(_context);
-            _budgetSyncService = new BudgetSyncService(_context);
-            _reminderSyncService = new ReminderSyncService(_context);
+            _pushService = new PushService(_context);
+            _pullService = new PullService(_context);
         }
 
         public async Task SyncAll()
@@ -38,28 +28,10 @@ namespace FinTrack.Services.Sync
                 return;
             }
 
-            await SyncDeleted();
-            await SyncCreated();
-        }  
-        
-        private async Task SyncDeleted()
-        {            
-            await _reminderSyncService.SyncDeletedRemindersAsync();
-            await _budgetSyncService.SyncDeletedBudgetsAsync();
-            await _financialGoalSyncService.SyncDeletedFinancialGoalsAsync();
-            await _operationSyncService.SyncDeletedOperationsAsync();
-            await _categorySyncService.SyncDeletedCategoriesAsync();
-            await _accountSyncService.SyncDeletedAccountsAsync();
-        }
+            await _pushService.PushDeleted();
+            await _pushService.PushCreated();
 
-        private async Task SyncCreated()
-        {
-            await _accountSyncService.SyncCreatedAccountsAsync();
-            await _categorySyncService.SyncCreatedCategoriesAsync();
-            await _operationSyncService.SyncCreatedOperationsAsync();
-            await _financialGoalSyncService.SyncCreatedFinancialGoalsAsync();
-            await _budgetSyncService.SyncCreatedBudgetsAsync();
-            await _reminderSyncService.SyncCreatedRemindersAsync();
-        }
+            await _pullService.PullAll();
+        }          
     }
 }

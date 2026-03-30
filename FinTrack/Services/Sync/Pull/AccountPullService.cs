@@ -1,0 +1,119 @@
+﻿using FinTrack.Data;
+using FinTrack.Models;
+using FinTrack.Models.Enums;
+using FinTrackLibrary.DTO;
+using Microsoft.EntityFrameworkCore;
+using System.Net.Http;
+using System.Net.Http.Json;
+
+namespace FinTrack.Services.Sync.Pull
+{
+    public class AccountPullService
+    {
+        private readonly FinTrackContext _context;
+
+        private readonly HttpClient _client;
+
+        public AccountPullService(FinTrackContext context)
+        {
+            _context = context;
+            _client = App.HttpClient;
+        }
+
+        public async Task<AccountPullDTO> GetAccountsAsync()
+        {
+            var response = await _client.GetAsync($"api/account/{Session.CurrentServerUserId}" +
+                $"?lastSync={Session.LastSync:o}");
+
+            if (!response.IsSuccessStatusCode)
+                return null;
+
+            return await response.Content.ReadFromJsonAsync<AccountPullDTO>();            
+        }
+
+        public async Task PullDeletedAccountsAsync(List<int> accountIds)
+        {
+            if (accountIds.Count == 0)
+                return;
+
+            foreach (var id in accountIds)
+            {
+                var local = await _context.Accounts
+                    .FirstOrDefaultAsync(a => a.ServerId == id 
+                    && a.UserId == Session.CurrentUserId);
+
+                if (local != null)
+                {
+                    _context.Accounts.Remove(local);
+                }
+            }
+
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<Dictionary<int, int>> PullCreatedAccountsAsync(List<AccountDTO> accounts)
+        {
+            if (accounts.Count == 0)
+                return null;
+
+            foreach (var server in accounts)
+            {
+                var local = await _context.Accounts.FirstOrDefaultAsync(c => c.ServerId == server.ServerId
+                    && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Deleted);
+
+                if (local != null)
+                {
+                    if (local.SyncState == SyncState.Synchronized || server.UpdatedAt > local.UpdatedAt)
+                    {
+                        local.UpdateAccount(server.Name, server.Type, server.CurrentBalance, server.IsActive,
+                            server.UpdatedAt);
+                    }
+                }
+                else
+                {
+                    var newAccount = new Account(server.ServerId, Session.CurrentUserId, server.ServerUserId,
+                        server.Name, server.Type, server.CurrentBalance, server.IsActive, SyncState.Synchronized,
+                        server.CreatedAt, server.UpdatedAt);
+
+                    _context.Accounts.Add(newAccount);
+                }
+            }
+
+            await _context.SaveChangesAsync();
+
+            return await _context.Accounts.Where(c => c.UserId == Session.CurrentUserId 
+                && c.ServerId != null
+                && c.SyncState != SyncState.Deleted)
+                .ToDictionaryAsync(c => c.ServerId.Value, c => c.Id);
+        }
+
+        public async Task<Dictionary<int, int>> PullInitialAccountsAsync()
+        {
+            var response = await _client.GetAsync($"api/account/{Session.CurrentServerUserId}/initial");
+
+            if (!response.IsSuccessStatusCode)
+                return null;
+
+            var accounts = await response.Content.ReadFromJsonAsync<List<AccountDTO>>();
+
+            if (accounts.Count == 0)
+                return null;
+
+            foreach (var server in accounts)
+            {
+                var local = new Account(server.ServerId,Session.CurrentUserId,server.ServerUserId, server.Name, 
+                    server.Type, server.CurrentBalance, server.IsActive, SyncState.Synchronized, server.CreatedAt,
+                    server.UpdatedAt);
+
+                _context.Accounts.Add(local);
+            }
+
+            await _context.SaveChangesAsync();
+
+            return await _context.Accounts.Where(c => c.UserId == Session.CurrentUserId 
+                && c.ServerId != null
+                && c.SyncState != SyncState.Deleted)
+                .ToDictionaryAsync(c => c.ServerId.Value, c => c.Id);
+        }
+    }
+}

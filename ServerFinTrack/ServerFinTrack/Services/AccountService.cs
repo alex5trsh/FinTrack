@@ -17,7 +17,8 @@ namespace ServerFinTrack.Services
 
         public async Task<List<AccountDTO>> GetAsync(int userId)
         {
-            return await _context.Accounts.Where(a => a.UserId == userId)
+            return await _context.Accounts.Where(a => a.UserId == userId
+            && !a.IsDeleted)
                 .Select(a => new AccountDTO
                 {
                     ServerId = a.Id,
@@ -28,6 +29,32 @@ namespace ServerFinTrack.Services
                     IsActive = a.IsActive,
                 })
                 .ToListAsync();
+        }
+
+        public async Task<AccountPullDTO> GetAsync(int userId, DateTime lastSync)
+        {
+            var accounts = new AccountPullDTO();
+            accounts.UpdatedAccounts = await _context.Accounts.Where(a => a.UserId == userId
+                && a.UpdatedAt > lastSync && !a.IsDeleted)
+                .Select(a => new AccountDTO
+                {
+                    ServerId = a.Id,
+                    ServerUserId = a.UserId,
+                    Name = a.Name,
+                    Type = a.Type,
+                    CurrentBalance = a.CurrentBalance,
+                    IsActive = a.IsActive,
+                    UpdatedAt = a.UpdatedAt,
+                    CreatedAt = a.CreatedAt
+                })
+                .ToListAsync();
+
+            accounts.DeletedAccountIds = await _context.Accounts.Where(a => a.UserId == userId
+                && a.UpdatedAt > lastSync && a.IsDeleted)
+                .Select(a => a.Id)
+                .ToListAsync();
+
+            return accounts;
         }
 
         public async Task<AccountDTO> CreateAsync(AccountDTO dto)

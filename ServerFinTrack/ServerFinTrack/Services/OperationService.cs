@@ -20,7 +20,8 @@ namespace ServerFinTrack.Services
 
         public async Task<List<OperationDTO>> GetAsync(int userId)
         {
-            return await _context.Operations.Where(a => a.UserId == userId)
+            return await _context.Operations.Where(a => a.UserId == userId
+                && !a.IsDeleted)
                 .Select(a => new OperationDTO
                 {
                     ServerId = a.Id,
@@ -34,6 +35,35 @@ namespace ServerFinTrack.Services
                     Description = a.Description
                 })
                 .ToListAsync();
+        }
+
+        public async Task<OperationPullDTO> GetAsync(int userId, DateTime lastSync)
+        {
+            var operations = new OperationPullDTO();
+            operations.UpdatedOperations = await _context.Operations.Where(a => a.UserId == userId
+                && a.UpdatedAt > lastSync && !a.IsDeleted)
+                .Select(a => new OperationDTO
+                {
+                    ServerId = a.Id,
+                    ServerUserId = a.UserId,
+                    Date = a.Date,
+                    Type = a.Type,
+                    ServerCategoryId = a.CategoryId,
+                    Sum = a.Sum,
+                    ServerAccountFromId = a.AccountFromId,
+                    ServerAccountToId = a.AccountToId,
+                    Description = a.Description,
+                    UpdatedAt = a.UpdatedAt,
+                    CreatedAt = a.CreatedAt
+                })
+                .ToListAsync();
+
+            operations.DeletedOperationIds = await _context.Operations.Where(a => a.UserId == userId
+                && a.UpdatedAt > lastSync && a.IsDeleted)
+                .Select(a => a.Id)
+                .ToListAsync();
+
+            return operations;
         }
 
         public async Task<OperationDTO> CreateAsync(OperationDTO dto)

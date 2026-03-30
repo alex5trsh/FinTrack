@@ -17,7 +17,8 @@ namespace ServerFinTrack.Services
 
         public async Task<List<FinancialGoalDTO>> GetAsync(int userId)
         {
-            return await _context.FinancialGoals.Where(a => a.UserId == userId)
+            return await _context.FinancialGoals.Where(a => a.UserId == userId
+                && !a.IsDeleted)
                 .Select(a => new FinancialGoalDTO
                 {
                     ServerId = a.Id,
@@ -31,6 +32,35 @@ namespace ServerFinTrack.Services
                     Description = a.Description
                 })
                 .ToListAsync();
+        }
+
+        public async Task<FinancialGoalPullDTO> GetAsync(int userId, DateTime lastSync)
+        {
+            var financialGoals = new FinancialGoalPullDTO();
+            financialGoals.UpdatedFinancialGoals = await _context.FinancialGoals.Where(a => a.UserId == userId
+                && a.UpdatedAt > lastSync && !a.IsDeleted)
+                .Select(a => new FinancialGoalDTO
+                {
+                    ServerId = a.Id,
+                    ServerUserId = a.UserId,
+                    ServerAccountId = a.AccountId,
+                    Name = a.Name,
+                    DateOfStart = a.DateOfStart,
+                    DateOfEnd = a.DateOfEnd,
+                    Sum = a.Sum,
+                    Status = a.Status,
+                    Description = a.Description,
+                    UpdatedAt = a.UpdatedAt,
+                    CreatedAt = a.CreatedAt
+                })
+                .ToListAsync();
+
+            financialGoals.DeletedFinancialGoalIds = await _context.FinancialGoals.Where(a => a.UserId == userId
+                && a.UpdatedAt > lastSync && a.IsDeleted)
+                .Select(a => a.Id)
+                .ToListAsync();
+
+            return financialGoals;
         }
 
         public async Task<FinancialGoalDTO> CreateAsync(FinancialGoalDTO dto)

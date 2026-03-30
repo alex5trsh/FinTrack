@@ -16,7 +16,8 @@ namespace ServerFinTrack.Services
 
         public async Task<List<BudgetDTO>> GetAsync(int userId)
         {
-            return await _context.Budgets.Where(a => a.UserId == userId)
+            return await _context.Budgets.Where(a => a.UserId == userId
+                && !a.IsDeleted)
                 .Select(a => new BudgetDTO
                 {
                     ServerId = a.Id,
@@ -28,6 +29,33 @@ namespace ServerFinTrack.Services
                     LimitAmount = a.LimitAmount
                 })
                 .ToListAsync();
+        }
+
+        public async Task<BudgetPullDTO> GetAsync(int userId, DateTime lastSync)
+        {
+            var budgets = new BudgetPullDTO();
+            budgets.UpdatedBudgets = await _context.Budgets.Where(a => a.UserId == userId
+                && a.UpdatedAt > lastSync && !a.IsDeleted)
+                .Select(a => new BudgetDTO
+                {
+                    ServerId = a.Id,
+                    ServerUserId = a.UserId,
+                    ServerCategoryId = a.CategoryId,
+                    ServerAccountId = a.AccountId,
+                    StartOfPeriod = a.StartOfPeriod,
+                    EndOfPeriod = a.EndOfPeriod,
+                    LimitAmount = a.LimitAmount,
+                    UpdatedAt = a.UpdatedAt,
+                    CreatedAt = a.CreatedAt
+                })
+                .ToListAsync();
+
+            budgets.DeletedBudgetIds = await _context.Budgets.Where(a => a.UserId == userId
+                && a.UpdatedAt > lastSync && a.IsDeleted)
+                .Select(a => a.Id)
+                .ToListAsync();
+
+            return budgets;
         }
 
         public async Task<BudgetDTO> CreateAsync(BudgetDTO dto)

@@ -20,7 +20,8 @@ namespace ServerFinTrack.Services
 
         public async Task<List<CategoryDTO>> GetAsync(int userId)
         {
-            return await _context.Categories.Where(a => a.UserId == userId)
+            return await _context.Categories.Where(a => a.UserId == userId
+                && !a.IsDeleted)
                 .Select(a => new CategoryDTO
                 {
                     ServerId = a.Id,
@@ -30,6 +31,31 @@ namespace ServerFinTrack.Services
                     Type = a.Type
                 })
                 .ToListAsync();
+        }
+
+        public async Task<CategoryPullDTO> GetAsync(int userId, DateTime lastSync)
+        {
+            var categories = new CategoryPullDTO();
+            categories.UpdatedCategories = await _context.Categories.Where(a => a.UserId == userId
+                && a.UpdatedAt > lastSync && !a.IsDeleted)
+                .Select(a => new CategoryDTO
+                {
+                    ServerId = a.Id,
+                    ServerUserId = a.UserId,
+                    Name = a.Name,
+                    ServerParentCategoryId = a.ParentCategoryId,
+                    Type = a.Type,
+                    UpdatedAt = a.UpdatedAt,
+                    CreatedAt = a.CreatedAt
+                })
+                .ToListAsync();
+
+            categories.DeletedCategoryIds = await _context.Categories.Where(a => a.UserId == userId
+                && a.UpdatedAt > lastSync && a.IsDeleted)
+                .Select(a => a.Id)
+                .ToListAsync();
+
+            return categories;
         }
 
         public async Task<CategoryDTO> CreateAsync(CategoryDTO dto)

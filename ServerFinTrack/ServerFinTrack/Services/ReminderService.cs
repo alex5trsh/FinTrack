@@ -17,7 +17,28 @@ namespace ServerFinTrack.Services
 
         public async Task<List<ReminderDTO>> GetAsync(int userId)
         {
-            return await _context.Reminders.Where(a => a.UserId == userId)
+            return await _context.Reminders.Where(a => a.UserId == userId
+                && !a.IsDeleted)
+                .Select(a => new ReminderDTO
+                {
+                    ServerId = a.Id,
+                    ServerUserId = a.UserId,
+                    ServerAccountId = a.AccountId,
+                    ServerCategoryId = a.CategoryId,
+                    Type = a.Type,
+                    Text = a.Text,
+                    Date = a.Date,
+                    Time = a.Time,
+                    IsComplete = a.IsComplete
+                })
+                .ToListAsync();
+        }
+
+        public async Task<ReminderPullDTO> GetAsync(int userId, DateTime lastSync)
+        {
+            var reminders = new ReminderPullDTO();
+            reminders.UpdatedReminders = await _context.Reminders.Where(a => a.UserId == userId
+                && a.UpdatedAt > lastSync && !a.IsDeleted)
                 .Select(a => new ReminderDTO
                 {
                     ServerId = a.Id,
@@ -29,8 +50,17 @@ namespace ServerFinTrack.Services
                     Date = a.Date,
                     Time = a.Time,
                     IsComplete = a.IsComplete,
+                    UpdatedAt = a.UpdatedAt,
+                    CreatedAt = a.CreatedAt
                 })
                 .ToListAsync();
+
+            reminders.DeletedReminderIds = await _context.Reminders.Where(a => a.UserId == userId
+                && a.UpdatedAt > lastSync && a.IsDeleted)
+                .Select(a => a.Id)
+                .ToListAsync();
+
+            return reminders;
         }
 
         public async Task<ReminderDTO> CreateAsync(ReminderDTO dto)

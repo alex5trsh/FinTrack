@@ -26,5 +26,9 @@ namespace FinTrackLibrary.DTO
         public TimeSpan Time { get; set; }
 
         public bool IsComplete { get; set; }
+
+        public DateTime CreatedAt { get; set; }
+
+        public DateTime UpdatedAt { get; set; }
     }
 }

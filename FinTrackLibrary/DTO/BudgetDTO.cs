@@ -21,5 +21,9 @@ namespace FinTrackLibrary.DTO
         public DateTime EndOfPeriod { get; set; }
 
         public decimal LimitAmount { get; set; }
+
+        public DateTime CreatedAt { get; set; }
+
+        public DateTime UpdatedAt { get; set; }
     }
 }

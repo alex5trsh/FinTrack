@@ -1,5 +1,6 @@
 ﻿using FinTrack.Models.Enums;
 using FinTrackLibrary.Models.Enums;
+using Microsoft.Identity.Client;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace FinTrack.Models
@@ -34,7 +35,10 @@ namespace FinTrack.Models
 
         public SyncState SyncState { get; set; }
 
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
         public DateTime UpdatedAt { get; set; }
+
         [NotMapped]
         public string FullName
         {
@@ -70,7 +74,29 @@ namespace FinTrack.Models
             Text = text;
             Date = date;
             Time = time;
+            SyncState = SyncState.Created;
+            UpdatedAt = DateTime.UtcNow;
+        }
 
+        public Reminder(int? serverId, int userId, int serverUserId, int? accountId, int? serverAccountId,
+            int? categoryId, int? serverCategoryId, TypeReminder type, string text, DateTime date, TimeSpan time,
+            bool isComplete, SyncState syncState, DateTime createdAt, DateTime updatedAt)
+        {
+            ServerId = serverId;
+            UserId = userId;
+            ServerUserId = serverUserId;
+            AccountId = accountId;
+            ServerAccountId = serverAccountId;
+            CategoryId = categoryId;
+            ServerCategoryId = serverCategoryId;
+            Type = type;
+            Text = text;
+            Date = date;
+            Time = time;
+            IsComplete = isComplete;
+            SyncState = syncState;
+            CreatedAt = createdAt;
+            UpdatedAt = updatedAt;
         }
 
         public void CopyReminder(Reminder reminder)
@@ -84,6 +110,22 @@ namespace FinTrack.Models
             Time = reminder.Time;
             IsComplete= reminder.IsComplete;
             SyncState = reminder.SyncState;
+            CreatedAt = reminder.CreatedAt;
+        }       
+
+        public void UpdateReminder( int? accountId, int? serverAccountId, int? categoryId, int? serverCategoryId, 
+            TypeReminder type, string text, DateTime date, TimeSpan time, bool isComplete,DateTime updatedAt)
+        {
+            AccountId = accountId;
+            ServerAccountId = serverAccountId;
+            CategoryId = categoryId;
+            ServerCategoryId = serverCategoryId;
+            Type = type;
+            Text = text;
+            Date = date;
+            Time = time;
+            IsComplete = isComplete;
+            UpdatedAt = updatedAt;
         }
 
     }

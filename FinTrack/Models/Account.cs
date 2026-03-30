@@ -1,5 +1,6 @@
 ﻿using FinTrack.Models.Enums;
 using FinTrackLibrary.Models.Enums;
+using Microsoft.Identity.Client;
 
 namespace FinTrack.Models
 {
@@ -23,7 +24,10 @@ namespace FinTrack.Models
 
         public SyncState SyncState { get; set; }
 
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
         public DateTime UpdatedAt { get; set; }
+
         public User? User { get; set; }
 
         public FinancialGoal? FinancialGoal { get; set; }
@@ -40,13 +44,20 @@ namespace FinTrack.Models
         {
         }
 
-        public Account(int userId, string name, TypeAccount type, decimal currentBalance)
+        public Account(int? serverId, int userId, int serverUserId, string name,TypeAccount type, 
+            decimal currentBalance, bool isActive, SyncState syncState, DateTime createdAt, 
+            DateTime updatedAt)
         {
+            ServerId = serverId;
             UserId = userId;
+            ServerUserId = serverUserId;
             Name = name;
             Type = type;
             CurrentBalance = currentBalance;
-            IsActive = true;
+            IsActive = isActive;
+            SyncState = syncState;
+            CreatedAt = createdAt;
+            UpdatedAt = updatedAt;          
         }
 
         public void CopyAccount(Account account)
@@ -57,6 +68,17 @@ namespace FinTrack.Models
             CurrentBalance = account.CurrentBalance;
             IsActive = account.IsActive;
             SyncState   = account.SyncState;
+            CreatedAt = account.CreatedAt;
+        }
+
+        public void UpdateAccount(string name, TypeAccount type, decimal currentBalance, bool isActive, 
+            DateTime updatedAt)
+        {
+            Name = name;
+            Type = type;
+            CurrentBalance = currentBalance;
+            IsActive = isActive;
+            UpdatedAt = updatedAt;
         }
     }
 }

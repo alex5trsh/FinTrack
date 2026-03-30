@@ -1,10 +1,4 @@
-﻿using FinTrack.Models.Enums;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-
+﻿
 namespace FinTrack.Models
 {
     public class User
@@ -19,13 +13,17 @@ namespace FinTrack.Models
 
         public string PasswordHash { get; set; }
 
-        //public string Email { get; set; }
+        public string Email { get; set; }
 
         //public string? AccessToken { get; set; }
 
         public DateTime DateOfRegistration {get; set;}
 
         public DateTime LastSync { get; set; }
+
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        public DateTime UpdatedAt { get; set; }
 
         public ICollection<Account> Accounts { get; set; } = new List<Account>();
 
@@ -44,10 +42,11 @@ namespace FinTrack.Models
 
         }
 
-        public User(string name, string surname, string password)
+        public User(string name, string surname, string email, string password)
         {
             Name = name;
             Surname = surname;
+            Email = email;
             PasswordHash = password;
         }
 
@@ -55,7 +54,9 @@ namespace FinTrack.Models
         {
             Name = user.Name;
             Surname = user.Surname;
+            Email = user.Email;
             PasswordHash = user.PasswordHash;
+            CreatedAt = user.CreatedAt;
         }
     }
 }

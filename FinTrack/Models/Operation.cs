@@ -1,5 +1,7 @@
 ﻿using FinTrack.Models.Enums;
 using FinTrackLibrary.Models.Enums;
+using Microsoft.Identity.Client;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace FinTrack.Models
 {
@@ -35,7 +37,10 @@ namespace FinTrack.Models
 
         public SyncState SyncState { get; set; }
 
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
         public DateTime UpdatedAt { get; set; }
+
         public User? User { get; set; }
 
         public Category? Category { get; set; }
@@ -47,34 +52,29 @@ namespace FinTrack.Models
         public Operation()
         {
 
-        }
+        } 
 
-        public Operation(int userId, DateTime date, TypeOperation type, int? categoryId, decimal sum,
-            int accountFromId, int accountToId, string? description)
+        public Operation(int? serverId, int userId, int serverUserId, DateTime date, TypeOperation type,
+            int? categoryId, int? serverCategoryId, decimal sum, int? accountFromId, int? serverAccountFromId,
+            int? accountToId, int? serverAccountToId, string? description,
+            SyncState syncState, DateTime createdAt, DateTime updatedAt)
         {
+            ServerId = serverId;
             UserId = userId;
+            ServerUserId = serverUserId;
             Date = date;
-            Type = type;            
+            Type = type;
+            CategoryId = categoryId;
+            ServerCategoryId = serverCategoryId;
             Sum = sum;
+            AccountFromId = accountFromId;
+            ServerAccountFromId = serverAccountFromId;
+            AccountToId = accountToId;
+            ServerAccountToId = serverAccountToId;
             Description = description;
-            if(type==TypeOperation.Доход)
-            {
-                AccountFromId = null;
-                AccountToId = accountToId;
-                CategoryId = categoryId;
-            }
-            if (type == TypeOperation.Расход)
-            {
-                AccountFromId = accountFromId;
-                AccountToId = null;
-                CategoryId = categoryId;
-            }
-            if(type == TypeOperation.Перевод)
-            {
-                AccountFromId = accountFromId;
-                AccountToId = accountToId;
-                CategoryId = null;
-            }
+            SyncState = syncState;
+            CreatedAt = createdAt;
+            UpdatedAt = updatedAt;
         }
 
         public void CopyOperation(Operation operation)
@@ -88,6 +88,24 @@ namespace FinTrack.Models
             AccountToId = operation.AccountToId;
             Description = operation.Description;
             SyncState = operation.SyncState;
+            CreatedAt = operation.CreatedAt;
+        }
+
+        public void UpdateOperation( DateTime date, TypeOperation type,int? categoryId,
+            int? serverCategoryId, decimal sum, int? accountFromId, int? serverAccountFromId,
+            int? accountToId, int? serverAccountToId, string? description, DateTime updatedAt)
+        {
+            Date = date;
+            Type = type;
+            CategoryId = categoryId;
+            ServerCategoryId = serverCategoryId;
+            Sum = sum;
+            AccountFromId = accountFromId;
+            ServerAccountFromId = serverAccountFromId;
+            AccountToId = accountToId;
+            ServerAccountToId = serverAccountToId;
+            Description = description;
+            UpdatedAt = updatedAt;
         }
     }
 }

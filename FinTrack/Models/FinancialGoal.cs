@@ -1,5 +1,6 @@
 ﻿using FinTrack.Models.Enums;
 using FinTrackLibrary.Models.Enums;
+using Microsoft.Identity.Client;
 
 namespace FinTrack.Models
 {
@@ -31,7 +32,10 @@ namespace FinTrack.Models
 
         public SyncState SyncState { get; set; }
 
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
         public DateTime UpdatedAt { get; set; }
+
         public User? User { get; set; }
 
         public Account? Account { get; set; }
@@ -39,19 +43,26 @@ namespace FinTrack.Models
         public FinancialGoal()
         {
         }
-
-        public FinancialGoal(int userId, int accountId, string name, DateTime dateOfStart,
-            DateTime dateOfEnd, decimal sum, string? description)
+        
+        public FinancialGoal (int? serverId, int userId, int serverUserId, int accountId, int serverAccountId,
+            string name, DateTime dateOfStart, DateTime dateOfEnd, decimal sum, Status status, string? description,
+            SyncState syncState, DateTime createdAt, DateTime updatedAt)
         {
+            ServerId = serverId;
             UserId = userId;
+            ServerUserId = serverUserId;
             AccountId = accountId;
+            ServerAccountId = serverAccountId;
             Name = name;
             DateOfStart = dateOfStart;
             DateOfEnd = dateOfEnd;
             Sum = sum;
-            Status = Status.В_процессе;
+            Status = status;
             Description = description;
-        }    
+            SyncState = syncState;
+            CreatedAt = createdAt;
+            UpdatedAt = updatedAt;
+        }
         
         public void CopyFinancialGoal(FinancialGoal financialGoal)
         {
@@ -64,7 +75,19 @@ namespace FinTrack.Models
             Status = financialGoal.Status;
             Description = financialGoal.Description;
             SyncState = financialGoal.SyncState;
+            CreatedAt = financialGoal.CreatedAt;
+        }
 
+        public void UpdateFinancialGoal(string name, DateTime dateOfStart, DateTime dateOfEnd,
+            decimal sum, Status status, string? description, DateTime updatedAt)
+        {
+            Name = name;
+            DateOfStart = dateOfStart;
+            DateOfEnd = dateOfEnd;
+            Sum = sum;
+            Status = status;
+            Description = description;
+            UpdatedAt = updatedAt;
         }
     }
 }

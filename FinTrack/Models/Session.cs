@@ -9,11 +9,14 @@ namespace FinTrack.Models
 
         public static DateTime CurrentUserDateOfRegistration { get; set; }
 
+        public static DateTime LastSync { get; set; }
+
         public static void Loogout()
         {
             CurrentUserId = -1;
             CurrentServerUserId = -1;
             CurrentUserDateOfRegistration = default;
+            LastSync = default;
         }
     }
 }

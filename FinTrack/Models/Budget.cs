@@ -1,4 +1,6 @@
 ﻿using FinTrack.Models.Enums;
+using FinTrackLibrary.Models.Enums;
+using Microsoft.Identity.Client;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace FinTrack.Models
@@ -29,7 +31,10 @@ namespace FinTrack.Models
 
         public SyncState SyncState { get; set; }
 
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
         public DateTime UpdatedAt { get; set; }
+
         [NotMapped]
         public decimal Spent { get; set; }
 
@@ -64,15 +69,23 @@ namespace FinTrack.Models
 
         }
 
-        public Budget(int userId, int? categoryId, int? accountId, DateTime startOfPeriod, 
-            DateTime endOfPeriod, decimal limitAmount) 
-        { 
-            UserId=userId;
-            CategoryId=categoryId;
-            AccountId=accountId;
-            StartOfPeriod=startOfPeriod;
-            EndOfPeriod=endOfPeriod;
-            LimitAmount=limitAmount;
+        public Budget(int? serverId, int userId, int serverUserId, int? categoryId, int? serverCategoryId,
+            int? accountId, int? serverAccountId, DateTime startOfPeriod, DateTime endOfPeriod, decimal limitAmount,
+            SyncState syncState, DateTime createdAt, DateTime updatedAt)
+        {
+            ServerId = serverId;
+            UserId = userId;
+            ServerUserId = serverUserId;
+            CategoryId = categoryId;
+            ServerCategoryId = serverCategoryId;
+            AccountId = accountId;
+            ServerAccountId = serverAccountId;
+            StartOfPeriod = startOfPeriod;
+            EndOfPeriod = endOfPeriod;
+            LimitAmount = limitAmount;
+            SyncState = syncState;
+            CreatedAt = createdAt;
+            UpdatedAt = updatedAt;
         }
 
         public void CopyBudget(Budget budget)
@@ -84,6 +97,20 @@ namespace FinTrack.Models
             EndOfPeriod = budget.EndOfPeriod;
             LimitAmount = budget.LimitAmount;
             SyncState = budget.SyncState;
+            CreatedAt = budget.CreatedAt;
+        }       
+
+        public void UpdateBudget(int? categoryId, int? serverCategoryId,int? accountId, int? serverAccountId, 
+            DateTime startOfPeriod, DateTime endOfPeriod, decimal limitAmount, DateTime updatedAt)
+        {
+            CategoryId = categoryId;
+            ServerCategoryId = serverCategoryId;
+            AccountId = accountId;
+            ServerAccountId = serverAccountId;
+            StartOfPeriod = startOfPeriod;
+            EndOfPeriod = endOfPeriod;
+            LimitAmount = limitAmount;
+            UpdatedAt = updatedAt;
         }
 
     }

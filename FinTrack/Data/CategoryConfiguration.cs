@@ -15,7 +15,7 @@ namespace FinTrack.Data
         {
             builder.ToTable("Categories", table =>
             {
-                table.HasCheckConstraint("CK_Categories_Type", "Type IN ('Доход', 'Расход')");
+                table.HasCheckConstraint("CK_Categories_Type", "Type IN ('Income', 'Expense')");
 
                 table.HasCheckConstraint("CK_Categories_ParentCategoryId", "ParentCategoryId IS NULL OR ParentCategoryId <> Id");
 

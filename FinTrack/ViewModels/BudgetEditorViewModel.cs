@@ -294,7 +294,7 @@ namespace FinTrack.ViewModels
             Categories.Add(noCategory);
             var categories = _context.Categories.Where(c => c.UserId == Session.CurrentUserId 
             && c.ParentCategoryId == null 
-            && c.Type==TypeCategory.Расход).ToList();
+            && c.Type==TypeCategory.Expense).ToList();
             foreach (var category in categories)
             {
                 Categories.Add(category);

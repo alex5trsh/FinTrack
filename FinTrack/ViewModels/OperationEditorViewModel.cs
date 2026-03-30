@@ -285,14 +285,14 @@ namespace FinTrack.ViewModels
                     IsVisibleAccountFrom = false;
                     IsVisibleAccountTo = true;
                     IsVisibleCategory = true;
-                    query = query.Where(c => c.Type == TypeCategory.Доход);
+                    query = query.Where(c => c.Type == TypeCategory.Income);
                     break;
 
                 case (TypeOperation.Расход):
                     IsVisibleAccountFrom = true;
                     IsVisibleAccountTo = false;
                     IsVisibleCategory = true;
-                    query = query.Where(c => c.Type == TypeCategory.Расход);
+                    query = query.Where(c => c.Type == TypeCategory.Expense);
                     break;
                 case (TypeOperation.Перевод):
                     IsVisibleAccountFrom = true;

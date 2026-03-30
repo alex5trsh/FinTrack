@@ -10,7 +10,7 @@ namespace ServerFinTrack.Data
         {
             builder.ToTable("Categories", table =>
             {
-                table.HasCheckConstraint("CK_Categories_Type", "Type IN (N'Доход', N'Расход')");
+                table.HasCheckConstraint("CK_Categories_Type", "Type IN ('Income', 'Expense')");
 
                 table.HasCheckConstraint("CK_Categories_ParentCategoryId", "ParentCategoryId IS NULL OR ParentCategoryId <> Id");
             });

@@ -1,10 +1,14 @@
 ﻿
+using System.ComponentModel.DataAnnotations;
+
 namespace FinTrackLibrary.Models.Enums
 {
     public enum TypeCategory
     {
-        Доход,
+        [Display(Name = "Доход")]
+        Income,
 
-        Расход
+        [Display(Name = "Расход")]
+        Expense
     }
 }

@@ -125,7 +125,7 @@ namespace FinTrack.ViewModels
             if (SelectedCategoryFilter != null && SelectedCategoryFilter.Id != 0)
             {
                 query = query.Where(c => c.CategoryId == SelectedCategoryFilter.Id
-                && c.Category.Type == TypeCategory.Расход);
+                && c.Category.Type == TypeCategory.Expense);
             }
 
             if (SelectedAccountFilter != null && SelectedAccountFilter.Id != 0)
@@ -159,7 +159,7 @@ namespace FinTrack.ViewModels
             Categories.Add(noCategory);
             var categories = context.Categories.Where(n => n.UserId == Session.CurrentUserId && 
             n.ParentCategoryId == null &&
-            n.Type == TypeCategory.Расход).ToList();
+            n.Type == TypeCategory.Expense).ToList();
             foreach (var category in categories)
             {
                 Categories.Add(category);

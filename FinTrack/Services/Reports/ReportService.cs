@@ -49,7 +49,7 @@ namespace FinTrack.Services.Reports
                 {
                     query = query.Where(o => o.AccountToId == accountToId);
                 }
-                query = query.Where(o => o.Category.Type == TypeCategory.Доход);
+                query = query.Where(o => o.Category.Type == TypeCategory.Income);
             }
             else if (type == TypeOperation.Расход)
             {
@@ -57,7 +57,7 @@ namespace FinTrack.Services.Reports
                 {
                     query = query.Where(o => o.AccountFromId == accountFromId);
                 }
-                query = query.Where(o => o.Category.Type == TypeCategory.Расход);
+                query = query.Where(o => o.Category.Type == TypeCategory.Expense);
             }
 
             var filtered = query

@@ -91,10 +91,10 @@ namespace FinTrack.ViewModels
             switch (SelectedTypeFilter)
             {
                 case "Income":
-                    query = query.Where(c => c.Type == TypeCategory.Доход);
+                    query = query.Where(c => c.Type == TypeCategory.Income);
                     break;
                 case "Expense":
-                    query = query.Where(c => c.Type == TypeCategory.Расход);
+                    query = query.Where(c => c.Type == TypeCategory.Expense);
                     break;
             }
 

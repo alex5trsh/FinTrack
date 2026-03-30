@@ -27,7 +27,7 @@ namespace FinTrack.Services.Core.Categories
             {
                 return;
             }
-            if (category.Type != TypeCategory.Расход)
+            if (category.Type != TypeCategory.Expense)
             {
                 return;
             }
@@ -55,7 +55,7 @@ namespace FinTrack.Services.Core.Categories
             {
                 return;
             }
-            if (category.Type != TypeCategory.Расход)
+            if (category.Type != TypeCategory.Expense)
             {
                 return;
             }

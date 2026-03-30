@@ -22,7 +22,8 @@ namespace FinTrack.Services.Core.Accounts
             {
                 return false;
             }
-            
+
+            operation.UpdatedAt = DateTime.UtcNow;
             _context.Operations.Add(operation);
             _context.SaveChanges();
             return true;
@@ -40,8 +41,9 @@ namespace FinTrack.Services.Core.Accounts
             {
                 return false;
             }
-  
-            _context.Operations.Update(oldOperation);
+
+            oldOperation.UpdatedAt = DateTime.UtcNow;
+            _context.Operations.Update(oldOperation);           
             _context.SaveChanges();
             return true;
         }
@@ -59,6 +61,7 @@ namespace FinTrack.Services.Core.Accounts
             else
             {
                 operation.SyncState = SyncState.Deleted;
+                operation.UpdatedAt = DateTime.UtcNow;
                 _context.Operations.Update(operation);
             }
 

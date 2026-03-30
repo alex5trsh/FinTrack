@@ -43,6 +43,7 @@ namespace FinTrack.Services.Core.Categories
                 else
                 {
                     budget.SyncState = SyncState.Deleted;
+                    budget.UpdatedAt = DateTime.UtcNow;
                     _context.Budgets.Update(budget);
                 }
             }
@@ -71,6 +72,7 @@ namespace FinTrack.Services.Core.Categories
                 else
                 {
                     reminder.SyncState = SyncState.Deleted;
+                    reminder.UpdatedAt = DateTime.UtcNow;
                     _context.Reminders.Update(reminder);
                 }
             }

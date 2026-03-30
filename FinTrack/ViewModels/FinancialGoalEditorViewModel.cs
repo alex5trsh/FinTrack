@@ -201,6 +201,7 @@ namespace FinTrack.ViewModels
                 Account.Type = TypeAccount.Дебетовый_счет;
                 if (Account.SyncState == SyncState.Synchronized)
                 {
+                    Account.UpdatedAt = DateTime.UtcNow;
                     Account.SyncState = SyncState.Updated;
                 }
                 if(_oldFinancialGoal.SyncState == SyncState.Created)
@@ -210,6 +211,7 @@ namespace FinTrack.ViewModels
                 else
                 {
                     _oldFinancialGoal.SyncState = SyncState.Deleted;
+                    _oldFinancialGoal.UpdatedAt = DateTime.UtcNow;
                     _context.FinancialGoals.Update(_oldFinancialGoal);
                 }
                     
@@ -244,8 +246,10 @@ namespace FinTrack.ViewModels
                 {
                     Account.Name = _financialGoal.Name;
                     Account.SyncState = SyncState.Updated;
+                    Account.UpdatedAt = DateTime.UtcNow;
                 }
                 _oldFinancialGoal.CopyFinancialGoal(_financialGoal);
+                _oldFinancialGoal.UpdatedAt = DateTime.UtcNow;
                 _context.FinancialGoals.Update(_oldFinancialGoal);
                 _context.Accounts.Update(Account);
             }
@@ -271,11 +275,13 @@ namespace FinTrack.ViewModels
                     Type = TypeAccount.Финансовая_цель,
                     CurrentBalance = 0,
                     IsActive =true,
-                    SyncState = SyncState.Created
+                    SyncState = SyncState.Created,
+                    UpdatedAt = DateTime.UtcNow
                 };
                 _context.Accounts.Add(newAccount);
                 _context.SaveChanges();
                 _financialGoal.AccountId = newAccount.Id;
+                _financialGoal.UpdatedAt = DateTime.UtcNow;
                 _context.FinancialGoals.Add(_financialGoal);
             }
             _context.SaveChanges();

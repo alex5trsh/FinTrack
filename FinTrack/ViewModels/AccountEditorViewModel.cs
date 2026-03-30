@@ -202,6 +202,7 @@ namespace FinTrack.ViewModels
                         else
                         {
                             _oldAccount.SyncState = SyncState.Deleted;
+                            _oldAccount.UpdatedAt = DateTime.UtcNow;
                             _context.Accounts.Update(_oldAccount);
                         }
                         
@@ -229,6 +230,7 @@ namespace FinTrack.ViewModels
                     {
                         _oldAccount.SyncState = SyncState.Updated;
                         _oldAccount.IsActive = false;
+                        _oldAccount.UpdatedAt = DateTime.UtcNow;
                         _context.Accounts.Update(_oldAccount);
                         _context.SaveChanges();
                         await _accountPushService.PushCreatedAccountsAsync();
@@ -256,6 +258,7 @@ namespace FinTrack.ViewModels
             if (_isEditMode)
             {
                 _oldAccount.CopyAccount(_account);
+                _oldAccount.UpdatedAt = DateTime.UtcNow;
                 _context.Accounts.Update(_oldAccount);
             }
             else
@@ -270,6 +273,7 @@ namespace FinTrack.ViewModels
                     return;
                 }
                 _account.IsActive = true;
+                _account.UpdatedAt = DateTime.UtcNow;
                 _context.Accounts.Add(_account);
             }
             _context.SaveChanges();

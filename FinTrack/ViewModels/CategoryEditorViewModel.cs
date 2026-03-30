@@ -207,6 +207,7 @@ namespace FinTrack.ViewModels
                         else
                         {
                             _oldCategory.SyncState = SyncState.Deleted;
+                            _oldCategory.UpdatedAt = DateTime.UtcNow;
                             _context.Categories.Update(_oldCategory);
                         }
 
@@ -241,6 +242,7 @@ namespace FinTrack.ViewModels
             if (_isEditMode)
             {                
                 _oldCategory.CopyCategory(_category);
+                _oldCategory.UpdatedAt = DateTime.UtcNow;
                 _context.Categories.Update(_oldCategory);
             }
             else
@@ -252,7 +254,8 @@ namespace FinTrack.ViewModels
                 {
                     MessageBox.Show("Такая категория уже существует.");
                     return;
-                }                
+                }
+                _category.UpdatedAt = DateTime.UtcNow;
                 _context.Categories.Add(_category);         
             }
             

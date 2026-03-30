@@ -175,6 +175,7 @@ namespace FinTrack.ViewModels
                 else
                 {
                     _oldBudget.SyncState = SyncState.Deleted;
+                    _oldBudget.UpdatedAt = DateTime.UtcNow;
                     _context.Budgets.Update(_oldBudget);
                 }
                 
@@ -238,10 +239,12 @@ namespace FinTrack.ViewModels
             if (_isEditMode)
             {
                 _oldBudget.CopyBudget(_budget);
+                _oldBudget.UpdatedAt = DateTime.UtcNow;
                 _context.Budgets.Update(_oldBudget);
             }
             else
             {
+                _budget.UpdatedAt = DateTime.UtcNow;
                 _context.Budgets.Add(_budget);
             }
             _context.SaveChanges();

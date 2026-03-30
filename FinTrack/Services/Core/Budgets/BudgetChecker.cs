@@ -36,20 +36,28 @@ namespace FinTrack.Services.Core.Budgets
 
             var categoryBudget = budgets.FirstOrDefault(c => c.CategoryId == operation.Category.Id && c.AccountId == null);
             var budgetService = new BudgetService(_context);
+
             if (categoryBudget != null && budgetService.IsLimitExceeded(categoryBudget))
             {
-                _reminderService.CreateReminder(null, operation.Category, TypeReminder.Превышение_лимита, "Вы превысили бюджет по категории!");
+                _reminderService.CreateReminder(null, operation.Category, TypeReminder.Превышение_лимита, 
+                    "Вы превысили бюджет по категории!");
             }
+
             var accountBudgets = budgets.FirstOrDefault(c => c.CategoryId == null && c.AccountId == operation.AccountFrom.Id);
+
             if (accountBudgets != null && budgetService.IsLimitExceeded(accountBudgets))
             {
-                _reminderService.CreateReminder(operation.AccountFrom, null, TypeReminder.Превышение_лимита, "Вы превысили бюджет по счету!");
+                _reminderService.CreateReminder(operation.AccountFrom, null, TypeReminder.Превышение_лимита,
+                    "Вы превысили бюджет по счету!");
             }
+
             var categoryAccountBudgets = budgets.FirstOrDefault(c => c.CategoryId == operation.Category.Id 
                 && c.AccountId == operation.AccountFrom.Id);
+
             if (categoryAccountBudgets != null && budgetService.IsLimitExceeded(categoryAccountBudgets))
             {
-                _reminderService.CreateReminder(operation.AccountFrom, operation.Category, TypeReminder.Превышение_лимита, "Вы превысили бюджет по категории и счету!");
+                _reminderService.CreateReminder(operation.AccountFrom, operation.Category, TypeReminder.Превышение_лимита,
+                    "Вы превысили бюджет по категории и счету!");
             }
         }
     }

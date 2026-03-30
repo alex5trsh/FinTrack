@@ -34,7 +34,8 @@ namespace FinTrack.Services.Core.FinancialGoals
                 && c.AccountId == operation.AccountTo.Id);
             if (financialGoal != null && operation.AccountTo.CurrentBalance >= financialGoal.Sum)
             {
-                _reminderService.CreateReminder(operation.AccountTo, null, TypeReminder.Цель_достигнута, "Вы достигли финансовой цели!");
+                _reminderService.CreateReminder(operation.AccountTo, null, TypeReminder.Цель_достигнута, 
+                    "Вы достигли финансовой цели!");
             }
         }
     }

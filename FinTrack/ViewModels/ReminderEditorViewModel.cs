@@ -218,6 +218,7 @@ namespace FinTrack.ViewModels
                 else
                 {
                     _oldReminder.SyncState = SyncState.Deleted;
+                    _oldReminder.UpdatedAt = DateTime.UtcNow;
                     _context.Reminders.Update(_oldReminder);
                 }
 
@@ -248,10 +249,12 @@ namespace FinTrack.ViewModels
             if (_isEditMode)
             {
                 _oldReminder.CopyReminder(_reminder);
+                _oldReminder.UpdatedAt = DateTime.UtcNow;
                 _context.Reminders.Update(_oldReminder);
             }
             else
             {
+                _reminder.UpdatedAt = DateTime.UtcNow;
                 _context.Reminders.Add(_reminder);
             }
             _context.SaveChanges();

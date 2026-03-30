@@ -62,6 +62,7 @@ namespace FinTrack.ViewModels
                 return;
             using var context = new FinTrackContext();
             reminder.SyncState = SyncState.Updated;
+            reminder.UpdatedAt = DateTime.UtcNow;
             context.Reminders.Update(reminder);
             context.SaveChanges();
             await _reminderPushService.PushCreatedRemindersAsync();
@@ -132,7 +133,7 @@ namespace FinTrack.ViewModels
         {
             using var context = new FinTrackContext();
             CurrentFinancialGoals.Clear();
-            var financialGoals = context.FinancialGoals.Where(c => c.UserId == Session.CurrentUserId && c.Status == Status.В_процессе
+            var financialGoals = context.FinancialGoals.Where(c => c.UserId == Session.CurrentUserId && c.Status == Status.InProcess
                 && c.Account.IsActive == true && c.DateOfStart.Date <= DateTime.Today &&
                 c.DateOfEnd.Date >= DateTime.Today)
                 .Include(r => r.Account).ToList();

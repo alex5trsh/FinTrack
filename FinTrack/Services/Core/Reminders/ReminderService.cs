@@ -34,6 +34,7 @@ namespace FinTrack.Services.Core.Reminders
             var reminder = new Reminder(Session.CurrentUserId, idAccount, idCategory, type, text, date,
                     time);
             reminder.SyncState = SyncState.Created;
+            reminder.UpdatedAt = DateTime.UtcNow;
             _context.Reminders.Add(reminder);
             _context.SaveChanges();
 

@@ -27,8 +27,8 @@ namespace FinTrack.Data
 
                 table.HasCheckConstraint("CK_Operations_Sum", "[Sum] >0");
 
-                table.HasCheckConstraint("CK_Operations_SyncState", "SyncState IN ('Синхронизировано'," +
-                    " 'Добавлено', 'Обновлено', 'Удалено')");
+                table.HasCheckConstraint("CK_Operations_SyncState", "SyncState IN ('Synchronized'," +
+                    " 'Created', 'Updated', 'Deleted')");
             });
 
             builder.HasKey(u => u.Id);

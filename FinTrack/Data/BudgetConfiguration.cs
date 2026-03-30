@@ -21,8 +21,8 @@ namespace FinTrack.Data
 
                 table.HasCheckConstraint("CK_Budgets_Limit", "LimitAmount > 0");
 
-                table.HasCheckConstraint("CK_Budgets_SyncState", "SyncState IN ('Синхронизировано'," +
-                    " 'Добавлено', 'Обновлено', 'Удалено')");
+                table.HasCheckConstraint("CK_Budgets_SyncState", "SyncState IN ('Synchronized'," +
+                    " 'Created', 'Updated', 'Deleted')");
 
             });
 

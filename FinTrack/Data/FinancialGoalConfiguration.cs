@@ -22,8 +22,8 @@ namespace FinTrack.Data
                 table.HasCheckConstraint("CK_FinancialGoals_Status", "Status IN ('В_процессе'," +
                     " 'Достигнуто', 'Отменено', 'Приостановлено')");
 
-                table.HasCheckConstraint("CK_FinancialGoals_SyncState", "SyncState IN ('Синхронизировано'," +
-                    " 'Добавлено', 'Обновлено', 'Удалено')");
+                table.HasCheckConstraint("CK_FinancialGoals_SyncState", "SyncState IN ('Synchronized'," +
+                    " 'Created', 'Updated', 'Deleted')");
             });
 
             builder.HasKey(u => u.Id);

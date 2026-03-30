@@ -19,11 +19,11 @@ namespace FinTrack.Data
                     " 'Предстоящий_платеж', 'Плановое_списание', 'Накопление', 'Цель_достигнута' )");
 
                 table.HasCheckConstraint("CK_Reminders_AccountOrCategory", "(AccountId IS NOT NULL OR CategoryId IS NOT NULL)");
-                
+                //TODO:убрать равно
                 table.HasCheckConstraint("CK_Reminders_Time", "time(Time) >= time('06:00') AND time(Time) <='23:00'");
 
-                table.HasCheckConstraint("CK_Reminders_SyncState", "SyncState IN ('Синхронизировано'," +
-                    " 'Добавлено', 'Обновлено', 'Удалено')");
+                table.HasCheckConstraint("CK_Reminders_SyncState", "SyncState IN ('Synchronized'," +
+                    " 'Created', 'Updated', 'Deleted')");
 
             });
 

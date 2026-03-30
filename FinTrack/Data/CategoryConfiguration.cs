@@ -19,8 +19,8 @@ namespace FinTrack.Data
 
                 table.HasCheckConstraint("CK_Categories_ParentCategoryId", "ParentCategoryId IS NULL OR ParentCategoryId <> Id");
 
-                table.HasCheckConstraint("CK_Categories_SyncState", "SyncState IN ('Синхронизировано'," +
-                    " 'Добавлено', 'Обновлено', 'Удалено')");
+                table.HasCheckConstraint("CK_Categories_SyncState", "SyncState IN ('Synchronized'," +
+                    " 'Created', 'Updated', 'Deleted')");
             });
 
             builder.HasKey(u => u.Id);

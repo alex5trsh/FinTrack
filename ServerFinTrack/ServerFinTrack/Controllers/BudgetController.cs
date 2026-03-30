@@ -19,12 +19,24 @@ namespace ServerFinTrack.Controllers
             _budgetService = new BudgetService(_context);
         }
 
-        [HttpGet("{userId}")]
-        public async Task<ActionResult<List<BudgetDTO>>> Get(int userId)
+        [HttpGet("{userId}/initial")]
+        public async Task<ActionResult<BudgetDTO>> Get(int userId)
         {
             var results = await _budgetService.GetAsync(userId);
 
             if (results.Count == 0)
+                return BadRequest("У пользователя нет бюджетов");
+
+            return Ok(results);
+        }
+
+
+        [HttpGet("{userId}")]
+        public async Task<ActionResult<BudgetPullDTO>> Get(int userId, DateTime lastSync)
+        {
+            var results = await _budgetService.GetAsync(userId, lastSync);
+
+            if (results == null)
                 return BadRequest("У пользователя нет бюджетов");
 
             return Ok(results);

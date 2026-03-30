@@ -19,12 +19,24 @@ namespace ServerFinTrack.Controllers
             _operationService = new OperationService(_context);
         }
 
-        [HttpGet("{userId}")]
-        public async Task<ActionResult<List<OperationDTO>>> Get(int userId)
+        [HttpGet("{userId}/initial")]
+        public async Task<ActionResult<OperationDTO>> Get(int userId)
         {
             var results = await _operationService.GetAsync(userId);
 
             if (results.Count == 0)
+                return BadRequest("У пользователя нет операций");
+
+            return Ok(results);
+        }
+
+
+        [HttpGet("{userId}")]
+        public async Task<ActionResult<OperationPullDTO>> Get(int userId, DateTime lastSync)
+        {
+            var results = await _operationService.GetAsync(userId, lastSync);
+
+            if (results == null)
                 return BadRequest("У пользователя нет операций");
 
             return Ok(results);

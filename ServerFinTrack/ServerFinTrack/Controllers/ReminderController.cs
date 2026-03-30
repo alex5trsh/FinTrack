@@ -19,12 +19,24 @@ namespace ServerFinTrack.Controllers
             _reminderService = new ReminderService(_context);
         }
 
-        [HttpGet("{userId}")]
-        public async Task<ActionResult<List<ReminderDTO>>> Get(int userId)
+        [HttpGet("{userId}/initial")]
+        public async Task<ActionResult<ReminderDTO>> Get(int userId)
         {
             var results = await _reminderService.GetAsync(userId);
 
             if (results.Count == 0)
+                return BadRequest("У пользователя нет напоминаний");
+
+            return Ok(results);
+        }
+
+
+        [HttpGet("{userId}")]
+        public async Task<ActionResult<ReminderPullDTO>> Get(int userId, DateTime lastSync)
+        {
+            var results = await _reminderService.GetAsync(userId, lastSync);
+
+            if (results == null)
                 return BadRequest("У пользователя нет напоминаний");
 
             return Ok(results);

@@ -1,12 +1,6 @@
 ﻿using FinTrack.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection.Emit;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace FinTrack.Data
 {
@@ -25,7 +19,7 @@ namespace FinTrack.Data
                 .IsRequired()
                 .HasMaxLength(50);
 
-            builder.Property(u => u.Surname)
+            builder.Property(u => u.Email)
                 .IsRequired()
                 .HasMaxLength(50);
 

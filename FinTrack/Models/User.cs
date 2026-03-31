@@ -9,11 +9,9 @@ namespace FinTrack.Models
 
         public string Name { get; set; }
 
-        public string Surname { get; set; }
-
-        public string PasswordHash { get; set; }
-
         public string Email { get; set; }
+
+        public string PasswordHash { get; set; }        
 
         //public string? AccessToken { get; set; }
 
@@ -42,10 +40,9 @@ namespace FinTrack.Models
 
         }
 
-        public User(string name, string surname, string email, string password)
+        public User(string name, string email, string password)
         {
             Name = name;
-            Surname = surname;
             Email = email;
             PasswordHash = password;
         }
@@ -53,7 +50,6 @@ namespace FinTrack.Models
         public void CopyUser(User user)
         {
             Name = user.Name;
-            Surname = user.Surname;
             Email = user.Email;
             PasswordHash = user.PasswordHash;
             CreatedAt = user.CreatedAt;

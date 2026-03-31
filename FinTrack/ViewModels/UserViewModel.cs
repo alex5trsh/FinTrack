@@ -8,6 +8,7 @@ using FinTrackLibrary.DTO;
 using FinTrackLibrary.Services;
 using System.Collections;
 using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Windows;
@@ -32,6 +33,9 @@ namespace FinTrack.ViewModels
 
         [ObservableProperty]
         private string _password;
+
+        [ObservableProperty]
+        private string _email;
 
         [ObservableProperty]
         private DateTime _dateOfRegistration;
@@ -63,14 +67,14 @@ namespace FinTrack.ViewModels
             ValidateName();
         }
 
-        partial void OnSurnameChanged(string value)
-        {
-            ValidateSurname();
-        }
-
         partial void OnPasswordChanged(string value)
         {
             ValidatePassword();
+        }
+
+        partial void OnEmailChanged(string value)
+        {
+            ValidateEmail();
         }
 
         public bool HasErrors => _errors.Any();
@@ -95,7 +99,7 @@ namespace FinTrack.ViewModels
             _oldUser = context.Users.First(o => o.Id == Session.CurrentUserId);
             _user.CopyUser(_oldUser);
             Name = _user.Name;
-            Surname = _user.Surname;
+            Email = _user.Email;
             DateOfRegistration = _oldUser.DateOfRegistration.Date;
             SetAccessControl(false);
         }
@@ -142,7 +146,7 @@ namespace FinTrack.ViewModels
             else
             {
                 ValidateName();
-                ValidateSurname();
+                ValidateEmail();
             }
 
             if (HasErrors)
@@ -162,7 +166,7 @@ namespace FinTrack.ViewModels
                 {
                     ServerId = _oldUser.ServerId,
                     Name = _oldUser.Name,
-                    Surname = _oldUser.Surname,
+                    Email = _oldUser.Email,
                     Password = _isPasswordEdit ? Password : null
                 };
 
@@ -189,7 +193,7 @@ namespace FinTrack.ViewModels
             if (result == MessageBoxResult.Yes)
             {
                 Name = _oldUser.Name;
-                Surname = _oldUser.Surname;
+                Email = _oldUser.Email;
                 SetAccessControl(false);
                 _isPasswordEdit = false;
             }
@@ -283,22 +287,6 @@ namespace FinTrack.ViewModels
             _user.Name = Name;
         }
 
-        private void ValidateSurname()
-        {
-            ClearErrors(nameof(Surname));
-            if (string.IsNullOrWhiteSpace(Surname))
-            {
-                AddError(nameof(Surname), "Фамилия не должна быть пустой.");
-                return;
-            }
-            else if (!ValueValidator.CheckStringInRange(Surname, 1, 50))
-            {
-                AddError(nameof(Surname), "Длина фамилии должна быть от 1 до 50 символов.");
-                return;
-            }
-            _user.Surname = Surname;
-        }
-
         private void ValidatePassword()
         {
             ClearErrors(nameof(Password));
@@ -316,6 +304,23 @@ namespace FinTrack.ViewModels
                 return;
             }
             _user.PasswordHash = PasswordHelper.HashPassword(Password);
+        }
+
+        private void ValidateEmail()
+        {
+            ClearErrors(nameof(Email));
+            PasswordError = null;
+            if (string.IsNullOrWhiteSpace(Email))
+            {
+                AddError(nameof(Email), "Пароль не должен быть пустым.");
+                return;
+            }
+            else if (!ValueValidator.CheckStringInRange(Password, 8, 50))
+            {
+                AddError(nameof(Email), "Длина пароля должна быть от 8 до 50 символов.");
+                return;
+            }
+            _user.Email = Email;
         }
 
         private void AddError(string propertyName, string error)

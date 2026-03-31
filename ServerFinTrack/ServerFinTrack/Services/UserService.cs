@@ -23,7 +23,7 @@ namespace ServerFinTrack.Services
 
 
             user.Name = dto.Name;
-            user.Surname = dto.Surname;
+            user.Email = dto.Email;
             if (dto.Password != null) 
             { 
                user.PasswordHash = PasswordHelper.HashPassword(dto.Password);

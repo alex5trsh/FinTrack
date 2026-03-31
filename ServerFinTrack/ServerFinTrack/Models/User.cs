@@ -11,6 +11,8 @@ namespace ServerFinTrack.Models
 
         public string Email { get; set; }
 
+        public bool IsEmailConfirmed { get; set; } 
+
         public string PasswordHash { get; set; }
 
         public DateTime DateOfRegistration { get; private set; }
@@ -38,10 +40,9 @@ namespace ServerFinTrack.Models
 
         }
 
-        public User(string name, string surname, string email, string passwordHash)
+        public User(string name, string email, string passwordHash)
         {
             Name = name;
-            Surname = surname;
             Email = email;
             PasswordHash = passwordHash;
         }

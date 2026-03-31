@@ -27,7 +27,7 @@ namespace FinTrack.ViewModels
         private string _name;
 
         [ObservableProperty]
-        private string _surname;
+        private string _email;
 
         [ObservableProperty]
         private string _password;
@@ -45,9 +45,9 @@ namespace FinTrack.ViewModels
             ValidateName();
         }
 
-        partial void OnSurnameChanged(string value)
+        partial void OnEmailChanged(string value)
         {
-            ValidateSurname();
+            ValidateEmail();
         }
 
         partial void OnPasswordChanged(string value)
@@ -80,7 +80,7 @@ namespace FinTrack.ViewModels
         private async Task Register()
         {
             ValidateName();
-            ValidateSurname();
+            ValidateEmail();
             ValidatePassword();
 
             if (HasErrors)
@@ -127,20 +127,20 @@ namespace FinTrack.ViewModels
             _user.Name = Name;
         }
 
-        private void ValidateSurname()
+        private void ValidateEmail()
         {
-            ClearErrors(nameof(Surname));
-            if (string.IsNullOrWhiteSpace(Surname))
+            ClearErrors(nameof(Email));
+            if (string.IsNullOrWhiteSpace(Email))
             {
-                AddError(nameof(Surname), "Фамилия не должна быть пустой.");
+                AddError(nameof(Email), "Фамилия не должна быть пустой.");
                 return;
             }
-            else if (!ValueValidator.CheckStringInRange(Surname, 1, 50))
+            else if (!ValueValidator.CheckStringInRange(Email, 1, 50))
             {
-                AddError(nameof(Surname), "Длина фамилии должна быть от 1 до 50 символов.");
+                AddError(nameof(Email), "Длина фамилии должна быть от 1 до 50 символов.");
                 return;
             }
-            _user.Surname = Surname;
+            _user.Email = Email;
         }
 
         private void ValidatePassword()

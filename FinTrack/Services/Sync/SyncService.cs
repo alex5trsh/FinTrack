@@ -1,7 +1,9 @@
 ﻿using FinTrack.Data;
+using FinTrack.Models;
 using FinTrack.Services.Infrastructure;
 using FinTrack.Services.Sync.Pull;
 using FinTrack.Services.Sync.Push;
+using Microsoft.EntityFrameworkCore;
 
 
 namespace FinTrack.Services.Sync
@@ -32,6 +34,20 @@ namespace FinTrack.Services.Sync
             await _pushService.PushCreated();
 
             await _pullService.PullAll();
-        }          
+
+            await UpdateLastSync();            
+        }
+        
+        private async Task UpdateLastSync()
+        {
+            DateTime dateNow = DateTime.UtcNow;
+
+            Session.LastSync = dateNow;
+
+            var user = await _context.Users.FirstAsync(a => a.Id == Session.CurrentUserId);
+            user.LastSync = dateNow;
+
+            await _context.SaveChangesAsync();
+        }
     }
 }

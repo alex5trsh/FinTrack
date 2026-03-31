@@ -1,5 +1,4 @@
-﻿
-namespace FinTrackLibrary.DTO
+﻿namespace FinTrackLibrary.DTO.FinancialGoal
 {
     public class FinancialGoalPullDTO
     {

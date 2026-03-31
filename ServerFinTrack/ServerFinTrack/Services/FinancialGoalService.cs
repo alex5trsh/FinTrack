@@ -1,4 +1,4 @@
-﻿using FinTrackLibrary.DTO;
+﻿using FinTrackLibrary.DTO.FinancialGoal;
 using FinTrackLibrary.Models.Enums;
 using Microsoft.EntityFrameworkCore;
 using ServerFinTrack.Data;

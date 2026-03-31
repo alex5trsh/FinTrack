@@ -2,6 +2,7 @@
 using FinTrack.Models;
 using FinTrack.Models.Enums;
 using FinTrackLibrary.DTO;
+using FinTrackLibrary.DTO.Category;
 using System.Net.Http;
 using System.Net.Http.Json;
 

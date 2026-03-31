@@ -1,6 +1,5 @@
-﻿using Azure.Core;
-using FinTrackLibrary.DTO;
-using FinTrackLibrary.Services;
+﻿using FinTrackLibrary.DTO.Auth;
+using FinTrackLibrary.DTO.Email;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ServerFinTrack.Data;

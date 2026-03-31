@@ -1,6 +1,7 @@
-﻿using FinTrack.Data;
+﻿using Azure.Core;
+using FinTrack.Data;
 using FinTrack.Models;
-using FinTrackLibrary.DTO;
+using FinTrackLibrary.DTO.Auth;
 using System.Net.Http;
 using System.Net.Http.Json;
 

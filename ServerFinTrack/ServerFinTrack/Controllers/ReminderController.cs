@@ -1,4 +1,4 @@
-﻿using FinTrackLibrary.DTO;
+﻿using FinTrackLibrary.DTO.Reminder;
 using Microsoft.AspNetCore.Mvc;
 using ServerFinTrack.Data;
 using ServerFinTrack.Services;

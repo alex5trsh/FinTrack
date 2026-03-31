@@ -1,4 +1,4 @@
-﻿using FinTrackLibrary.DTO;
+﻿using FinTrackLibrary.DTO.Operation;
 using Microsoft.AspNetCore.Mvc;
 using ServerFinTrack.Data;
 using ServerFinTrack.Services;

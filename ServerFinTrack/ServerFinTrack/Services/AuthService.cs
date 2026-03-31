@@ -1,4 +1,5 @@
-﻿using FinTrackLibrary.DTO;
+﻿using FinTrackLibrary.DTO.Auth;
+using FinTrackLibrary.DTO.Email;
 using FinTrackLibrary.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;

@@ -1,5 +1,4 @@
-﻿
-namespace FinTrackLibrary.DTO
+﻿namespace FinTrackLibrary.DTO.Account
 {
     public class AccountPullDTO
     {

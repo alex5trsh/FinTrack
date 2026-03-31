@@ -1,4 +1,4 @@
-﻿using FinTrackLibrary.DTO;
+﻿using FinTrackLibrary.DTO.Budget;
 using Microsoft.EntityFrameworkCore;
 using ServerFinTrack.Data;
 using ServerFinTrack.Models;

@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace FinTrackLibrary.DTO
+namespace FinTrackLibrary.DTO.Reminder
 {
     public class ReminderDTO
     {

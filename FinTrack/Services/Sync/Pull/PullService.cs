@@ -1,5 +1,10 @@
 ﻿using FinTrack.Data;
-using FinTrackLibrary.DTO;
+using FinTrackLibrary.DTO.Account;
+using FinTrackLibrary.DTO.Budget;
+using FinTrackLibrary.DTO.Category;
+using FinTrackLibrary.DTO.FinancialGoal;
+using FinTrackLibrary.DTO.Operation;
+using FinTrackLibrary.DTO.Reminder;
 
 namespace FinTrack.Services.Sync.Pull
 {

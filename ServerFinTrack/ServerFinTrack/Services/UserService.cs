@@ -1,4 +1,4 @@
-﻿using FinTrackLibrary.DTO;
+﻿using FinTrackLibrary.DTO.User;
 using FinTrackLibrary.Services;
 using Microsoft.EntityFrameworkCore;
 using ServerFinTrack.Data;

@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace FinTrackLibrary.DTO
+namespace FinTrackLibrary.DTO.User
 {
     public class UserDTO
     {

@@ -1,7 +1,7 @@
 ﻿using FinTrack.Data;
 using FinTrack.Models;
 using FinTrack.Models.Enums;
-using FinTrackLibrary.DTO;
+using FinTrackLibrary.DTO.Budget;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Client;
 using System;

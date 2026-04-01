@@ -2,10 +2,12 @@
 using CommunityToolkit.Mvvm.Input;
 using FinTrack.Data;
 using FinTrack.Models;
-using FinTrack.Models.Enums;
 using FinTrack.Services.Auth;
 using FinTrack.Services.Infrastructure;
+using FinTrack.Services.Sync;
+using FinTrack.Services.Sync.Pull;
 using FinTrack.Services.Validation;
+using FinTrack.Views;
 using FinTrackLibrary.Services;
 using System.Collections;
 using System.ComponentModel;
@@ -13,7 +15,7 @@ using System.Windows;
 
 namespace FinTrack.ViewModels
 {
-    public partial class RegisterViewModel: ObservableObject, INotifyDataErrorInfo
+    public partial class LoginViewModel : ObservableObject, INotifyDataErrorInfo
     {
         private readonly FinTrackContext _context;
 
@@ -22,6 +24,10 @@ namespace FinTrack.ViewModels
         private readonly Dictionary<string, List<string>> _errors = new();
 
         private readonly AuthService _authService;
+
+        private readonly SyncService _syncService;
+
+        private readonly InitialPullService _initialSyncService;
 
         [ObservableProperty]
         private string _name;
@@ -34,6 +40,8 @@ namespace FinTrack.ViewModels
 
         [ObservableProperty]
         private string? _passwordError;
+
+        private bool _isFirstLogin = false;
 
         private void OnErrorsChanged(string propertyName)
         {
@@ -50,12 +58,11 @@ namespace FinTrack.ViewModels
             ValidateEmail();
         }
 
+
         partial void OnPasswordChanged(string value)
         {
             ValidatePassword();
         }
-
-        public event Action<bool>? RequestClose;
 
         public bool HasErrors => _errors.Any();
 
@@ -69,46 +76,115 @@ namespace FinTrack.ViewModels
                 ? _errors[propertyName] : Enumerable.Empty<string>();
         }
 
-        public RegisterViewModel()
+        public LoginViewModel()
         {
             _context = new FinTrackContext();
             _user = new User();
-            _authService = new AuthService(_context);
+            _authService = new AuthService (_context);
+            _syncService = new SyncService(_context);
+            _initialSyncService = new InitialPullService(_context);
         }
 
         [RelayCommand]
-        private async Task Register()
+        private async Task Login()
         {
-            ValidateName();
-            ValidateEmail();
-            ValidatePassword();
+            //ValidateName();
+            //ValidateSurname();
+            //ValidatePassword();
 
-            if (HasErrors)
+            //if (HasErrors)
+            //{
+            //    MessageBox.Show("Проверьте ошибки перед сохранением.");
+            //    return;
+            //}
+
+            _user.Name = "Александра";
+            _user.PasswordHash = "12345678";
+            Password = "12345678";
+
+            if (await NetworkHelper.IsInternetAvailable())
             {
-                MessageBox.Show("Проверьте ошибки перед сохранением.");
-                return;
-            }
+                var result =await _authService.LoginAsync(_user, Password);
+                if(result == null)
+                {
+                    MessageBox.Show("Произошла ошибка. Попробуйте позже.");
+                    return;
+                }
 
-            if (!await NetworkHelper.IsInternetAvailable())
+                var localUser = _context.Users.FirstOrDefault(u => u.ServerId == result.Id);
+                if (localUser == null)
+                {
+                    _isFirstLogin = true;
+
+                    localUser = new User
+                    {
+                        ServerId = result.Id,
+                        Name = _user.Name,
+                        Email = "atresagina@gmail.com",
+                        PasswordHash = _user.PasswordHash,
+                        DateOfRegistration = result.DateOfRegistration,
+                        //UpdatedAt = result.UpdatedAt,
+                        // CreatedAt = result.CreatedAt
+
+                    };
+                    _context.Users.Add(localUser);
+                }
+
+                await _context.SaveChangesAsync();
+                
+                CreateSession(localUser);
+                if(_isFirstLogin)
+                {
+                    await _initialSyncService.PullAllAsync();
+                }
+                else
+                {
+                    await _syncService.SyncAll();
+                }
+                _context.Dispose();
+                OpenMainWindow();
+            }
+            else
             {
-                MessageBox.Show("Для регистрации необходим доступ к интернету");
-                return;
-            }
+                var user = _context.Users.FirstOrDefault(u => u.Name == Name && u.Email == Email);
 
-            var result = await _authService.Register(_user, Password);
-            if (result == null)
+                if (user != null && PasswordHelper.VerifyPassword(Password, user.PasswordHash))
+                {
+                    CreateSession(user);
+                    OpenMainWindow();
+                }
+                else
+                {
+                    MessageBox.Show("Пользователь не найден в системе.");
+                }
+            }
+        }
+
+        private void OpenMainWindow()
+        {
+            var mainWindow = new MainWindow();
+            Application.Current.MainWindow = mainWindow;
+            mainWindow.Show();
+            Application.Current.Windows.OfType<LoginWindow>().First().Close();
+        }
+
+        private void CreateSession(User user)
+        {
+            Session.CurrentUserId = user.Id;
+            Session.CurrentServerUserId = user.ServerId;
+            Session.CurrentUserDateOfRegistration = user.DateOfRegistration;
+            Session.LastSync = user.LastSync;
+        }
+
+        [RelayCommand]
+        private void OpenRegisterWindow()
+        {
+            var registerWindow = new RegisterWindow();
+
+            if( registerWindow.ShowDialog() == true)
             {
-                MessageBox.Show("Произошла ошибка. Попробуйте позже.");
-                return;
+                MessageBox.Show("Регистрация прошла успешно! Теперь можно войти.");
             }
-            _user.ServerId = result.Id;
-            _user.DateOfRegistration = result.DateOfRegistration;
-            _user.LastSync = DateTime.Now;
-
-            _context.Users.Add(_user);
-            await _context.SaveChangesAsync();
-            RequestClose?.Invoke(true);
-            _context.Dispose();           
         }
 
         private void ValidateName()
@@ -160,6 +236,7 @@ namespace FinTrack.ViewModels
                 return;
             }
             _user.PasswordHash = PasswordHelper.HashPassword(Password);
+            //_user.PasswordHash = Password;
         }
 
         private void AddError(string propertyName, string error)

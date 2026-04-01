@@ -5,6 +5,7 @@ using FinTrack.Models;
 using FinTrack.Services.Infrastructure;
 using FinTrack.Services.Validation;
 using FinTrackLibrary.DTO;
+using FinTrackLibrary.DTO.User;
 using FinTrackLibrary.Services;
 using System.Collections;
 using System.ComponentModel;

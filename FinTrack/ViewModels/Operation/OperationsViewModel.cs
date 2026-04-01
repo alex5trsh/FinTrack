@@ -47,6 +47,9 @@ namespace FinTrack.ViewModels
         private Account _selectedAccountFilter;
 
         [ObservableProperty]
+        private string _selectedFamilyMemberFilter;
+
+        [ObservableProperty]
         private bool _isVisibleNoChartText;
 
         partial void OnSelectedTypeFilterChanged(string value) => ApplyFilter();
@@ -63,11 +66,15 @@ namespace FinTrack.ViewModels
 
         partial void OnSelectedAccountFilterChanged(Account value) => ApplyFilter();
 
+        partial void OnSelectedFamilyMemberFilterChanged(string value) => ApplyFilter();
+
         public ObservableCollection<Operation> Operations { get; } = new ObservableCollection<Operation>();
 
         public ObservableCollection<Category> Categories { get; } = new ObservableCollection<Category>();
 
-        public ObservableCollection<Account> Accounts { get; } = new ObservableCollection<Account>();       
+        public ObservableCollection<Account> Accounts { get; } = new ObservableCollection<Account>();
+
+        public ObservableCollection<string> FamilyMembers { get; } = new ObservableCollection<string>();
 
         public OperationsViewModel()
         {

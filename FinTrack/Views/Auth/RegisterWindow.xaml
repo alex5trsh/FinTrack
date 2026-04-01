@@ -31,8 +31,8 @@
             <TextBlock Text="Имя"  Margin="5" TextAlignment="Left" />
             <TextBox MaxLength="250"  Margin="5" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged,
                 ValidatesOnNotifyDataErrors=True}" Style="{StaticResource ValidationTooltipStyle}"/>
-            <TextBlock Text="Фамилия"  Margin="5" TextAlignment="Left" />
-            <TextBox MaxLength="250"  Margin="5" Text="{Binding Surname, UpdateSourceTrigger=PropertyChanged,
+            <TextBlock Text="Адрес электронной почты"  Margin="5" TextAlignment="Left" />
+            <TextBox MaxLength="250"  Margin="5" Text="{Binding Email, UpdateSourceTrigger=PropertyChanged,
                 ValidatesOnNotifyDataErrors=True}" Style="{StaticResource ValidationTooltipStyle}"/>
             <TextBlock Text="Пароль"  Margin="5" TextAlignment="Left" />
             <PasswordBox  Margin="5"  PasswordChanged="PasswordBox_PasswordChanged" />

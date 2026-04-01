@@ -4,7 +4,7 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:FinTrack.Views" 
-      xmlns:viewmodels="clr-namespace:FinTrack.ViewModels" 
+      xmlns:viewmodels="clr-namespace:FinTrack.ViewModels" xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
       d:DataContext="{d:DesignInstance Type=viewmodels:UserViewModel}"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
@@ -26,9 +26,9 @@
             </Style.Triggers>
         </Style>
     </Page.Resources>
-    <StackPanel>
-        <TextBlock Text="Информация о пользователе"  Margin="5" TextAlignment="Center" FontWeight="Bold" FontSize="16"/>
-        <StackPanel HorizontalAlignment="Center">
+    <StackPanel Orientation="Horizontal">
+        <StackPanel HorizontalAlignment="Left">
+            <TextBlock Text="Информация о пользователе"  Margin="5" TextAlignment="Left" FontWeight="Bold" FontSize="16"/>
             <TextBlock Text="Имя"  Margin="5" />
             <TextBox MaxLength="250"  Margin="5" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" 
                 IsReadOnly="{Binding IsReadOnlyTextBox}" Width="200" Style="{StaticResource ValidationTooltipStyle}"/>
@@ -57,6 +57,39 @@
                 Visibility="{Binding IsVisibleEditButton, Converter={StaticResource BoolToVis}}" />
             <Button Margin="5" Content="Удалить аккаунт" Command="{Binding DeleteCommand}" 
                     Visibility="{Binding IsVisibleEditButton, Converter={StaticResource BoolToVis}}" />
+        </StackPanel>
+        <StackPanel HorizontalAlignment="Right">
+            <!--<Button Margin="5" Content="Добавить семью" Command="{Binding AddMemberCommand}" />
+            <ListView DockPanel.Dock="Bottom" ItemsSource="{Binding Accounts}" SelectedItem="{Binding SelectedAccount, Mode=TwoWay}" 
+       Margin="5">
+                <i:Interaction.Triggers>
+                    <i:EventTrigger EventName="MouseDoubleClick">
+                        <i:InvokeCommandAction 
+                            Command="{Binding EditAccountCommand}"
+                            CommandParameter="{Binding SelectedAccount}" />
+                    </i:EventTrigger>
+                </i:Interaction.Triggers>
+                <ListView.ItemTemplate>
+                    <DataTemplate >
+                        <StackPanel >
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock FontFamily="Segoe MDL2 Assets" 
+                                   Text="{Binding SyncState, Converter={StaticResource SyncStateToIconConverter}}" FontSize="14"/>
+                                <TextBlock Text=" " FontWeight="Bold" FontSize="14"/>
+                                <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="14"/>
+                                <TextBlock Text=" - " FontWeight="Bold" FontSize="14"/>
+                                <TextBlock Text="{Binding Type}" FontWeight="Bold" FontSize="14"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Баланс: " FontSize="14"/>
+                                <TextBlock Text="{Binding CurrentBalance, StringFormat={}{0:N2}}" FontSize="14"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>-->
+
+
         </StackPanel>
     </StackPanel>
 </Page>

@@ -49,19 +49,19 @@ namespace ServerFinTrack.Models
             Type = type;
             Sum = sum;
             Description = description;
-            if (type == TypeOperation.Доход)
+            if (type == TypeOperation.Income)
             {
                 AccountFromId = null;
                 AccountToId = accountToId;
                 CategoryId = categoryId;
             }
-            if (type == TypeOperation.Расход)
+            if (type == TypeOperation.Expense)
             {
                 AccountFromId = accountFromId;
                 AccountToId = null;
                 CategoryId = categoryId;
             }
-            if (type == TypeOperation.Перевод)
+            if (type == TypeOperation.Transfer)
             {
                 AccountFromId = accountFromId;
                 AccountToId = accountToId;

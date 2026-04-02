@@ -43,7 +43,7 @@ namespace FinTrack.Services.Reports
             if (end != default)
                 query = query.Where(o => o.Date.Date <= end.Date);
 
-            if (type ==TypeOperation.Доход)
+            if (type ==TypeOperation.Income)
             {
                 if (accountToId != 0)
                 {
@@ -51,7 +51,7 @@ namespace FinTrack.Services.Reports
                 }
                 query = query.Where(o => o.Category.Type == TypeCategory.Income);
             }
-            else if (type == TypeOperation.Расход)
+            else if (type == TypeOperation.Expense)
             {
                 if (accountFromId != 0)
                 {
@@ -109,11 +109,11 @@ namespace FinTrack.Services.Reports
                 .Select(g => new BarChartPointDTO
                 {
                     Label=g.Key,
-                    Income=g.Where(x => x.Type == TypeOperation.Доход).Sum(x => x.Sum),
-                    Expense = g.Where(x => x.Type == TypeOperation.Расход).Sum(x => x.Sum),
-                    IncomingTransfer = g.Where(x => x.Type == TypeOperation.Перевод 
+                    Income=g.Where(x => x.Type == TypeOperation.Income).Sum(x => x.Sum),
+                    Expense = g.Where(x => x.Type == TypeOperation.Expense).Sum(x => x.Sum),
+                    IncomingTransfer = g.Where(x => x.Type == TypeOperation.Transfer
                     && x.AccountToId == accountId && accountId != null).Sum(x => x.Sum),
-                    OutgoingTransfer = g.Where(x => x.Type == TypeOperation.Перевод 
+                    OutgoingTransfer = g.Where(x => x.Type == TypeOperation.Transfer
                     && x.AccountFromId == accountId && accountId != null).Sum(x => x.Sum)
                 }
                 )

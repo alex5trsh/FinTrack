@@ -21,7 +21,7 @@ namespace FinTrack.Services.Core.FinancialGoals
 
         public void CheckFinancialGoal(Operation operation)
         {
-            if (operation.Type == TypeOperation.Расход)
+            if (operation.Type == TypeOperation.Expense)
             {
                 return;
             }

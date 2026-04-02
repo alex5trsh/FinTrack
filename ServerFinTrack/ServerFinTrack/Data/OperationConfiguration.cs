@@ -10,12 +10,12 @@ namespace ServerFinTrack.Data
         {
             builder.ToTable("Operations", table =>
             {
-                table.HasCheckConstraint("CK_Operations_Type", "Type IN (N'Доход'," +
-                    " N'Расход', N'Перевод')");
+                table.HasCheckConstraint("CK_Operations_Type", "Type IN ('Income'," +
+                    " 'Expense', 'Transfer')");
 
-                table.HasCheckConstraint("CK_Operations_AccountRules", @"(Type=N'Доход' AND AccountFromId IS NULL AND AccountToId IS NOT NULL) OR
-                (Type=N'Расход' AND AccountFromId IS NOT NULL AND AccountToId IS NULL) OR
-                (Type=N'Перевод' AND AccountFromId IS NOT NULL AND AccountToId IS NOT NULL)");
+                table.HasCheckConstraint("CK_Operations_AccountRules", @"(Type='Income' AND AccountFromId IS NULL AND AccountToId IS NOT NULL) OR
+                (Type='Expense' AND AccountFromId IS NOT NULL AND AccountToId IS NULL) OR
+                (Type='Transfer' AND AccountFromId IS NOT NULL AND AccountToId IS NOT NULL)");
 
                 table.HasCheckConstraint("CK_Operations_Accounts", "AccountFromId <> AccountToId");
 

@@ -153,12 +153,12 @@ namespace FinTrack.ViewModels
             switch (SelectedReportType)
             {
                 case "Структура расходов по категориям":                   
-                    LoadPieChart(TypeOperation.Расход);
+                    LoadPieChart(TypeOperation.Expense);
                     CurrentChart = ReportChartType.Pie;
                     break;
 
                 case "Структура доходов по категориям":
-                    LoadPieChart(TypeOperation.Доход);
+                    LoadPieChart(TypeOperation.Income);
                     CurrentChart = ReportChartType.Pie;
                     break;
 

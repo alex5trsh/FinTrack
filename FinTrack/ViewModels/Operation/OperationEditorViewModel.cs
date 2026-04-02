@@ -158,7 +158,7 @@ namespace FinTrack.ViewModels
             if (operation == null)
             { 
                 Date= DateTime.Now;
-                Type = TypeOperation.Расход;
+                Type = TypeOperation.Expense;
                 SetAccessControl(true);
                 NameWork = "Добавление новой операции";
                 _operation.SyncState = SyncState.Created;
@@ -281,20 +281,20 @@ namespace FinTrack.ViewModels
             var query = _context.Categories.AsQueryable();
             switch (Type)
             {
-                case (TypeOperation.Доход):
+                case (TypeOperation.Income):
                     IsVisibleAccountFrom = false;
                     IsVisibleAccountTo = true;
                     IsVisibleCategory = true;
                     query = query.Where(c => c.Type == TypeCategory.Income);
                     break;
 
-                case (TypeOperation.Расход):
+                case (TypeOperation.Expense):
                     IsVisibleAccountFrom = true;
                     IsVisibleAccountTo = false;
                     IsVisibleCategory = true;
                     query = query.Where(c => c.Type == TypeCategory.Expense);
                     break;
-                case (TypeOperation.Перевод):
+                case (TypeOperation.Transfer):
                     IsVisibleAccountFrom = true;
                     IsVisibleAccountTo = true;
                     IsVisibleCategory = false;
@@ -376,15 +376,15 @@ namespace FinTrack.ViewModels
         private void ValidateCategory()
         {
             ClearErrors(nameof(Category));
-            if (Type == TypeOperation.Доход && Category == null)
+            if (Type == TypeOperation.Income && Category == null)
             {
                 AddError(nameof(Category), "У операции с типом Доход должна быть указана категория.");
             }
-            if (Type == TypeOperation.Расход && Category == null)
+            if (Type == TypeOperation.Expense && Category == null)
             {
                 AddError(nameof(Category), "У операции с типом Расход должна быть указана категория.");
             }
-            if (Type == TypeOperation.Перевод && Category != null)
+            if (Type == TypeOperation.Transfer && Category != null)
             {
                 AddError(nameof(Category), "У операции с типом Перевод не должна быть указана категория.");
             }
@@ -397,15 +397,15 @@ namespace FinTrack.ViewModels
         private void ValidateAccountFrom()
         {
             ClearErrors(nameof(AccountFrom));
-            if(Type == TypeOperation.Доход && AccountFrom!=null)
+            if(Type == TypeOperation.Income && AccountFrom!=null)
             {
                 AddError(nameof(AccountFrom), "У операции с типом Доход не должно быть счета откуда.");
             }
-            if (Type == TypeOperation.Расход && AccountFrom == null)
+            if (Type == TypeOperation.Expense && AccountFrom == null)
             {
                 AddError(nameof(AccountFrom), "У операции с типом Расход должен быть счет откуда.");
             }
-            if (Type == TypeOperation.Перевод && AccountFrom == null)
+            if (Type == TypeOperation.Transfer && AccountFrom == null)
             {
                 AddError(nameof(AccountFrom), "У операции с типом Перевод должен быть счет откуда.");
             }
@@ -418,15 +418,15 @@ namespace FinTrack.ViewModels
         private void ValidateAccountTo()
         {
             ClearErrors(nameof(AccountTo));
-            if (Type == TypeOperation.Доход && AccountTo == null)
+            if (Type == TypeOperation.Income && AccountTo == null)
             {
                 AddError(nameof(AccountTo), "У операции с типом Доход должен быть счет куда.");
             }
-            if (Type == TypeOperation.Расход && AccountTo != null)
+            if (Type == TypeOperation.Expense && AccountTo != null)
             {
                 AddError(nameof(AccountTo), "У операции с типом Расход не должно быть счета куда.");
             }
-            if (Type == TypeOperation.Перевод && AccountTo == null)
+            if (Type == TypeOperation.Transfer && AccountTo == null)
             {
                 AddError(nameof(AccountTo), "У операции с типом Перевод должен быть счет куда.");
             }

@@ -1,12 +1,17 @@
 ﻿
+using System.ComponentModel.DataAnnotations;
+
 namespace FinTrackLibrary.Models.Enums
 {
     public enum TypeOperation
     {
-        Доход,
+        [Display(Name = "Доход")]
+        Income,
 
-        Расход,
+        [Display(Name = "Расход")]
+        Expense,
 
-        Перевод
+        [Display(Name = "Перевод")]
+        Transfer
     }
 }

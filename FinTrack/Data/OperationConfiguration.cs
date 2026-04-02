@@ -1,12 +1,6 @@
 ﻿using FinTrack.Models;
-using FinTrack.Models.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace FinTrack.Data
 {
@@ -16,12 +10,12 @@ namespace FinTrack.Data
         {
             builder.ToTable("Operations", table =>
             {
-                table.HasCheckConstraint("CK_Operations_Type", "Type IN ('Доход'," +
-                    " 'Расход', 'Перевод')");
+                table.HasCheckConstraint("CK_Operations_Type", "Type IN ('Income'," +
+                    " 'Expense', 'Transfer')");
 
-                table.HasCheckConstraint("CK_Operations_AccountRules", @"(Type='Доход' AND AccountFromId IS NULL AND AccountToId IS NOT NULL) OR
-                (Type='Расход' AND AccountFromId IS NOT NULL AND AccountToId IS NULL) OR
-                (Type='Перевод' AND AccountFromId IS NOT NULL AND AccountToId IS NOT NULL)");
+                table.HasCheckConstraint("CK_Operations_AccountRules", @"(Type='Income' AND AccountFromId IS NULL AND AccountToId IS NOT NULL) OR
+                (Type='Expense' AND AccountFromId IS NOT NULL AND AccountToId IS NULL) OR
+                (Type='Transfer' AND AccountFromId IS NOT NULL AND AccountToId IS NOT NULL)");
 
                 table.HasCheckConstraint("CK_Operations_Accounts", "AccountFromId <> AccountToId");
 

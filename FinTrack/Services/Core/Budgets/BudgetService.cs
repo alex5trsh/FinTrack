@@ -37,7 +37,7 @@ namespace FinTrack.Services.Core.Budgets
                     o.UserId == budget.UserId &&
                     o.Date >= budget.StartOfPeriod &&
                     o.Date <= budget.EndOfPeriod &&
-                    o.Type == TypeOperation.Расход);
+                    o.Type == TypeOperation.Expense);
 
             var spent = query
                 .Sum(o => (decimal?)o.Sum ?? 0);

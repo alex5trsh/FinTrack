@@ -22,7 +22,7 @@ namespace FinTrack.Services.Core.Budgets
 
         public void CheckBudget(Operation operation)
         {
-            if (operation.Type != TypeOperation.Расход)
+            if (operation.Type != TypeOperation.Expense)
             {
                 return;
             }

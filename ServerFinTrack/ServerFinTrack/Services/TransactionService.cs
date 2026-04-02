@@ -72,12 +72,12 @@ namespace ServerFinTrack.Services
 
             switch (operation.Type)
             {
-                case TypeOperation.Доход:
+                case TypeOperation.Income:
                     operation.AccountTo.CurrentBalance += amount;
                     _context.Accounts.Update(operation.AccountTo);
                     break;
 
-                case TypeOperation.Расход:
+                case TypeOperation.Expense:
                     if (operation.AccountFrom.CurrentBalance < operation.Sum && !undo)
                     {
                         return false;
@@ -86,7 +86,7 @@ namespace ServerFinTrack.Services
                     _context.Accounts.Update(operation.AccountFrom);
                     break;
 
-                case TypeOperation.Перевод:
+                case TypeOperation.Transfer:
                     if (operation.AccountFrom.CurrentBalance < operation.Sum && !undo)
                     {
                         return false;

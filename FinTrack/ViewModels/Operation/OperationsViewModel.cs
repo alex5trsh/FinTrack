@@ -165,13 +165,13 @@ namespace FinTrack.ViewModels
             switch (SelectedTypeFilter)
             {
                 case "Income":
-                    query = query.Where(c => c.Type == TypeOperation.Доход);
+                    query = query.Where(c => c.Type == TypeOperation.Income);
                     break;
                 case "Expense":
-                    query = query.Where(c => c.Type == TypeOperation.Расход);
+                    query = query.Where(c => c.Type == TypeOperation.Expense);
                     break;
                 case "Transfer":
-                    query = query.Where(c => c.Type == TypeOperation.Перевод);
+                    query = query.Where(c => c.Type == TypeOperation.Transfer);
                     break;
             }
 
@@ -230,7 +230,7 @@ namespace FinTrack.ViewModels
             DateTime start = DateTime.Today;
             DateTime end = DateTime.Today;
 
-            var data = _reportService.GetCategoryPieData(start, end, 0, 0, TypeOperation.Расход);
+            var data = _reportService.GetCategoryPieData(start, end, 0, 0, TypeOperation.Expense);
 
             PieSeries = data
                 .Select((d, i) => new PieSeries<double>

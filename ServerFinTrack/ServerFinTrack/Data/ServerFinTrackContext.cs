@@ -15,6 +15,8 @@ namespace ServerFinTrack.Data
         public DbSet<Budget> Budgets { get; set; } = null!;
         public DbSet<Reminder> Reminders { get; set; } = null!;
 
+        public DbSet<EmailConfirmation> EmailConfirmations { get; set; } = null!;
+
         public ServerFinTrackContext(DbContextOptions <ServerFinTrackContext> options): base(options) 
         {
             //Database.EnsureDeleted();
@@ -25,6 +27,7 @@ namespace ServerFinTrack.Data
         {
             //modelBuilder.ApplyConfigurationsFromAssembly(typeof(ServerFinTrackContext).Assembly);
             modelBuilder.ApplyConfiguration(new UserConfiguration());
+            modelBuilder.ApplyConfiguration(new EmailConfirmationConfiguration());
             modelBuilder.ApplyConfiguration(new AccountConfiguration());
             modelBuilder.ApplyConfiguration(new CategoryConfiguration());
             modelBuilder.ApplyConfiguration(new OperationConfiguration());

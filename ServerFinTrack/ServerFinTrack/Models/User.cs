@@ -35,6 +35,8 @@ namespace ServerFinTrack.Models
 
         public ICollection<Reminder> Reminders { get; set; } = new List<Reminder>();
 
+        public ICollection<EmailConfirmation> EmailConfirmations { get; set; } = new List<EmailConfirmation>();
+
         public User()
         {
 

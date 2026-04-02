@@ -16,9 +16,9 @@ namespace ServerFinTrack.Data
                 .IsRequired()
                 .HasMaxLength(50);
 
-            builder.Property(u => u.Surname)
-                .IsRequired()
-                .HasMaxLength(50);
+            builder.HasIndex(x => x.Email)
+                .IsUnique()
+                .HasFilter("[IsDeleted] = 0");
 
             builder.Property(u => u.PasswordHash)
                 .IsRequired()
@@ -57,6 +57,11 @@ namespace ServerFinTrack.Data
                 .WithOne(r => r.User)
                 .HasForeignKey(r => r.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasMany(u => u.EmailConfirmations)
+                .WithOne(r => r.User)
+                .HasForeignKey(r => r.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

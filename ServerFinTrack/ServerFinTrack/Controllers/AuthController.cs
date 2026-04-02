@@ -1,11 +1,8 @@
 ﻿using FinTrackLibrary.DTO.Auth;
 using FinTrackLibrary.DTO.Email;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using ServerFinTrack.Data;
-using ServerFinTrack.Models;
 using ServerFinTrack.Services;
-using System.Text;
 
 namespace ServerFinTrack.Controllers
 {
@@ -17,12 +14,11 @@ namespace ServerFinTrack.Controllers
 
         private readonly AuthService _authService;
 
-        public AuthController(ServerFinTrackContext context)
+        public AuthController(ServerFinTrackContext context, AuthService authService)
         {
             _context = context;
-            _authService = new AuthService(_context);
+            _authService = authService;
         }
-
 
         [HttpPost("register")]
         public async Task<IActionResult> Register(AuthRequest request)
@@ -35,6 +31,54 @@ namespace ServerFinTrack.Controllers
             }
 
             return Ok(result);
+        }
+
+        [HttpPost("resend")]
+        public async Task<IActionResult> Resend([FromBody] EmailConfirmationDTO dto)
+        {
+            var result = await _authService.SendConfirmationAsync(dto);
+
+            if (!result)
+            {
+                return BadRequest("Ошибка при отправке.");
+            }
+
+            return Ok();
+        }
+
+        [HttpPost("change-email")]
+        public async Task<IActionResult> ChangeEmail(EmailConfirmationDTO dto)
+        {
+            var result = await _authService.ChangeEmailAsync(dto);
+
+            if (!result)
+            {
+                return BadRequest("Ошибка при смена почты.");
+            }
+
+            return Ok();
+        }
+
+        [HttpGet("confirm-email")]
+        public async Task<IActionResult> ConfirmEmail(string token)
+        {
+            var result = await _authService.ConfirmEmailAsync(token);
+
+            if (!result)
+                return BadRequest("Ошибка подтверждения");
+
+            return Ok();
+        }
+
+        [HttpGet("check-confirmation")]
+        public async Task<IActionResult> CheckConfirmation([FromQuery] EmailConfirmationDTO dto)
+        {
+            var result = await _authService.CheckConfirmationAsync(dto);
+
+            if (!result)
+                return BadRequest("Ошибка подтверждения");
+
+            return Ok();
         }
 
         [HttpPost("login")]

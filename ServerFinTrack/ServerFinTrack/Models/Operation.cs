@@ -68,5 +68,18 @@ namespace ServerFinTrack.Models
                 CategoryId = null;
             }
         }
+
+        public void CopyOperation(Operation operation)
+        {
+            UserId = operation.UserId;
+            Date = operation.Date;
+            Type = operation.Type;
+            Sum = operation.Sum;
+            Category = operation.Category;
+            AccountFromId = operation.AccountFromId;
+            AccountToId = operation.AccountToId;
+            Description = operation.Description;
+            CreatedAt = operation.CreatedAt;
+        }
     }
 }

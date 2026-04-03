@@ -15,24 +15,40 @@ namespace ServerFinTrack.Services
 
         public async Task SendAsync(string toEmail, string subject, string body)
         {
-            var email = new MimeMessage();
+            const int maxRetries = 3;
 
-            email.From.Add(new MailboxAddress(_settings.SenderName, _settings.SenderEmail));
-            email.To.Add(MailboxAddress.Parse(toEmail));
-            email.Subject = subject;
-
-            email.Body = new TextPart("plain")
+            for (int attempt = 1; attempt <= maxRetries; attempt++)
             {
-                Text = body
-            };
+                try
+                {
+                    var email = new MimeMessage();
 
-            using var smtp = new MailKit.Net.Smtp.SmtpClient();
+                    email.From.Add(new MailboxAddress(_settings.SenderName, _settings.SenderEmail));
+                    email.To.Add(MailboxAddress.Parse(toEmail));
+                    email.Subject = subject;
 
-            await smtp.ConnectAsync(_settings.SmtpServer, _settings.Port, MailKit.Security.SecureSocketOptions.StartTls);
-            await smtp.AuthenticateAsync(_settings.Username, _settings.Password);
+                    email.Body = new TextPart("plain")
+                    {
+                        Text = body
+                    };
 
-            await smtp.SendAsync(email);
-            await smtp.DisconnectAsync(true);
+                    using var smtp = new MailKit.Net.Smtp.SmtpClient();
+
+                    await smtp.ConnectAsync(_settings.SmtpServer, _settings.Port, MailKit.Security.SecureSocketOptions.StartTls);
+                    await smtp.AuthenticateAsync(_settings.Username, _settings.Password);
+
+                    await smtp.SendAsync(email);
+                    await smtp.DisconnectAsync(true);
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    if (attempt == maxRetries)
+                        throw; 
+
+                    await Task.Delay(1000 * attempt);
+                }
+            }
         }
     }
 }

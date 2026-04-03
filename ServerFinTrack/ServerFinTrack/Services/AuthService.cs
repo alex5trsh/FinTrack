@@ -25,39 +25,69 @@ namespace ServerFinTrack.Services
                 && u.Email == request.Email
                 && !u.IsDeleted);
 
-            if (existingUser != null)
+            if (existingUser != null && existingUser.IsEmailConfirmed)
             {
                 return null;
             }
+
             var passwordHash = PasswordHelper.HashPassword(request.Password);
             var user = new User(request.Name, request.Email, passwordHash);
-            _context.Users.Add(user);
-            await _context.SaveChangesAsync();
 
-            await SendConfirmationAsync(new EmailConfirmationDTO { UserId = user.Id, Email = user.Email});
+            if (existingUser == null)
+            {
+                user.UpdatedAt = user.CreatedAt;
+                _context.Users.Add(user);
+                await _context.SaveChangesAsync();
+            }
 
-            return new AuthResponse 
-            { 
-                Id = user.Id, 
-                DateOfRegistration = DateTime.UtcNow };
+            try
+            {
+                await SendConfirmationAsync(new EmailConfirmationDTO { UserId = user.Id, Email = user.Email });
+            }
+            catch
+            {
+
+            }
+
+            return new AuthResponse
+            {
+                Id = user.Id,           
+                CreatedAt = user.CreatedAt,
+                UpdatedAt = user.UpdatedAt,
+                IsEmailConfirmed = user.IsEmailConfirmed
+            };
         }
 
-        public async Task<bool> ChangeEmailAsync(EmailConfirmationDTO dto)
+        public async Task<AuthResponse> ChangeEmailAsync(EmailConfirmationDTO dto)
         {
             var user = await _context.Users
                 .FirstOrDefaultAsync(x => x.Id == dto.UserId 
                 && !x.IsDeleted);
 
             if (user == null)
-                return false;
+                return null;
 
             user.Email = dto.Email;
             user.UpdatedAt = DateTime.UtcNow;
+            user.IsEmailConfirmed = false;
             await _context.SaveChangesAsync();
 
-            await SendConfirmationAsync(new EmailConfirmationDTO { UserId = user.Id, Email = user.Email });
+            try
+            {
+                await SendConfirmationAsync(new EmailConfirmationDTO { UserId = user.Id, Email = user.Email });
+            }
+            catch
+            {
 
-            return true;
+            }
+
+            return new AuthResponse
+            {
+                Id = user.Id,
+                CreatedAt = user.CreatedAt,
+                UpdatedAt = user.UpdatedAt,
+                IsEmailConfirmed = user.IsEmailConfirmed
+            };
         }
 
         public async Task<bool> SendConfirmationAsync(EmailConfirmationDTO dto)
@@ -91,12 +121,19 @@ namespace ServerFinTrack.Services
 
             var link = $"https://your-api.com/api/auth/confirm-email?token={Uri.EscapeDataString(token)}";
 
-            await _emailService.SendAsync(
+            try
+            {
+                await _emailService.SendAsync(
                 user.Email,
                 "Подтверждение почты",
                 $"Чтобы завершить регистрацию, подтвердите почту по ссылке:\n{link}\n" +
                 $"Если это были не вы — просто проигнорируйте письмо."
-            );
+                );
+            }
+            catch
+            {
+                return false;
+            }
 
             return true;
         }
@@ -118,6 +155,7 @@ namespace ServerFinTrack.Services
                 return false;
 
             user.IsEmailConfirmed = true;
+            user.UpdatedAt = DateTime.UtcNow;
             confirmation.IsUsed = true;
 
             await _context.SaveChangesAsync();
@@ -125,14 +163,24 @@ namespace ServerFinTrack.Services
             return true;
         }
 
-        public async Task<bool> CheckConfirmationAsync(EmailConfirmationDTO dto)
+        public async Task<AuthResponse> CheckConfirmationAsync(int userId)
         {
-            var user = await _context.Users.FindAsync(dto.UserId);
+            var user = await _context.Users.FindAsync(userId);
 
             if (user == null)
-                return false;
+                return null;
 
-            return user.IsEmailConfirmed;
+            return new AuthResponse
+            {
+                Id = user.Id,
+                IsEmailConfirmed = user.IsEmailConfirmed,
+                UpdatedAt = user.UpdatedAt
+            };
+        }
+
+        public async Task<bool> CheckEmailAsync(string email)
+        {
+            return await _context.Users.AnyAsync(u => u.Email == email && !u.IsDeleted);
         }
 
         public async Task<AuthResponse> LoginAsync(AuthRequest request)
@@ -154,7 +202,9 @@ namespace ServerFinTrack.Services
             return new AuthResponse 
             { 
                 Id = user.Id, 
-                DateOfRegistration = user.DateOfRegistration 
+                CreatedAt = user.CreatedAt,
+                UpdatedAt = user.UpdatedAt,
+                IsEmailConfirmed = user.IsEmailConfirmed
             };
         }
     }

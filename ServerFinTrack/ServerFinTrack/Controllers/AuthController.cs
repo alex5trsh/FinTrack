@@ -10,13 +10,10 @@ namespace ServerFinTrack.Controllers
     [ApiController]
     public class AuthController : Controller
     {
-        private readonly ServerFinTrackContext _context;
-
         private readonly AuthService _authService;
 
-        public AuthController(ServerFinTrackContext context, AuthService authService)
+        public AuthController(AuthService authService)
         {
-            _context = context;
             _authService = authService;
         }
 
@@ -51,12 +48,12 @@ namespace ServerFinTrack.Controllers
         {
             var result = await _authService.ChangeEmailAsync(dto);
 
-            if (!result)
+            if (result == null)
             {
                 return BadRequest("Ошибка при смена почты.");
             }
 
-            return Ok();
+            return Ok(result);
         }
 
         [HttpGet("confirm-email")]
@@ -70,13 +67,24 @@ namespace ServerFinTrack.Controllers
             return Ok();
         }
 
-        [HttpGet("check-confirmation")]
-        public async Task<IActionResult> CheckConfirmation([FromQuery] EmailConfirmationDTO dto)
+        [HttpGet("{userId}/check-confirmation")]
+        public async Task<IActionResult> CheckConfirmation(int userId)
         {
-            var result = await _authService.CheckConfirmationAsync(dto);
+            var result = await _authService.CheckConfirmationAsync(userId);
+
+            if (result == null)
+                return BadRequest("Ошибка подтверждения");
+
+            return Ok(result);
+        }
+
+        [HttpGet("{email}/check-email")]
+        public async Task<IActionResult> CheckConfirmation(string email)
+        {
+            var result = await _authService.CheckEmailAsync(email);
 
             if (!result)
-                return BadRequest("Ошибка подтверждения");
+                return BadRequest();
 
             return Ok();
         }

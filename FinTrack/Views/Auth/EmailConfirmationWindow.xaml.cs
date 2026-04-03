@@ -23,5 +23,13 @@ namespace FinTrack.Views
                 Close();
             };
         }
+
+        private async void Window_Loaded(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is EmailConfirmationViewModel vm)
+            {
+                await vm.CheckConfirmation();
+            }
+        }
     }
 }

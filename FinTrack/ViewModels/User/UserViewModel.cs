@@ -313,12 +313,21 @@ namespace FinTrack.ViewModels
             PasswordError = null;
             if (string.IsNullOrWhiteSpace(Email))
             {
-                AddError(nameof(Email), "Пароль не должен быть пустым.");
+                AddError(nameof(Email), "Почта не должна быть пустой.");
                 return;
             }
-            else if (!ValueValidator.CheckStringInRange(Password, 8, 50))
+            if (!ValueValidator.CheckStringInRange(Email, 1, 254))
             {
-                AddError(nameof(Email), "Длина пароля должна быть от 8 до 50 символов.");
+                AddError(nameof(Email), "Длина почты должна быть от 1 до 254 символов.");
+                return;
+            }
+            try
+            {
+                var addr = new System.Net.Mail.MailAddress(Email);
+            }
+            catch
+            {
+                AddError(nameof(Email), "Некорректный формат почты.");
                 return;
             }
             _user.Email = Email;

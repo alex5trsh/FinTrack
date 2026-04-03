@@ -96,6 +96,13 @@ namespace FinTrack.ViewModels
                 return;
             }
 
+            var isEmailExist = await _authService.CheckEmailAsync(_user.Email);
+            if (isEmailExist)
+            {
+                MessageBox.Show("Эта почта уже используется.");
+                return;
+            }
+
             var result = await _authService.RegisterAsync(_user, Password);
             if (result == null)
             {
@@ -103,7 +110,7 @@ namespace FinTrack.ViewModels
                 return;
             }
             _user.ServerId = result.Id;
-            _user.DateOfRegistration = result.DateOfRegistration;
+            _user.DateOfRegistration = DateTime.UtcNow;
             _user.LastSync = DateTime.Now;
 
             _context.Users.Add(_user);
@@ -139,12 +146,21 @@ namespace FinTrack.ViewModels
             ClearErrors(nameof(Email));
             if (string.IsNullOrWhiteSpace(Email))
             {
-                AddError(nameof(Email), "Фамилия не должна быть пустой.");
+                AddError(nameof(Email), "Почта не должна быть пустой.");
                 return;
             }
-            else if (!ValueValidator.CheckStringInRange(Email, 1, 50))
+            if (!ValueValidator.CheckStringInRange(Email, 1, 254))
             {
-                AddError(nameof(Email), "Длина фамилии должна быть от 1 до 50 символов.");
+                AddError(nameof(Email), "Длина почты должна быть от 1 до 254 символов.");
+                return;
+            }
+            try
+            {
+                var addr = new System.Net.Mail.MailAddress(Email);
+            }
+            catch
+            {
+                AddError(nameof(Email), "Некорректный формат почты.");
                 return;
             }
             _user.Email = Email;

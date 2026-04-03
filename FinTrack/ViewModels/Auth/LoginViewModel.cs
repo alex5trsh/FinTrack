@@ -58,7 +58,6 @@ namespace FinTrack.ViewModels
             ValidateEmail();
         }
 
-
         partial void OnPasswordChanged(string value)
         {
             ValidatePassword();
@@ -120,9 +119,9 @@ namespace FinTrack.ViewModels
                     {
                         ServerId = result.Id,
                         Name = _user.Name,
-                        Email = "atresagina@gmail.com",
+                        Email = _user.Email,
                         PasswordHash = _user.PasswordHash,
-                        DateOfRegistration = result.DateOfRegistration,
+                        DateOfRegistration = DateTime.UtcNow,
                         //UpdatedAt = result.UpdatedAt,
                         // CreatedAt = result.CreatedAt
 
@@ -187,6 +186,17 @@ namespace FinTrack.ViewModels
             }
         }
 
+        [RelayCommand]
+        private void OpenRecoverPasswordWindow()
+        {
+            //var recoverPasswordWindow = new RecoverPasswordWindow();
+
+            //if (recoverPasswordWindow.ShowDialog() == true)
+            //{
+            MessageBox.Show("Пароль восстановлен, теперь можно войти.");
+            //}
+        }
+
         private void ValidateName()
         {
             ClearErrors(nameof(Name));
@@ -208,12 +218,21 @@ namespace FinTrack.ViewModels
             ClearErrors(nameof(Email));
             if (string.IsNullOrWhiteSpace(Email))
             {
-                AddError(nameof(Email), "Фамилия не должна быть пустой.");
+                AddError(nameof(Email), "Почта не должна быть пустой.");
                 return;
             }
-            else if (!ValueValidator.CheckStringInRange(Email, 1, 50))
+            if (!ValueValidator.CheckStringInRange(Email, 1, 254))
             {
-                AddError(nameof(Email), "Длина фамилии должна быть от 1 до 50 символов.");
+                AddError(nameof(Email), "Длина почты должна быть от 1 до 254 символов.");
+                return;
+            }
+            try
+            {
+                var addr = new System.Net.Mail.MailAddress(Email);
+            }
+            catch
+            {
+                AddError(nameof(Email), "Некорректный формат почты.");
                 return;
             }
             _user.Email = Email;

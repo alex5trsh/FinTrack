@@ -7,7 +7,7 @@ namespace FinTrack.Models
 
         public static int CurrentServerUserId { get; set; }
 
-        public static DateTime CurrentUserDateOfRegistration { get; set; }
+        public static DateTime CurrentUserCreatedAt { get; set; }
 
         public static DateTime LastSync { get; set; }
 
@@ -15,7 +15,7 @@ namespace FinTrack.Models
         {
             CurrentUserId = -1;
             CurrentServerUserId = -1;
-            CurrentUserDateOfRegistration = default;
+            CurrentUserCreatedAt = default;
             LastSync = default;
         }
     }

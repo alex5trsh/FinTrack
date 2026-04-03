@@ -17,7 +17,7 @@ namespace FinTrack.ViewModels
         private Budget _selectedBudget;
 
         [ObservableProperty]
-        private DateTime _startOfPeriodFilter = Session.CurrentUserDateOfRegistration;
+        private DateTime _startOfPeriodFilter = Session.CurrentUserCreatedAt;
 
         [ObservableProperty]
         private DateTime _endOfPeriodFilter=DateTime.Today.AddYears(1);

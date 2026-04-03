@@ -7,15 +7,11 @@ namespace ServerFinTrack.Models
 
         public string Name { get; set; }
 
-        public string Surname { get; set; }
-
         public string Email { get; set; }
 
         public bool IsEmailConfirmed { get; set; } 
 
         public string PasswordHash { get; set; }
-
-        public DateTime DateOfRegistration { get; private set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

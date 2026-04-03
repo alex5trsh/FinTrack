@@ -39,7 +39,7 @@ namespace FinTrack.ViewModels
         private string _email;
 
         [ObservableProperty]
-        private DateTime _dateOfRegistration;
+        private DateTime _createdAt;
 
         [ObservableProperty]
         private bool _isVisibleSaveButtons;
@@ -101,7 +101,7 @@ namespace FinTrack.ViewModels
             _user.CopyUser(_oldUser);
             Name = _user.Name;
             Email = _user.Email;
-            DateOfRegistration = _oldUser.DateOfRegistration.Date;
+            CreatedAt = _oldUser.CreatedAt.Date;
             SetAccessControl(false);
         }
 

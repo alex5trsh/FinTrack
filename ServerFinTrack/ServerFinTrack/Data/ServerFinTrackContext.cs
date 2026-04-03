@@ -19,8 +19,7 @@ namespace ServerFinTrack.Data
 
         public ServerFinTrackContext(DbContextOptions <ServerFinTrackContext> options): base(options) 
         {
-            //Database.EnsureDeleted();
-            //Database.EnsureCreated();
+
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

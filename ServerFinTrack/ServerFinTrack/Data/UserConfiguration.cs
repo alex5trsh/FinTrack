@@ -24,10 +24,6 @@ namespace ServerFinTrack.Data
                 .IsRequired()
                 .HasMaxLength(200);
 
-            builder.Property(u => u.DateOfRegistration)
-                .IsRequired()
-                .HasDefaultValueSql("GETDATE()");
-
             builder.HasMany(u => u.Accounts)
                 .WithOne(a => a.User)
                 .HasForeignKey(a => a.UserId)

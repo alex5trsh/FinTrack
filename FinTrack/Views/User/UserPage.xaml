@@ -44,7 +44,7 @@
             </StackPanel>
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="Дата регистрации:"  Margin="5"/>
-                <TextBlock Text="{Binding DateOfRegistration, StringFormat={} {0:dd.MM.yyyy}}"  Margin="0,5,5,5"/>
+                <TextBlock Text="{Binding CreatedAt, StringFormat={} {0:dd.MM.yyyy}}"  Margin="0,5,5,5"/>
             </StackPanel>
             <Button Grid.Column="1" Grid.Row="0" x:Name="SaveButton" Content="Сохранить"  Margin="5" Command="{Binding SaveCommand}"
                 Visibility="{Binding IsVisibleSaveButtons, Converter={StaticResource BoolToVis}}" />

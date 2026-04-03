@@ -29,7 +29,7 @@ namespace FinTrack.ViewModels
         private string _selectedTypeFilter = "All";
 
         [ObservableProperty]
-        private DateTime _startDateFilter = Session.CurrentUserDateOfRegistration;
+        private DateTime _startDateFilter = Session.CurrentUserCreatedAt;
 
         [ObservableProperty]
         private DateTime _endDateFilter = DateTime.Today;

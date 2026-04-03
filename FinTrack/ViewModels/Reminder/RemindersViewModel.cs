@@ -16,7 +16,7 @@ namespace FinTrack.ViewModels
         private Reminder _selectedReminder;
 
         [ObservableProperty]
-        private DateTime _startDateFilter = Session.CurrentUserDateOfRegistration;
+        private DateTime _startDateFilter = Session.CurrentUserCreatedAt;
 
         [ObservableProperty]
         private DateTime _endDateFilter = DateTime.Today.AddYears(1);

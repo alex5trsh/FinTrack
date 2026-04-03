@@ -27,10 +27,6 @@ namespace FinTrack.Data
                 .IsRequired()
                 .HasMaxLength(200);
 
-            builder.Property(u => u.DateOfRegistration)
-                .IsRequired()
-                .HasDefaultValueSql("DATE('now', 'localtime')");
-
             builder.Property(u => u.LastSync)
                 .IsRequired();
 

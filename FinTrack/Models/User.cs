@@ -12,11 +12,10 @@ namespace FinTrack.Models
         public string Email { get; set; }
 
         public bool IsEmailConfirmed { get; set; }
-        public string PasswordHash { get; set; }        
+
+        public string PasswordHash { get; set; }
 
         //public string? AccessToken { get; set; }
-
-        public DateTime DateOfRegistration {get; set;}
 
         public DateTime LastSync { get; set; }
 

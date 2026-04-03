@@ -188,7 +188,7 @@ namespace FinTrack.ViewModels
             IsIncomeSelected = true;
             IsIncomingTransferSelected = true;
             IsOutgoingTransferSelected = true;
-            SelectedStartDate = Session.CurrentUserDateOfRegistration.Date;
+            SelectedStartDate = Session.CurrentUserCreatedAt.Date;
             SelectedEndDate = DateTime.Today;
             SelectedDetaile = Details[1];
             SelectedStatus = Status.InProcess;

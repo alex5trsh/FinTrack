@@ -10,7 +10,9 @@ namespace FinTrackLibrary.DTO.Budget
     {
         public int? ServerId { get; set; }
 
-        public int ServerUserId { get; set; }
+        public int ServerFamilyMemberId { get; set; }
+
+        public int ServerFamilyId { get; set; }
 
         public int? ServerCategoryId { get; set; }
 

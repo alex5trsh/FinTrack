@@ -13,7 +13,9 @@ namespace FinTrackLibrary.DTO.Category
     {
         public int? ServerId { get; set; }
 
-        public int ServerUserId { get; set; }
+        public int ServerFamilyMemberId { get; set; }
+
+        public int ServerFamilyId { get; set; }
 
         public int? ServerParentCategoryId { get; set; }
 

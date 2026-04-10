@@ -10,9 +10,9 @@ namespace FinTrack.Models
 
         public int? ServerId { get; set; }
 
-        public int UserId { get; set; }
+        public int FamilyMemberId { get; set; }
 
-        public int ServerUserId { get; set; }
+        public int ServerFamilyMemberId { get; set; }
 
         public string Name { get; set; }
 
@@ -28,7 +28,7 @@ namespace FinTrack.Models
 
         public DateTime UpdatedAt { get; set; }
 
-        public User? User { get; set; }
+        public FamilyMember? FamilyMember { get; set; }
 
         public FinancialGoal? FinancialGoal { get; set; }
         
@@ -44,13 +44,13 @@ namespace FinTrack.Models
         {
         }
 
-        public Account(int? serverId, int userId, int serverUserId, string name,TypeAccount type, 
+        public Account(int? serverId, int familyMemberId, int serverFamilyMemberId, string name,TypeAccount type, 
             decimal currentBalance, bool isActive, SyncState syncState, DateTime createdAt, 
             DateTime updatedAt)
         {
             ServerId = serverId;
-            UserId = userId;
-            ServerUserId = serverUserId;
+            FamilyMemberId = familyMemberId;
+            ServerFamilyMemberId = serverFamilyMemberId;
             Name = name;
             Type = type;
             CurrentBalance = currentBalance;
@@ -62,7 +62,7 @@ namespace FinTrack.Models
 
         public void CopyAccount(Account account)
         {
-            UserId = account.UserId;
+            FamilyMemberId = account.FamilyMemberId;
             Name = account.Name;
             Type = account.Type;
             CurrentBalance = account.CurrentBalance;

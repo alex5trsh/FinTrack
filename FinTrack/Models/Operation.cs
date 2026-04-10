@@ -1,7 +1,5 @@
 ﻿using FinTrack.Models.Enums;
 using FinTrackLibrary.Models.Enums;
-using Microsoft.Identity.Client;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace FinTrack.Models
 {
@@ -11,9 +9,9 @@ namespace FinTrack.Models
 
         public int? ServerId { get; set; }
 
-        public int UserId { get; set; }
+        public int FamilyMemberId { get; set; }
 
-        public int ServerUserId { get; set; }
+        public int ServerFamilyMemberId { get; set; }
 
         public DateTime Date { get; set; }
 
@@ -41,7 +39,7 @@ namespace FinTrack.Models
 
         public DateTime UpdatedAt { get; set; }
 
-        public User? User { get; set; }
+        public FamilyMember? FamilyMember { get; set; }
 
         public Category? Category { get; set; }
 
@@ -54,14 +52,14 @@ namespace FinTrack.Models
 
         } 
 
-        public Operation(int? serverId, int userId, int serverUserId, DateTime date, TypeOperation type,
+        public Operation(int? serverId, int familyMemberId, int serverFamilyMemberId, DateTime date, TypeOperation type,
             int? categoryId, int? serverCategoryId, decimal sum, int? accountFromId, int? serverAccountFromId,
             int? accountToId, int? serverAccountToId, string? description,
             SyncState syncState, DateTime createdAt, DateTime updatedAt)
         {
             ServerId = serverId;
-            UserId = userId;
-            ServerUserId = serverUserId;
+            FamilyMemberId = familyMemberId;
+            ServerFamilyMemberId = serverFamilyMemberId;
             Date = date;
             Type = type;
             CategoryId = categoryId;
@@ -79,7 +77,7 @@ namespace FinTrack.Models
 
         public void CopyOperation(Operation operation)
         {
-            UserId = operation.UserId;
+            FamilyMemberId = operation.FamilyMemberId;
             Date = operation.Date;
             Type = operation.Type;
             Sum = operation.Sum;

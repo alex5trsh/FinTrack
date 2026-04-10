@@ -3,9 +3,9 @@ namespace FinTrack.Models
 {
     public class User
     {
-        public int Id { get; private set;}
+        public int Id { get; private set; }
 
-        public int ServerId { get; set;}
+        public int ServerId { get; set; }
 
         public string Name { get; set; }
 
@@ -22,6 +22,8 @@ namespace FinTrack.Models
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         public DateTime UpdatedAt { get; set; }
+
+        public FamilyMember? FamilyMember { get; set; }
 
         public ICollection<Account> Accounts { get; set; } = new List<Account>();
 

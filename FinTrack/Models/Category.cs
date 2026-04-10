@@ -1,6 +1,5 @@
 ﻿using FinTrack.Models.Enums;
 using FinTrackLibrary.Models.Enums;
-using Microsoft.Identity.Client;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace FinTrack.Models
@@ -11,9 +10,9 @@ namespace FinTrack.Models
 
         public int? ServerId { get; set; }
 
-        public int UserId { get; set; }
+        public int FamilyId { get; set; }
 
-        public int ServerUserId { get; set; }
+        public int ServerFamilyId { get; set; }
 
         public int? ParentCategoryId { get; set; }
 
@@ -29,7 +28,7 @@ namespace FinTrack.Models
 
         public DateTime UpdatedAt { get; set; }
 
-        public User? User { get; set; }
+        public Family? Family { get; set; }
 
         public Category? ParentCategory { get; set; }
 
@@ -58,12 +57,12 @@ namespace FinTrack.Models
 
         }
 
-        public Category(int? serverId, int userId, int serverUserId, int? parentCategoryId, int? serverParentCategoryId,
+        public Category(int? serverId, int familyId, int serverFamilyId, int? parentCategoryId, int? serverParentCategoryId,
             string name, TypeCategory type, SyncState syncState, DateTime createdAt, DateTime updatedAt)
         {
             ServerId = serverId;
-            UserId = userId;
-            ServerUserId = serverUserId;
+            FamilyId = familyId;
+            ServerFamilyId = serverFamilyId;
             ParentCategoryId = parentCategoryId;
             ServerParentCategoryId = serverParentCategoryId;
             Name = name;
@@ -75,7 +74,7 @@ namespace FinTrack.Models
 
         public void CopyCategory(Category category)
         {
-            UserId = category.UserId;
+            FamilyId = category.FamilyId;
             ParentCategoryId = category.ParentCategoryId;
             Name = category.Name;
             Type = category.Type;

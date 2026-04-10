@@ -1,6 +1,5 @@
 ﻿using FinTrack.Models.Enums;
 using FinTrackLibrary.Models.Enums;
-using Microsoft.Identity.Client;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace FinTrack.Models
@@ -11,9 +10,9 @@ namespace FinTrack.Models
 
         public int? ServerId { get; set; }
 
-        public int UserId { get; set; }
+        public int FamilyMemberId { get; set; }
 
-        public int ServerUserId { get; set; }
+        public int ServerFamilyMemberId { get; set; }
 
         public int? AccountId { get; set; }
 
@@ -53,7 +52,7 @@ namespace FinTrack.Models
             }
         }
 
-        public User? User { get; set; }
+        public FamilyMember? FamilyMember { get; set; }
 
         public Account? Account { get; set; }
 
@@ -64,10 +63,10 @@ namespace FinTrack.Models
             
         }
 
-        public Reminder(int userId,  int? accountId, int? categoryId,TypeReminder type, string text, DateTime date,
+        public Reminder(int familyMemberId,  int? accountId, int? categoryId,TypeReminder type, string text, DateTime date,
             TimeSpan time)
         {
-            UserId = userId;
+            FamilyMemberId = familyMemberId;
             AccountId = accountId;
             CategoryId = categoryId;
             Type = type;
@@ -78,13 +77,13 @@ namespace FinTrack.Models
             UpdatedAt = DateTime.UtcNow;
         }
 
-        public Reminder(int? serverId, int userId, int serverUserId, int? accountId, int? serverAccountId,
+        public Reminder(int? serverId, int familyMemberId, int serverFamilyMemberId, int? accountId, int? serverAccountId,
             int? categoryId, int? serverCategoryId, TypeReminder type, string text, DateTime date, TimeSpan time,
             bool isComplete, SyncState syncState, DateTime createdAt, DateTime updatedAt)
         {
             ServerId = serverId;
-            UserId = userId;
-            ServerUserId = serverUserId;
+            FamilyMemberId = familyMemberId;
+            ServerFamilyMemberId = serverFamilyMemberId;
             AccountId = accountId;
             ServerAccountId = serverAccountId;
             CategoryId = categoryId;
@@ -101,7 +100,7 @@ namespace FinTrack.Models
 
         public void CopyReminder(Reminder reminder)
         {
-            UserId = reminder.UserId;
+            FamilyMemberId = reminder.FamilyMemberId;
             AccountId = reminder.AccountId;
             CategoryId = reminder.CategoryId;
             Type = reminder.Type;

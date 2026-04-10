@@ -1,6 +1,5 @@
 ﻿using FinTrack.Models.Enums;
 using FinTrackLibrary.Models.Enums;
-using Microsoft.Identity.Client;
 
 namespace FinTrack.Models
 {
@@ -10,9 +9,9 @@ namespace FinTrack.Models
 
         public int? ServerId { get; set; }
 
-        public int UserId { get; set; }
+        public int FamilyMemberId { get; set; }
 
-        public int ServerUserId { get; set; }
+        public int ServerFamilyMemberId { get; set; }
 
         public int AccountId { get; set; }
 
@@ -36,7 +35,7 @@ namespace FinTrack.Models
 
         public DateTime UpdatedAt { get; set; }
 
-        public User? User { get; set; }
+        public FamilyMember? FamilyMember { get; set; }
 
         public Account? Account { get; set; }
 
@@ -44,13 +43,13 @@ namespace FinTrack.Models
         {
         }
         
-        public FinancialGoal (int? serverId, int userId, int serverUserId, int accountId, int serverAccountId,
+        public FinancialGoal (int? serverId, int familyMemberId, int serverFamilyMemberId, int accountId, int serverAccountId,
             string name, DateTime dateOfStart, DateTime dateOfEnd, decimal sum, Status status, string? description,
             SyncState syncState, DateTime createdAt, DateTime updatedAt)
         {
             ServerId = serverId;
-            UserId = userId;
-            ServerUserId = serverUserId;
+            FamilyMemberId = familyMemberId;
+            ServerFamilyMemberId = serverFamilyMemberId;
             AccountId = accountId;
             ServerAccountId = serverAccountId;
             Name = name;
@@ -66,7 +65,7 @@ namespace FinTrack.Models
         
         public void CopyFinancialGoal(FinancialGoal financialGoal)
         {
-            UserId = financialGoal.UserId;
+            FamilyMemberId = financialGoal.FamilyMemberId;
             AccountId = financialGoal.AccountId;
             Name = financialGoal.Name;
             DateOfStart = financialGoal.DateOfStart;

@@ -1,6 +1,4 @@
 ﻿using FinTrack.Models.Enums;
-using FinTrackLibrary.Models.Enums;
-using Microsoft.Identity.Client;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace FinTrack.Models
@@ -11,9 +9,9 @@ namespace FinTrack.Models
 
         public int? ServerId { get; set; }
 
-        public int UserId { get; set; }
+        public int FamilyMemberId { get; set; }
 
-        public int ServerUserId { get; set; }
+        public int ServerFamilyMemberId { get; set; }
 
         public int? CategoryId { get; set; }
 
@@ -58,7 +56,7 @@ namespace FinTrack.Models
             }
         }
 
-        public User? User { get; set; }
+        public FamilyMember? FamilyMember { get; set; }
 
         public Category? Category { get; set; }
 
@@ -69,13 +67,13 @@ namespace FinTrack.Models
 
         }
 
-        public Budget(int? serverId, int userId, int serverUserId, int? categoryId, int? serverCategoryId,
+        public Budget(int? serverId, int familyMemberId, int serverFamilyMemberId, int? categoryId, int? serverCategoryId,
             int? accountId, int? serverAccountId, DateTime startOfPeriod, DateTime endOfPeriod, decimal limitAmount,
             SyncState syncState, DateTime createdAt, DateTime updatedAt)
         {
             ServerId = serverId;
-            UserId = userId;
-            ServerUserId = serverUserId;
+            FamilyMemberId = familyMemberId;
+            ServerFamilyMemberId = serverFamilyMemberId;
             CategoryId = categoryId;
             ServerCategoryId = serverCategoryId;
             AccountId = accountId;
@@ -90,7 +88,7 @@ namespace FinTrack.Models
 
         public void CopyBudget(Budget budget)
         {
-            UserId = budget.UserId;
+            FamilyMemberId = budget.FamilyMemberId;
             CategoryId = budget.CategoryId;
             AccountId = budget.AccountId;
             StartOfPeriod = budget.StartOfPeriod;

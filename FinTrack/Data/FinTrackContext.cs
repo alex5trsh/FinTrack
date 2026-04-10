@@ -1,22 +1,27 @@
 ﻿using FinTrack.Models;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace FinTrack.Data
 {
     public class FinTrackContext: DbContext
     {
         public DbSet<User> Users { get; set; } = null!;
+
+        public DbSet<Family> Families { get; set; } = null!;
+
+        public DbSet<FamilyMember> FamilyMembers { get; set; } = null!;
+
         public DbSet<Account> Accounts { get; set; } = null!;
+
         public DbSet<Category> Categories { get; set; } = null!;
+
         public DbSet<Operation> Operations { get; set; } = null!;
+
         public DbSet<FinancialGoal> FinancialGoals { get; set; } = null!;
+
         public DbSet<Budget> Budgets { get; set; } = null!;
-        public DbSet<Reminder> Reminders { get; set; } = null!;
+
+        public DbSet<Reminder> Reminders { get; set; } = null!;    
 
         public FinTrackContext()
         {
@@ -32,6 +37,8 @@ namespace FinTrack.Data
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfiguration(new UserConfiguration());
+            modelBuilder.ApplyConfiguration(new FamilyConfiguration());
+            modelBuilder.ApplyConfiguration(new FamilyMemberConfiguration());
             modelBuilder.ApplyConfiguration(new AccountConfiguration());
             modelBuilder.ApplyConfiguration(new CategoryConfiguration());
             modelBuilder.ApplyConfiguration(new OperationConfiguration());

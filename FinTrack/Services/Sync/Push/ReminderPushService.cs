@@ -3,6 +3,7 @@ using FinTrack.Models;
 using FinTrack.Models.Enums;
 using FinTrackLibrary.DTO;
 using FinTrackLibrary.DTO.Category;
+using FinTrackLibrary.DTO.Reminder;
 using System.Net.Http;
 using System.Net.Http.Json;
 
@@ -22,7 +23,7 @@ namespace FinTrack.Services.Sync.Push
 
         public async Task PushDeletedRemindersAsync()
         {
-            var unsynced = _context.Reminders.Where(c => c.UserId == Session.CurrentUserId
+            var unsynced = _context.Reminders.Where(c => c.FamilyMemberId == Session.CurrentFamilyMemberId      
                 && c.SyncState == SyncState.Deleted
                 && c.CategoryId == null == (c.ServerCategoryId == null)
                 && c.AccountId == null == (c.ServerAccountId == null)).ToList();
@@ -44,7 +45,7 @@ namespace FinTrack.Services.Sync.Push
 
         public async Task PushCreatedRemindersAsync()
         {
-            var unsynced = _context.Reminders.Where(c => c.UserId == Session.CurrentUserId
+            var unsynced = _context.Reminders.Where(c => c.FamilyMemberId == Session.CurrentFamilyMemberId
                 && c.SyncState != SyncState.Synchronized
                 && c.CategoryId == null == (c.ServerCategoryId == null)
                 && c.AccountId == null == (c.ServerAccountId == null)).ToList();
@@ -80,7 +81,7 @@ namespace FinTrack.Services.Sync.Push
             var createReminder = new ReminderDTO
             {
                 ServerId = reminder.ServerId,
-                ServerUserId = reminder.ServerUserId,
+                ServerFamilyMemberId = reminder.ServerFamilyMemberId,
                 ServerAccountId = reminder.ServerAccountId,
                 ServerCategoryId = reminder.ServerCategoryId,
                 Type = reminder.Type,
@@ -108,7 +109,7 @@ namespace FinTrack.Services.Sync.Push
             var updateReminder = new ReminderDTO
             {
                 ServerId = reminder.ServerId,
-                ServerUserId = reminder.ServerUserId,
+                ServerFamilyMemberId = reminder.ServerFamilyMemberId,
                 ServerAccountId = reminder.ServerAccountId,
                 ServerCategoryId = reminder.ServerCategoryId,
                 Type = reminder.Type,

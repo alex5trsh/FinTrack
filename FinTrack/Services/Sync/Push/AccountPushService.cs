@@ -21,7 +21,7 @@ namespace FinTrack.Services.Sync.Push
 
         public async Task PushDeletedAccountsAsync()
         {
-            var unsynced = _context.Accounts.Where(c => c.UserId == Session.CurrentUserId
+            var unsynced = _context.Accounts.Where(c => c.FamilyMemberId == Session.CurrentFamilyMemberId
                 && c.SyncState == SyncState.Deleted).ToList();
 
             foreach (var account in unsynced)
@@ -40,7 +40,7 @@ namespace FinTrack.Services.Sync.Push
 
         public async Task PushCreatedAccountsAsync()
         {
-            var unsynced = _context.Accounts.Where(c => c.UserId == Session.CurrentUserId
+            var unsynced = _context.Accounts.Where(c => c.FamilyMemberId == Session.CurrentFamilyMemberId
                 && c.SyncState != SyncState.Synchronized).ToList();
 
             foreach (var account in unsynced)
@@ -73,7 +73,7 @@ namespace FinTrack.Services.Sync.Push
             var createAccount = new AccountDTO
             {
                 ServerId = account.ServerId,
-                ServerUserId = account.ServerUserId,
+                ServerFamilyMemberId = account.ServerFamilyMemberId,
                 Name = account.Name,
                 Type = account.Type,
                 CurrentBalance = account.CurrentBalance,
@@ -91,17 +91,17 @@ namespace FinTrack.Services.Sync.Push
                     account.SyncState = SyncState.Synchronized;
 
                     var budgets = _context.Budgets.Where(b => b.CategoryId == account.Id
-                        && b.UserId == Session.CurrentUserId);
+                        && b.FamilyMemberId == Session.CurrentFamilyMemberId);
                     foreach (var budget in budgets)
                         budget.ServerAccountId = account.ServerId;
 
                     var reminders = _context.Reminders.Where(r => r.AccountId == account.Id
-                        && r.UserId == Session.CurrentUserId);
+                        && r.FamilyMemberId == Session.CurrentFamilyMemberId);
                     foreach (var reminder in reminders)
                         reminder.ServerAccountId = account.ServerId;
 
                     var financialGoal = _context.FinancialGoals.FirstOrDefault(r => r.AccountId == account.Id
-                        && r.UserId == Session.CurrentUserId);
+                        && r.FamilyMemberId == Session.CurrentFamilyMemberId);
                     if (financialGoal != null)
                     {
                         financialGoal.ServerAccountId = account.ServerId;
@@ -115,7 +115,7 @@ namespace FinTrack.Services.Sync.Push
             var updateAccount = new AccountDTO
             {
                 ServerId = account.ServerId,
-                ServerUserId = account.ServerUserId,
+                ServerFamilyMemberId = account.ServerFamilyMemberId,
                 Name = account.Name,
                 Type = account.Type,
                 CurrentBalance = account.CurrentBalance,
@@ -137,15 +137,15 @@ namespace FinTrack.Services.Sync.Push
             if (deleteResponse.IsSuccessStatusCode)
             {
                 var budgets = _context.Budgets
-                    .Where(b => b.AccountId == account.Id && b.UserId == Session.CurrentUserId)
+                    .Where(b => b.AccountId == account.Id && b.FamilyMemberId == Session.CurrentFamilyMemberId)
                     .ToList();
 
                 var reminders = _context.Reminders
-                    .Where(r => r.AccountId == account.Id && r.UserId == Session.CurrentUserId)
+                    .Where(r => r.AccountId == account.Id && r.FamilyMemberId == Session.CurrentFamilyMemberId)
                     .ToList();
 
                 var goal = _context.FinancialGoals
-                    .Where(r => r.AccountId == account.Id && r.UserId == Session.CurrentUserId)
+                    .Where(r => r.AccountId == account.Id && r.FamilyMemberId == Session.CurrentFamilyMemberId)
                     .First();
 
                 _context.Budgets.RemoveRange(budgets);

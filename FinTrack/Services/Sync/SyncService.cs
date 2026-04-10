@@ -44,7 +44,7 @@ namespace FinTrack.Services.Sync
 
             Session.LastSync = dateNow;
 
-            var user = await _context.Users.FirstAsync(a => a.Id == Session.CurrentUserId);
+            var user = await _context.Users.FirstAsync(a => a.Id == Session.CurrentFamilyMemberId);
             user.LastSync = dateNow;
 
             await _context.SaveChangesAsync();

@@ -21,7 +21,7 @@ namespace FinTrack.Services.Sync.Push
 
         public async Task PushDeletedBudgetsAsync()
         {
-            var unsynced = _context.Budgets.Where(c => c.UserId == Session.CurrentUserId
+            var unsynced = _context.Budgets.Where(c => c.FamilyMemberId == Session.CurrentFamilyMemberId
                 && c.SyncState == SyncState.Deleted
                 && c.AccountId == null == (c.ServerAccountId == null)
                 && c.CategoryId == null == (c.ServerCategoryId == null)).ToList();
@@ -42,7 +42,7 @@ namespace FinTrack.Services.Sync.Push
 
         public async Task PushCreatedBudgetsAsync()
         {
-            var unsynced = _context.Budgets.Where(c => c.UserId == Session.CurrentUserId
+            var unsynced = _context.Budgets.Where(c => c.FamilyMemberId == Session.CurrentFamilyMemberId
                 && c.SyncState != SyncState.Synchronized
                 && c.AccountId == null == (c.ServerAccountId == null)
                 && c.CategoryId == null == (c.ServerCategoryId == null)).ToList();
@@ -77,7 +77,7 @@ namespace FinTrack.Services.Sync.Push
             var createBudget = new BudgetDTO
             {
                 ServerId = budget.ServerId,
-                ServerUserId = budget.ServerUserId,
+                ServerFamilyMemberId = budget.ServerFamilyMemberId,
                 ServerCategoryId = budget.ServerCategoryId,
                 ServerAccountId = budget.ServerAccountId,
                 StartOfPeriod = budget.StartOfPeriod,
@@ -103,7 +103,7 @@ namespace FinTrack.Services.Sync.Push
             var updateBudget = new BudgetDTO
             {
                 ServerId = budget.ServerId,
-                ServerUserId = budget.ServerUserId,
+                ServerFamilyMemberId = budget.ServerFamilyMemberId,
                 ServerCategoryId = budget.ServerCategoryId,
                 ServerAccountId = budget.ServerAccountId,
                 StartOfPeriod = budget.StartOfPeriod,

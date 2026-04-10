@@ -21,7 +21,7 @@ namespace FinTrack.Services.Sync.Push
 
         public async Task PushDeletedFinancialGoalsAsync()
         {
-            var unsynced = _context.FinancialGoals.Where(c => c.UserId == Session.CurrentUserId
+            var unsynced = _context.FinancialGoals.Where(c => c.FamilyMemberId == Session.CurrentFamilyMemberId
                 && c.SyncState == SyncState.Deleted
                 && (c.AccountId == 0 || c.ServerAccountId != 0)).ToList();
 
@@ -42,7 +42,7 @@ namespace FinTrack.Services.Sync.Push
 
         public async Task PushCreatedFinancialGoalsAsync()
         {
-            var unsynced = _context.FinancialGoals.Where(c => c.UserId == Session.CurrentUserId
+            var unsynced = _context.FinancialGoals.Where(c => c.FamilyMemberId == Session.CurrentFamilyMemberId
                 && c.SyncState != SyncState.Synchronized
                 && (c.AccountId == 0 || c.ServerAccountId != 0)).ToList();
 
@@ -81,7 +81,7 @@ namespace FinTrack.Services.Sync.Push
             var createFinancialGoal = new FinancialGoalDTO
             {
                 ServerId = financialGoal.ServerId,
-                ServerUserId = financialGoal.ServerUserId,
+                ServerFamilyMemberId = financialGoal.ServerFamilyMemberId,
                 ServerAccountId = financialGoal.ServerAccountId.Value,
                 Name = financialGoal.Name,
                 DateOfStart = financialGoal.DateOfStart,
@@ -114,7 +114,7 @@ namespace FinTrack.Services.Sync.Push
             var updateFinancialGoal = new FinancialGoalDTO
             {
                 ServerId = financialGoal.ServerId,
-                ServerUserId = financialGoal.ServerUserId,
+                ServerFamilyMemberId = financialGoal.ServerFamilyMemberId,
                 ServerAccountId = financialGoal.ServerAccountId.Value,
                 Name = financialGoal.Name,
                 DateOfStart = financialGoal.DateOfStart,

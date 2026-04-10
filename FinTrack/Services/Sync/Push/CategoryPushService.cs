@@ -21,7 +21,7 @@ namespace FinTrack.Services.Sync.Push
 
         public async Task PushDeletedCategoriesAsync()
         {
-            var unsynced = _context.Categories.Where(c => c.UserId == Session.CurrentUserId
+            var unsynced = _context.Categories.Where(c => c.FamilyId == Session.CurrentFamilyId
                 && c.SyncState == SyncState.Deleted
                 && c.ParentCategoryId == null == (c.ServerParentCategoryId == null)).ToList();
 
@@ -43,7 +43,7 @@ namespace FinTrack.Services.Sync.Push
 
         public async Task PushCreatedCategoriesAsync()
         {
-            var unsynced = _context.Categories.Where(c => c.UserId == Session.CurrentUserId
+            var unsynced = _context.Categories.Where(c => c.FamilyId == Session.CurrentFamilyId
                 && c.SyncState != SyncState.Synchronized
                 && c.ParentCategoryId == null == (c.ServerParentCategoryId == null)).ToList();
 
@@ -78,7 +78,7 @@ namespace FinTrack.Services.Sync.Push
             var createCategory = new CategoryDTO
             {
                 ServerId = category.ServerId,
-                ServerUserId = category.ServerUserId,
+                ServerFamilyId = category.ServerFamilyId,
                 ServerParentCategoryId = category.ServerParentCategoryId,
                 Name = category.Name,
                 Type = category.Type,
@@ -96,17 +96,17 @@ namespace FinTrack.Services.Sync.Push
                     category.SyncState = SyncState.Synchronized;
 
                     var budgets = _context.Budgets.Where(b => b.CategoryId == category.Id 
-                        && b.UserId == Session.CurrentUserId);
+                        && b.FamilyMember.FamilyId == Session.CurrentFamilyId);
                     foreach (var budget in budgets)
                         budget.ServerCategoryId = category.ServerId;
 
                     var reminders = _context.Reminders.Where(r => r.CategoryId == category.Id 
-                        && r.UserId == Session.CurrentUserId);
+                        && r.FamilyMember.FamilyId == Session.CurrentFamilyId);
                     foreach (var reminder in reminders)
                         reminder.ServerCategoryId = category.ServerId;
 
                     var subCategories = _context.Categories.Where(r => r.ParentCategoryId == category.Id
-                        && r.UserId == Session.CurrentUserId);
+                        && r.FamilyId == Session.CurrentFamilyId);
                     foreach (var sub in subCategories)
                         sub.ServerParentCategoryId = category.ServerId;
                 }
@@ -118,7 +118,7 @@ namespace FinTrack.Services.Sync.Push
             var updateCategory = new CategoryDTO
             {
                 ServerId = category.ServerId,
-                ServerUserId = category.ServerUserId,
+                ServerFamilyId = category.ServerFamilyId,
                 ServerParentCategoryId = category.ServerParentCategoryId,
                 Name = category.Name,
                 Type = category.Type,
@@ -139,15 +139,15 @@ namespace FinTrack.Services.Sync.Push
             if (deleteResponse.IsSuccessStatusCode)
             {
                 var budgets = _context.Budgets
-                    .Where(b => b.CategoryId == category.Id && b.UserId == Session.CurrentUserId)
+                    .Where(b => b.CategoryId == category.Id && b.FamilyMember.FamilyId == Session.CurrentFamilyId)
                     .ToList();
 
                 var reminders = _context.Reminders
-                    .Where(r => r.CategoryId == category.Id && r.UserId == Session.CurrentUserId)
+                    .Where(r => r.CategoryId == category.Id && r.FamilyMember.FamilyId == Session.CurrentFamilyId)
                     .ToList();
 
                 var subCategories = _context.Categories
-                    .Where(r => r.ParentCategoryId == category.Id && r.UserId == Session.CurrentUserId)
+                    .Where(r => r.ParentCategoryId == category.Id && r.FamilyId == Session.CurrentFamilyId)
                     .ToList();
 
                 _context.Budgets.RemoveRange(budgets);

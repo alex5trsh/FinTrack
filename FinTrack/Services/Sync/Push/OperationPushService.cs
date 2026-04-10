@@ -21,7 +21,7 @@ namespace FinTrack.Services.Sync.Push
 
         public async Task PushDeletedOperationsAsync()
         {
-            var unsynced = _context.Operations.Where(c => c.UserId == Session.CurrentUserId
+            var unsynced = _context.Operations.Where(c => c.FamilyMemberId == Session.CurrentFamilyMemberId
                 && c.SyncState == SyncState.Deleted
                 && c.CategoryId == null == (c.ServerCategoryId == null)
                 && c.AccountFromId == null == (c.ServerAccountFromId == null)
@@ -47,7 +47,7 @@ namespace FinTrack.Services.Sync.Push
 
         public async Task PushCreatedOperationsAsync()
         {
-            var unsynced = _context.Operations.Where(c => c.UserId == Session.CurrentUserId
+            var unsynced = _context.Operations.Where(c => c.FamilyMemberId == Session.CurrentFamilyMemberId
                 && c.SyncState != SyncState.Synchronized
                 && c.CategoryId == null == (c.ServerCategoryId == null)
                 && c.AccountFromId == null == (c.ServerAccountFromId == null)
@@ -87,7 +87,7 @@ namespace FinTrack.Services.Sync.Push
             var createOperation = new OperationDTO
             {
                 ServerId = operation.ServerId,
-                ServerUserId = operation.ServerUserId,
+                ServerFamilyMemberId = operation.ServerFamilyMemberId,
                 Date = operation.Date,
                 Type = operation.Type,
                 ServerCategoryId = operation.ServerCategoryId,
@@ -115,7 +115,7 @@ namespace FinTrack.Services.Sync.Push
             var updateOperation = new OperationDTO
             {
                 ServerId = operation.ServerId,
-                ServerUserId = operation.ServerUserId,
+                ServerFamilyMemberId = operation.ServerFamilyMemberId,
                 Date = operation.Date,
                 Type = operation.Type,
                 ServerCategoryId = operation.ServerCategoryId,

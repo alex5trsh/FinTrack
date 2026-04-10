@@ -3,11 +3,6 @@ using FinTrack.Models;
 using FinTrack.Models.Enums;
 using FinTrack.Services.Validation;
 using FinTrackLibrary.Models.Enums;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace FinTrack.Services.Core.Reminders
 {
@@ -31,7 +26,7 @@ namespace FinTrack.Services.Core.Reminders
             }
             var idAccount = account?.Id;
             var idCategory = category?.Id;
-            var reminder = new Reminder(Session.CurrentUserId, idAccount, idCategory, type, text, date,
+            var reminder = new Reminder(Session.CurrentFamilyMemberId, idAccount, idCategory, type, text, date,
                     time);
             reminder.SyncState = SyncState.Created;
             reminder.UpdatedAt = DateTime.UtcNow;

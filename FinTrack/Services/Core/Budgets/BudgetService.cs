@@ -1,12 +1,6 @@
 ﻿using FinTrack.Data;
 using FinTrack.Models;
-using FinTrack.Models.Enums;
 using FinTrackLibrary.Models.Enums;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace FinTrack.Services.Core.Budgets
 {
@@ -34,7 +28,7 @@ namespace FinTrack.Services.Core.Budgets
             }
 
             query = query.Where(o =>
-                    o.UserId == budget.UserId &&
+                    o.FamilyMemberId == budget.FamilyMemberId &&
                     o.Date >= budget.StartOfPeriod &&
                     o.Date <= budget.EndOfPeriod &&
                     o.Type == TypeOperation.Expense);

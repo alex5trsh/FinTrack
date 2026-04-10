@@ -34,7 +34,7 @@ namespace FinTrack.Services.Reports
                 .ThenInclude(c => c.ParentCategory)
                 .Include(o => o.AccountFrom)
                 .Include(o => o.AccountTo)
-                .Where(o => o.UserId == Session.CurrentUserId
+                .Where(o => o.FamilyMember.FamilyId== Session.CurrentFamilyId
                  && o.SyncState != SyncState.Deleted);
 
             if (start != default)
@@ -82,7 +82,7 @@ namespace FinTrack.Services.Reports
                 .Include(o => o.Category)
                 .Include(o => o.AccountFrom)
                 .Include(o => o.AccountTo)
-                .Where(o => o.UserId == Session.CurrentUserId
+                .Where(o => o.FamilyMember.FamilyId == Session.CurrentFamilyId
                 && o.SyncState != SyncState.Deleted);
 
             if (start != default)
@@ -131,7 +131,7 @@ namespace FinTrack.Services.Reports
             var query = _context.Budgets
                 .Include(b => b.Account)
                 .Include(b => b.Category)
-                .Where(b => b.UserId == Session.CurrentUserId
+                .Where(b => b.FamilyMember.FamilyId == Session.CurrentFamilyId
                  && b.SyncState != SyncState.Deleted);
 
             if (start != default)
@@ -166,7 +166,7 @@ namespace FinTrack.Services.Reports
         {
             var query = _context.FinancialGoals
                 .Include(b => b.Account)
-                .Where(b => b.UserId == Session.CurrentUserId
+                .Where(b => b.FamilyMember.FamilyId == Session.CurrentFamilyId
                 && b.SyncState != SyncState.Deleted);
 
             if (start != default)

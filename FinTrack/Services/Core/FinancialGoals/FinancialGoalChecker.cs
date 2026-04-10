@@ -30,7 +30,7 @@ namespace FinTrack.Services.Core.FinancialGoals
                 return;
             }
 
-            var financialGoal = _context.FinancialGoals.FirstOrDefault(c => c.UserId == Session.CurrentUserId 
+            var financialGoal = _context.FinancialGoals.FirstOrDefault(c => c.FamilyMemberId == Session.CurrentFamilyMemberId
                 && c.AccountId == operation.AccountTo.Id);
             if (financialGoal != null && operation.AccountTo.CurrentBalance >= financialGoal.Sum)
             {

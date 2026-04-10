@@ -24,7 +24,7 @@ namespace FinTrack.Services.Core.Accounts
         private void CleanupAccountBudgets(Account account)
         {
             var budgets = _context.Budgets.Where(c => c.AccountId == account.Id 
-                && c.UserId == Session.CurrentUserId)
+                && c.FamilyMemberId == Session.CurrentFamilyMemberId)
                 .ToList();
             foreach (var budget in budgets)
             {
@@ -44,7 +44,7 @@ namespace FinTrack.Services.Core.Accounts
         private void CleanupAccountReminders(Account account)
         {
             var reminders = _context.Reminders.Where(c => c.AccountId == account.Id 
-                && c.UserId == Session.CurrentUserId)
+                && c.FamilyMemberId == Session.CurrentFamilyMemberId)
                 .ToList();
             foreach (var reminder in reminders)
             {
@@ -63,7 +63,7 @@ namespace FinTrack.Services.Core.Accounts
 
         private void CleanupAccountFinancialGoal(Account account)
         {
-            var financialGoal = _context.FinancialGoals.FirstOrDefault(c => c.UserId == Session.CurrentUserId 
+            var financialGoal = _context.FinancialGoals.FirstOrDefault(c => c.FamilyMemberId == Session.CurrentFamilyMemberId
                 && c.AccountId == account.Id);
             if (financialGoal == null)
             {

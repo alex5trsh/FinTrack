@@ -32,7 +32,7 @@ namespace FinTrack.Services.Core.Categories
                 return;
             }
             var budgets = _context.Budgets.Where(c => c.CategoryId == category.Id 
-            && c.UserId == Session.CurrentUserId)
+            && c.FamilyMemberId == Session.CurrentFamilyMemberId)
                 .ToList();
             foreach (var budget in budgets)
             {
@@ -61,7 +61,7 @@ namespace FinTrack.Services.Core.Categories
             }
 
             var reminders = _context.Reminders.Where(c => c.CategoryId == category.Id 
-                && c.UserId == Session.CurrentUserId)
+                && c.FamilyMemberId == Session.CurrentFamilyMemberId)
                 .ToList();
             foreach (var reminder in reminders)
             {

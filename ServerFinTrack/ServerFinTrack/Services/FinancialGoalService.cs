@@ -15,14 +15,15 @@ namespace ServerFinTrack.Services
             _context = context;
         }
 
-        public async Task<List<FinancialGoalDTO>> GetAsync(int userId)
+        public async Task<List<FinancialGoalDTO>> GetAsync(int familyId)
         {
-            return await _context.FinancialGoals.Where(a => a.UserId == userId
+            return await _context.FinancialGoals.Where(a => a.FamilyMember.FamilyId == familyId
                 && !a.IsDeleted)
                 .Select(a => new FinancialGoalDTO
                 {
                     ServerId = a.Id,
-                    ServerUserId = a.UserId,
+                    ServerFamilyMemberId = a.FamilyMemberId,
+                    ServerFamilyId = a.FamilyMember.FamilyId,
                     ServerAccountId = a.AccountId,
                     Name = a.Name,
                     DateOfStart = a.DateOfStart,
@@ -34,15 +35,16 @@ namespace ServerFinTrack.Services
                 .ToListAsync();
         }
 
-        public async Task<FinancialGoalPullDTO> GetAsync(int userId, DateTime lastSync)
+        public async Task<FinancialGoalPullDTO> GetAsync(int familyId, DateTime lastSync)
         {
             var financialGoals = new FinancialGoalPullDTO();
-            financialGoals.UpdatedFinancialGoals = await _context.FinancialGoals.Where(a => a.UserId == userId
+            financialGoals.UpdatedFinancialGoals = await _context.FinancialGoals.Where(a => a.FamilyMember.FamilyId == familyId
                 && a.UpdatedAt > lastSync && !a.IsDeleted)
                 .Select(a => new FinancialGoalDTO
                 {
                     ServerId = a.Id,
-                    ServerUserId = a.UserId,
+                    ServerFamilyMemberId = a.FamilyMemberId,
+                    ServerFamilyId = a.FamilyMember.FamilyId,
                     ServerAccountId = a.AccountId,
                     Name = a.Name,
                     DateOfStart = a.DateOfStart,
@@ -55,7 +57,7 @@ namespace ServerFinTrack.Services
                 })
                 .ToListAsync();
 
-            financialGoals.DeletedFinancialGoalIds = await _context.FinancialGoals.Where(a => a.UserId == userId
+            financialGoals.DeletedFinancialGoalIds = await _context.FinancialGoals.Where(a => a.FamilyMember.FamilyId == familyId
                 && a.UpdatedAt > lastSync && a.IsDeleted)
                 .Select(a => a.Id)
                 .ToListAsync();
@@ -65,13 +67,13 @@ namespace ServerFinTrack.Services
 
         public async Task<FinancialGoalDTO> CreateAsync(FinancialGoalDTO dto)
         {
-            if (!await IsFinancialGoalUniqueAsync(dto.ServerUserId, dto.ServerAccountId, dto.Name, dto.DateOfStart,
+            if (!await IsFinancialGoalUniqueAsync(dto.ServerFamilyMemberId, dto.ServerAccountId, dto.Name, dto.DateOfStart,
                 dto.DateOfEnd, dto.Sum, dto.Status, dto.Description))
             {
                 return null;
             }
 
-            var financialGoal = new FinancialGoal(dto.ServerUserId, dto.ServerAccountId, dto.Name,
+            var financialGoal = new FinancialGoal(dto.ServerFamilyMemberId, dto.ServerAccountId, dto.Name,
                 dto.DateOfStart, dto.DateOfEnd, dto.Sum, dto.Status, dto.Description);
             _context.FinancialGoals.Add(financialGoal);
             await _context.SaveChangesAsync();
@@ -79,7 +81,8 @@ namespace ServerFinTrack.Services
             return new FinancialGoalDTO
             {
                 ServerId = financialGoal.Id,
-                ServerUserId = financialGoal.UserId,
+                ServerFamilyMemberId = financialGoal.FamilyMemberId,
+                ServerFamilyId = financialGoal.FamilyMember.FamilyId,
                 ServerAccountId = financialGoal.AccountId,
                 Name = financialGoal.Name,
                 DateOfStart = financialGoal.DateOfStart,
@@ -123,11 +126,11 @@ namespace ServerFinTrack.Services
             return true;
         }
 
-        public async Task<bool> IsFinancialGoalUniqueAsync(int userId, int accountId, string name, DateTime dateOfStart,
+        public async Task<bool> IsFinancialGoalUniqueAsync(int familyMemberId, int accountId, string name, DateTime dateOfStart,
             DateTime dateOfEnd, decimal sum, Status status, string? description)
         {
             return !await _context.FinancialGoals.AnyAsync(c =>
-                c.UserId == userId
+                c.FamilyMemberId == familyMemberId
                 && c.AccountId == accountId
                 && c.Name == name
                 && c.DateOfStart == dateOfStart

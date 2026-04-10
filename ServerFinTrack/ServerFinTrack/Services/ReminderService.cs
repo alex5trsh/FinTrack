@@ -15,14 +15,15 @@ namespace ServerFinTrack.Services
             _context = context;
         }
 
-        public async Task<List<ReminderDTO>> GetAsync(int userId)
+        public async Task<List<ReminderDTO>> GetAsync(int familyId)
         {
-            return await _context.Reminders.Where(a => a.UserId == userId
+            return await _context.Reminders.Where(a => a.FamilyMember.FamilyId == familyId
                 && !a.IsDeleted)
                 .Select(a => new ReminderDTO
                 {
                     ServerId = a.Id,
-                    ServerUserId = a.UserId,
+                    ServerFamilyMemberId = a.FamilyMemberId,
+                    ServerFamilyId = a.FamilyMember.FamilyId,
                     ServerAccountId = a.AccountId,
                     ServerCategoryId = a.CategoryId,
                     Type = a.Type,
@@ -34,15 +35,16 @@ namespace ServerFinTrack.Services
                 .ToListAsync();
         }
 
-        public async Task<ReminderPullDTO> GetAsync(int userId, DateTime lastSync)
+        public async Task<ReminderPullDTO> GetAsync(int familyId, DateTime lastSync)
         {
             var reminders = new ReminderPullDTO();
-            reminders.UpdatedReminders = await _context.Reminders.Where(a => a.UserId == userId
+            reminders.UpdatedReminders = await _context.Reminders.Where(a => a.FamilyMember.FamilyId == familyId
                 && a.UpdatedAt > lastSync && !a.IsDeleted)
                 .Select(a => new ReminderDTO
                 {
                     ServerId = a.Id,
-                    ServerUserId = a.UserId,
+                    ServerFamilyMemberId = a.FamilyMemberId,
+                    ServerFamilyId = a.FamilyMember.FamilyId,
                     ServerAccountId = a.AccountId,
                     ServerCategoryId = a.CategoryId,
                     Type = a.Type,
@@ -55,7 +57,7 @@ namespace ServerFinTrack.Services
                 })
                 .ToListAsync();
 
-            reminders.DeletedReminderIds = await _context.Reminders.Where(a => a.UserId == userId
+            reminders.DeletedReminderIds = await _context.Reminders.Where(a => a.FamilyMember.FamilyId == familyId
                 && a.UpdatedAt > lastSync && a.IsDeleted)
                 .Select(a => a.Id)
                 .ToListAsync();
@@ -65,13 +67,13 @@ namespace ServerFinTrack.Services
 
         public async Task<ReminderDTO> CreateAsync(ReminderDTO dto)
         {
-            if (!await IsReminderUniqueAsync(dto.ServerUserId, dto.ServerAccountId, dto.ServerCategoryId,
+            if (!await IsReminderUniqueAsync(dto.ServerFamilyMemberId, dto.ServerAccountId, dto.ServerCategoryId,
                 dto.Type, dto.Text, dto.Date, dto.Time, dto.IsComplete))
             {
                 return null;
             }
 
-            var reminder = new Reminder(dto.ServerUserId, dto.ServerAccountId, dto.ServerCategoryId,
+            var reminder = new Reminder(dto.ServerFamilyMemberId, dto.ServerAccountId, dto.ServerCategoryId,
                 dto.Type, dto.Text, dto.Date, dto.Time, dto.IsComplete);
             _context.Reminders.Add(reminder);
             await _context.SaveChangesAsync();
@@ -79,8 +81,9 @@ namespace ServerFinTrack.Services
             return new ReminderDTO
             {
                 ServerId = reminder.Id,
-                ServerUserId = reminder.UserId,
-                ServerAccountId= reminder.AccountId,
+                ServerFamilyMemberId = reminder.FamilyMemberId,
+                ServerFamilyId = reminder.FamilyMember.FamilyId,
+                ServerAccountId = reminder.AccountId,
                 ServerCategoryId = reminder.CategoryId,
                 Type = reminder.Type,
                 Text = reminder.Text,
@@ -124,11 +127,11 @@ namespace ServerFinTrack.Services
             return true;
         }
 
-        public async Task<bool> IsReminderUniqueAsync(int userId, int? accountId, int? categoryId, 
+        public async Task<bool> IsReminderUniqueAsync(int familyMemberId, int? accountId, int? categoryId, 
             TypeReminder type, string text, DateTime date, TimeSpan time, bool isComplete)
         {
             return !await _context.Reminders.AnyAsync(c =>
-                c.UserId == userId
+                c.FamilyMemberId == familyMemberId
                 && c.AccountId == accountId
                 && c.CategoryId == categoryId
                 && c.Type == type

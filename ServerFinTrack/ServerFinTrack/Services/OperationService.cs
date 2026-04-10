@@ -18,14 +18,15 @@ namespace ServerFinTrack.Services
             _transactionService = new TransactionService(_context);
         }
 
-        public async Task<List<OperationDTO>> GetAsync(int userId)
+        public async Task<List<OperationDTO>> GetAsync(int familyId)
         {
-            return await _context.Operations.Where(a => a.UserId == userId
+            return await _context.Operations.Where(a => a.FamilyMember.FamilyId == familyId
                 && !a.IsDeleted)
                 .Select(a => new OperationDTO
                 {
                     ServerId = a.Id,
-                    ServerUserId = a.UserId,
+                    ServerFamilyMemberId = a.FamilyMemberId,
+                    ServerFamilyId = a.FamilyMember.FamilyId,
                     Date = a.Date,
                     Type = a.Type,
                     ServerCategoryId = a.CategoryId,
@@ -37,15 +38,16 @@ namespace ServerFinTrack.Services
                 .ToListAsync();
         }
 
-        public async Task<OperationPullDTO> GetAsync(int userId, DateTime lastSync)
+        public async Task<OperationPullDTO> GetAsync(int familyId, DateTime lastSync)
         {
             var operations = new OperationPullDTO();
-            operations.UpdatedOperations = await _context.Operations.Where(a => a.UserId == userId
+            operations.UpdatedOperations = await _context.Operations.Where(a => a.FamilyMember.FamilyId == familyId
                 && a.UpdatedAt > lastSync && !a.IsDeleted)
                 .Select(a => new OperationDTO
                 {
                     ServerId = a.Id,
-                    ServerUserId = a.UserId,
+                    ServerFamilyMemberId = a.FamilyMemberId,
+                    ServerFamilyId = a.FamilyMember.FamilyId,
                     Date = a.Date,
                     Type = a.Type,
                     ServerCategoryId = a.CategoryId,
@@ -58,7 +60,7 @@ namespace ServerFinTrack.Services
                 })
                 .ToListAsync();
 
-            operations.DeletedOperationIds = await _context.Operations.Where(a => a.UserId == userId
+            operations.DeletedOperationIds = await _context.Operations.Where(a => a.FamilyMember.FamilyId == familyId
                 && a.UpdatedAt > lastSync && a.IsDeleted)
                 .Select(a => a.Id)
                 .ToListAsync();
@@ -68,14 +70,14 @@ namespace ServerFinTrack.Services
 
         public async Task<OperationDTO> CreateAsync(OperationDTO dto)
         {
-            if (!await IsOperationUniqueAsync(dto.ServerUserId, dto.Date, dto.Type, dto.ServerCategoryId, dto.Sum,
+            if (!await IsOperationUniqueAsync(dto.ServerFamilyMemberId, dto.Date, dto.Type, dto.ServerCategoryId, dto.Sum,
                 dto.ServerAccountFromId, dto.ServerAccountToId, dto.Description))
             {
                 return null;
             }
 
             var operation = new Operation {
-                UserId = dto.ServerUserId, 
+                FamilyMemberId = dto.ServerFamilyMemberId,
                 Date = dto.Date, 
                 Type = dto.Type, 
                 CategoryId = dto.ServerCategoryId, 
@@ -94,7 +96,8 @@ namespace ServerFinTrack.Services
             return new OperationDTO
             {
                 ServerId = operation.Id,
-                ServerUserId = operation.UserId,
+                ServerFamilyMemberId = operation.FamilyMemberId,
+                ServerFamilyId = operation.FamilyMember.FamilyId,
                 Date = operation.Date,
                 Type = operation.Type,
                 ServerCategoryId = operation.CategoryId,
@@ -114,7 +117,7 @@ namespace ServerFinTrack.Services
 
             var updatedOperation = new Operation
             {
-                UserId = dto.ServerUserId,
+                FamilyMemberId = dto.ServerFamilyMemberId,
                 Date = dto.Date,
                 Type = dto.Type,
                 CategoryId = dto.ServerCategoryId,
@@ -141,11 +144,11 @@ namespace ServerFinTrack.Services
             return success;
         }
 
-        public async Task<bool> IsOperationUniqueAsync(int userId, DateTime date, TypeOperation type, int? categoryId, decimal sum,
+        public async Task<bool> IsOperationUniqueAsync(int familyMemberId, DateTime date, TypeOperation type, int? categoryId, decimal sum,
                 int? accountFromId, int? accountToId, string? description)
         {
             return !await _context.Operations.AnyAsync(c =>
-                c.UserId == userId
+                c.FamilyMemberId == familyMemberId
                 && c.Date == date
                 && c.Type == type
                 && c.CategoryId == categoryId

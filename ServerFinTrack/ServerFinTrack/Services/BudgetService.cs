@@ -14,14 +14,15 @@ namespace ServerFinTrack.Services
             _context = context;
         }
 
-        public async Task<List<BudgetDTO>> GetAsync(int userId)
+        public async Task<List<BudgetDTO>> GetAsync(int familyId)
         {
-            return await _context.Budgets.Where(a => a.UserId == userId
+            return await _context.Budgets.Where(a => a.FamilyMember.FamilyId == familyId
                 && !a.IsDeleted)
                 .Select(a => new BudgetDTO
                 {
                     ServerId = a.Id,
-                    ServerUserId = a.UserId,
+                    ServerFamilyMemberId = a.FamilyMemberId,
+                    ServerFamilyId = a.FamilyMember.FamilyId,
                     ServerCategoryId = a.CategoryId,    
                     ServerAccountId = a.AccountId,
                     StartOfPeriod = a.StartOfPeriod,
@@ -31,15 +32,16 @@ namespace ServerFinTrack.Services
                 .ToListAsync();
         }
 
-        public async Task<BudgetPullDTO> GetAsync(int userId, DateTime lastSync)
+        public async Task<BudgetPullDTO> GetAsync(int familyId, DateTime lastSync)
         {
             var budgets = new BudgetPullDTO();
-            budgets.UpdatedBudgets = await _context.Budgets.Where(a => a.UserId == userId
+            budgets.UpdatedBudgets = await _context.Budgets.Where(a => a.FamilyMember.FamilyId == familyId
                 && a.UpdatedAt > lastSync && !a.IsDeleted)
                 .Select(a => new BudgetDTO
                 {
                     ServerId = a.Id,
-                    ServerUserId = a.UserId,
+                    ServerFamilyMemberId = a.FamilyMemberId,
+                    ServerFamilyId = a.FamilyMember.FamilyId,
                     ServerCategoryId = a.CategoryId,
                     ServerAccountId = a.AccountId,
                     StartOfPeriod = a.StartOfPeriod,
@@ -50,7 +52,7 @@ namespace ServerFinTrack.Services
                 })
                 .ToListAsync();
 
-            budgets.DeletedBudgetIds = await _context.Budgets.Where(a => a.UserId == userId
+            budgets.DeletedBudgetIds = await _context.Budgets.Where(a => a.FamilyMember.FamilyId == familyId
                 && a.UpdatedAt > lastSync && a.IsDeleted)
                 .Select(a => a.Id)
                 .ToListAsync();
@@ -60,13 +62,13 @@ namespace ServerFinTrack.Services
 
         public async Task<BudgetDTO> CreateAsync(BudgetDTO dto)
         {
-            if (!await IsBudgetUniqueAsync(dto.ServerUserId, dto.ServerCategoryId, dto.ServerAccountId, dto.StartOfPeriod,
+            if (!await IsBudgetUniqueAsync(dto.ServerFamilyMemberId, dto.ServerCategoryId, dto.ServerAccountId, dto.StartOfPeriod,
                 dto.EndOfPeriod, dto.LimitAmount))
             {
                 return null;
             }
 
-            var budget = new Budget(dto.ServerUserId, dto.ServerCategoryId, dto.ServerAccountId, dto.StartOfPeriod,
+            var budget = new Budget(dto.ServerFamilyMemberId, dto.ServerCategoryId, dto.ServerAccountId, dto.StartOfPeriod,
                 dto.EndOfPeriod, dto.LimitAmount);
             _context.Budgets.Add(budget);
             await _context.SaveChangesAsync();
@@ -74,7 +76,8 @@ namespace ServerFinTrack.Services
             return new BudgetDTO
             {
                 ServerId = budget.Id,
-                ServerUserId = budget.UserId,
+                ServerFamilyMemberId = budget.FamilyMemberId,
+                ServerFamilyId = budget.FamilyMember.FamilyId,
                 ServerCategoryId = budget.CategoryId,
                 ServerAccountId = budget.AccountId,
                 StartOfPeriod = budget.StartOfPeriod,
@@ -114,11 +117,11 @@ namespace ServerFinTrack.Services
             return true;
         }
 
-        public async Task<bool> IsBudgetUniqueAsync(int userId, int? categoryId, int? accountId,
+        public async Task<bool> IsBudgetUniqueAsync(int familyMemberId, int? categoryId, int? accountId,
             DateTime startOfPeriod, DateTime endOfPeriod, decimal limitAmount)
         {
             return !await _context.Budgets.AnyAsync(c =>
-                c.UserId == userId 
+                c.FamilyMemberId == familyMemberId 
                 && c.CategoryId == categoryId
                 && c.AccountId == accountId
                 && c.StartOfPeriod == startOfPeriod

@@ -1,8 +1,5 @@
 ﻿using FinTrackLibrary.DTO.Category;
 using FinTrackLibrary.Models.Enums;
-using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using ServerFinTrack.Data;
 using ServerFinTrack.Models;
@@ -18,14 +15,14 @@ namespace ServerFinTrack.Services
             _context = context;
         }
 
-        public async Task<List<CategoryDTO>> GetAsync(int userId)
+        public async Task<List<CategoryDTO>> GetAsync(int familyId)
         {
-            return await _context.Categories.Where(a => a.UserId == userId
+            return await _context.Categories.Where(a => a.FamilyId == familyId
                 && !a.IsDeleted)
                 .Select(a => new CategoryDTO
                 {
                     ServerId = a.Id,
-                    ServerUserId = a.UserId,
+                    ServerFamilyId = a.FamilyId,
                     Name = a.Name,
                     ServerParentCategoryId = a.ParentCategoryId,
                     Type = a.Type
@@ -33,15 +30,15 @@ namespace ServerFinTrack.Services
                 .ToListAsync();
         }
 
-        public async Task<CategoryPullDTO> GetAsync(int userId, DateTime lastSync)
+        public async Task<CategoryPullDTO> GetAsync(int familyId, DateTime lastSync)
         {
             var categories = new CategoryPullDTO();
-            categories.UpdatedCategories = await _context.Categories.Where(a => a.UserId == userId
+            categories.UpdatedCategories = await _context.Categories.Where(a => a.FamilyId == familyId
                 && a.UpdatedAt > lastSync && !a.IsDeleted)
                 .Select(a => new CategoryDTO
                 {
                     ServerId = a.Id,
-                    ServerUserId = a.UserId,
+                    ServerFamilyId = a.FamilyId,
                     Name = a.Name,
                     ServerParentCategoryId = a.ParentCategoryId,
                     Type = a.Type,
@@ -50,7 +47,7 @@ namespace ServerFinTrack.Services
                 })
                 .ToListAsync();
 
-            categories.DeletedCategoryIds = await _context.Categories.Where(a => a.UserId == userId
+            categories.DeletedCategoryIds = await _context.Categories.Where(a => a.FamilyId == familyId
                 && a.UpdatedAt > lastSync && a.IsDeleted)
                 .Select(a => a.Id)
                 .ToListAsync();
@@ -60,12 +57,12 @@ namespace ServerFinTrack.Services
 
         public async Task<CategoryDTO> CreateAsync(CategoryDTO dto)
         {
-            if (!await IsCategoryUniqueAsync(dto.ServerUserId, dto.ServerParentCategoryId, dto.Name, dto.Type))
+            if (!await IsCategoryUniqueAsync(dto.ServerFamilyId, dto.ServerParentCategoryId, dto.Name, dto.Type))
             {
                 return null;
             }
 
-            var category = new Category(dto.ServerUserId, dto.ServerParentCategoryId, dto.Name, dto.Type);
+            var category = new Category(dto.ServerFamilyId, dto.ServerParentCategoryId, dto.Name, dto.Type);
             _context.Categories.Add(category);
             await _context.SaveChangesAsync();
 
@@ -117,10 +114,10 @@ namespace ServerFinTrack.Services
             return true;
         }
 
-        public async Task<bool> IsCategoryUniqueAsync(int userId, int? parentCategoryId, string name, TypeCategory type)
+        public async Task<bool> IsCategoryUniqueAsync(int familyId, int? parentCategoryId, string name, TypeCategory type)
         {
             return !await _context.Categories.AnyAsync(c =>
-                c.UserId == userId 
+                c.FamilyId == familyId 
                 && c.Name == name 
                 && c.Type == type 
                 && c.ParentCategoryId == parentCategoryId);

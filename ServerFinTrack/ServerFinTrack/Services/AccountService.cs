@@ -15,14 +15,15 @@ namespace ServerFinTrack.Services
             _context = context;
         }
 
-        public async Task<List<AccountDTO>> GetAsync(int userId)
+        public async Task<List<AccountDTO>> GetAsync(int familyId)
         {
-            return await _context.Accounts.Where(a => a.UserId == userId
+            return await _context.Accounts.Where(a => a.FamilyMember.FamilyId == familyId
             && !a.IsDeleted)
                 .Select(a => new AccountDTO
                 {
                     ServerId = a.Id,
-                    ServerUserId = a.UserId,
+                    ServerFamilyMemberId = a.FamilyMemberId,
+                    ServerFamilyId = a.FamilyMember.FamilyId,
                     Name = a.Name,
                     Type = a.Type,
                     CurrentBalance = a.CurrentBalance,
@@ -31,15 +32,16 @@ namespace ServerFinTrack.Services
                 .ToListAsync();
         }
 
-        public async Task<AccountPullDTO> GetAsync(int userId, DateTime lastSync)
+        public async Task<AccountPullDTO> GetAsync(int familyId, DateTime lastSync)
         {
             var accounts = new AccountPullDTO();
-            accounts.UpdatedAccounts = await _context.Accounts.Where(a => a.UserId == userId
+            accounts.UpdatedAccounts = await _context.Accounts.Where(a => a.FamilyMember.FamilyId == familyId
                 && a.UpdatedAt > lastSync && !a.IsDeleted)
                 .Select(a => new AccountDTO
                 {
                     ServerId = a.Id,
-                    ServerUserId = a.UserId,
+                    ServerFamilyMemberId = a.FamilyMemberId,
+                    ServerFamilyId = a.FamilyMember.FamilyId,
                     Name = a.Name,
                     Type = a.Type,
                     CurrentBalance = a.CurrentBalance,
@@ -49,7 +51,7 @@ namespace ServerFinTrack.Services
                 })
                 .ToListAsync();
 
-            accounts.DeletedAccountIds = await _context.Accounts.Where(a => a.UserId == userId
+            accounts.DeletedAccountIds = await _context.Accounts.Where(a => a.FamilyMember.FamilyId == familyId
                 && a.UpdatedAt > lastSync && a.IsDeleted)
                 .Select(a => a.Id)
                 .ToListAsync();
@@ -59,13 +61,13 @@ namespace ServerFinTrack.Services
 
         public async Task<AccountDTO> CreateAsync(AccountDTO dto)
         {
-            if (!await IsAccountUniqueAsync(dto.ServerUserId, dto.Name, dto.Type,
+            if (!await IsAccountUniqueAsync(dto.ServerFamilyMemberId, dto.Name, dto.Type,
                 dto.CurrentBalance, dto.IsActive))
             {
                 return null;
             }
 
-            var account = new Account(dto.ServerUserId, dto.Name, dto.Type,
+            var account = new Account(dto.ServerFamilyMemberId, dto.Name, dto.Type,
                 dto.CurrentBalance, dto.IsActive);
             _context.Accounts.Add(account);
             await _context.SaveChangesAsync();
@@ -73,7 +75,8 @@ namespace ServerFinTrack.Services
             return new AccountDTO
             {
                 ServerId = account.Id,
-                ServerUserId = account.UserId,
+                ServerFamilyMemberId = account.FamilyMemberId,
+                ServerFamilyId = account.FamilyMember.FamilyId,
                 Name = account.Name,
                 Type = account.Type,
                 CurrentBalance = account.CurrentBalance,
@@ -117,11 +120,11 @@ namespace ServerFinTrack.Services
             return true;
         }
 
-        public async Task<bool> IsAccountUniqueAsync(int userId, string name, TypeAccount type,
+        public async Task<bool> IsAccountUniqueAsync(int familyMemberId, string name, TypeAccount type,
             decimal currentBalance, bool isActive)
         {
             return !await _context.Accounts.AnyAsync(c =>
-                c.UserId == userId 
+                c.FamilyMemberId == familyMemberId 
                 && c.Name == name
                 && c.Type == type 
                 && c.CurrentBalance == currentBalance

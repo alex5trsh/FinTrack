@@ -136,8 +136,8 @@ namespace FinTrack.ViewModels
             _financialGoalPushService = new FinancialGoalPushService(_context);
             _financialGoal = new FinancialGoal
             {
-                UserId = Session.CurrentUserId,
-                ServerUserId = Session.CurrentServerUserId
+                FamilyMemberId = Session.CurrentFamilyMemberId,
+                ServerFamilyMemberId = Session.CurrentServerFamilyMemberId
             };
             if (financialGoal == null)
             {
@@ -150,13 +150,15 @@ namespace FinTrack.ViewModels
             }
             else
             {
-                _oldFinancialGoal = _context.FinancialGoals.First(o => o.Id == financialGoal.Id && o.UserId == Session.CurrentUserId);
+                _oldFinancialGoal = _context.FinancialGoals.First(o => o.Id == financialGoal.Id 
+                    && o.FamilyMemberId == Session.CurrentFamilyMemberId);
                 _financialGoal.CopyFinancialGoal(financialGoal);
                 if (_financialGoal.SyncState != SyncState.Created)
                 {
                     _financialGoal.SyncState = SyncState.Updated;
                 }
-                Account = _context.Accounts.First(c => c.Id == financialGoal.AccountId && c.UserId == Session.CurrentUserId);
+                Account = _context.Accounts.First(c => c.Id == financialGoal.AccountId 
+                    && c.FamilyMemberId == Session.CurrentFamilyMemberId);
                 Name = _financialGoal.Name;
                 DateOfStart = _financialGoal.DateOfStart;
                 DateOfEnd = _financialGoal.DateOfEnd;
@@ -260,7 +262,7 @@ namespace FinTrack.ViewModels
                 && u.DateOfEnd == _financialGoal.DateOfEnd
                 && u.Sum == _financialGoal.Sum
                 && u.Description == _financialGoal.Description
-                && u.UserId == Session.CurrentUserId);
+                && u.FamilyMemberId == Session.CurrentFamilyMemberId);
 
                 if (financialGoal != null)
                 {
@@ -269,8 +271,8 @@ namespace FinTrack.ViewModels
                 }
 
                 var newAccount = new Account {
-                    UserId = Session.CurrentUserId,
-                    ServerUserId = Session.CurrentServerUserId,
+                    FamilyMemberId = Session.CurrentFamilyMemberId,
+                    ServerFamilyMemberId = Session.CurrentServerFamilyMemberId,
                     Name = _financialGoal.Name,
                     Type = TypeAccount.Финансовая_цель,
                     CurrentBalance = 0,

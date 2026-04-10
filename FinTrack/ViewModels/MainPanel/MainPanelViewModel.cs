@@ -72,8 +72,9 @@ namespace FinTrack.ViewModels
         {
             using var context = new FinTrackContext();
             TodayReminders.Clear();
-            var reminders = context.Reminders.Where(c => c.UserId == Session.CurrentUserId && c.Date <= DateTime.Today 
-            && c.IsComplete == false)
+            var reminders = context.Reminders.Where(c => c.FamilyMemberId == Session.CurrentFamilyMemberId 
+                && c.Date <= DateTime.Today 
+                && c.IsComplete == false)
                 .Include(r => r.Account)
                 .Include(r => r.Category).ToList();
 
@@ -103,8 +104,9 @@ namespace FinTrack.ViewModels
         {
             using var context = new FinTrackContext();
             ActiveBudgets.Clear();
-            var budgets = context.Budgets.Where(c => c.UserId == Session.CurrentUserId && c.StartOfPeriod.Date <= DateTime.Today
-            && c.EndOfPeriod.Date >= DateTime.Today)
+            var budgets = context.Budgets.Where(c => c.FamilyMemberId == Session.CurrentFamilyMemberId 
+                && c.StartOfPeriod.Date <= DateTime.Today
+                && c.EndOfPeriod.Date >= DateTime.Today)
                 .Include(r => r.Category)
                 .Include(r => r.Account).ToList();
 
@@ -133,7 +135,8 @@ namespace FinTrack.ViewModels
         {
             using var context = new FinTrackContext();
             CurrentFinancialGoals.Clear();
-            var financialGoals = context.FinancialGoals.Where(c => c.UserId == Session.CurrentUserId && c.Status == Status.InProcess
+            var financialGoals = context.FinancialGoals.Where(c => c.FamilyMemberId == Session.CurrentFamilyMemberId 
+                && c.Status == Status.InProcess
                 && c.Account.IsActive == true && c.DateOfStart.Date <= DateTime.Today &&
                 c.DateOfEnd.Date >= DateTime.Today)
                 .Include(r => r.Account).ToList();

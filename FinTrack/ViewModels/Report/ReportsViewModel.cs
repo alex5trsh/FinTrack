@@ -437,7 +437,7 @@ namespace FinTrack.ViewModels
             Categories.Clear();
             var noCategory = new Category { Name = "Все категории" };
             Categories.Add(noCategory);
-            var categories = context.Categories.Where(n => n.UserId == Session.CurrentUserId
+            var categories = context.Categories.Where(n => n.FamilyId == Session.CurrentFamilyId
             && n.ParentCategoryId == null).ToList();
             foreach (var category in categories)
             {
@@ -449,7 +449,7 @@ namespace FinTrack.ViewModels
             Accounts.Clear();
             var noAccount = new Account { Name = "Все счета" };
             Accounts.Add(noAccount);
-            var accounts = context.Accounts.Where(c => c.UserId == Session.CurrentUserId
+            var accounts = context.Accounts.Where(c => c.FamilyMember.FamilyId == Session.CurrentFamilyId
             && c.IsActive == true).ToList();
             foreach (var account in accounts)
             {

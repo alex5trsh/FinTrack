@@ -155,8 +155,8 @@ namespace FinTrack.ViewModels
             _reminderPushService = new ReminderPushService(_context);
             _reminder = new Reminder
             {
-                UserId = Session.CurrentUserId,
-                ServerUserId = Session.CurrentServerUserId
+                FamilyMemberId = Session.CurrentFamilyMemberId,
+                ServerFamilyMemberId = Session.CurrentServerFamilyMemberId
             };
             if (reminder == null)
             {
@@ -170,14 +170,16 @@ namespace FinTrack.ViewModels
             }
             else
             {
-                _oldReminder = _context.Reminders.AsNoTracking().First(o => o.UserId == Session.CurrentUserId && o.Id == reminder.Id);
+                _oldReminder = _context.Reminders.AsNoTracking().First(o => o.FamilyMemberId == Session.CurrentFamilyMemberId && o.Id == reminder.Id);
                 _reminder.CopyReminder(reminder);
                 if (_oldReminder.SyncState != SyncState.Created)
                 {
                     _oldReminder.SyncState = SyncState.Updated;
                 }
-                Category = _context.Categories.FirstOrDefault(c => c.UserId == Session.CurrentUserId && c.Id == reminder.CategoryId);
-                Account = _context.Accounts.FirstOrDefault(c => c.UserId == Session.CurrentUserId && c.Id == reminder.AccountId);
+                Category = _context.Categories.FirstOrDefault(c => c.FamilyId == Session.CurrentFamilyId 
+                    && c.Id == reminder.CategoryId);
+                Account = _context.Accounts.FirstOrDefault(c => c.FamilyMemberId == Session.CurrentFamilyMemberId 
+                    && c.Id == reminder.AccountId);
                 Type=_reminder.Type;
                 Text=_reminder.Text;
                 TimeSpan time= _reminder.Time;
@@ -298,7 +300,7 @@ namespace FinTrack.ViewModels
             Categories.Clear();
             var noCategory = new Category { Name = "Без категории" };
             Categories.Add(noCategory);
-            var categories = _context.Categories.Where(c => c.UserId == Session.CurrentUserId && 
+            var categories = _context.Categories.Where(c => c.FamilyId == Session.CurrentFamilyId && 
             c.ParentCategoryId == null && 
             c.Type == TypeCategory.Expense).ToList();
             foreach (var category in categories)
@@ -309,8 +311,8 @@ namespace FinTrack.ViewModels
             Accounts.Clear();
             var noAccount = new Account { Name = "Без счета" };
             Accounts.Add(noAccount);
-            var accounts = _context.Accounts.Where(c => c.UserId == Session.CurrentUserId  && 
-            c.IsActive == true).ToList();
+            var accounts = _context.Accounts.Where(c => c.FamilyMemberId == Session.CurrentFamilyMemberId 
+                && c.IsActive == true).ToList();
             foreach (var account in accounts)
             {
                 Accounts.Add(account);

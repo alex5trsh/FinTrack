@@ -72,14 +72,14 @@ namespace FinTrack.ViewModels
         {
             using var context = new FinTrackContext();
             var categories = context.Categories.Include(c => c.ParentCategory)
-                .Where(c => c.UserId==Session.CurrentUserId && c.SyncState != SyncState.Deleted).ToList();
+                .Where(c => c.FamilyId == Session.CurrentFamilyId && c.SyncState != SyncState.Deleted).ToList();
             SortByParents(categories);            
         }
 
         private void ApplyFilter()
         {
             using var context = new FinTrackContext();
-            var query = context.Categories.Where(c => c.UserId==Session.CurrentUserId
+            var query = context.Categories.Where(c => c.FamilyId == Session.CurrentFamilyId
                 && c.SyncState != SyncState.Deleted).Include(c => c.ParentCategory).AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(FindCategory))
@@ -130,9 +130,9 @@ namespace FinTrack.ViewModels
         public void SortByParents(List<Category> categories)
         {
             Categories.Clear();
-            var parents = categories.Where(c => c.ParentCategoryId == null && c.UserId == Session.CurrentUserId)
+            var parents = categories.Where(c => c.ParentCategoryId == null && c.FamilyId == Session.CurrentFamilyId)
                 .OrderBy(c => c.Name).ToList();
-            var children = categories.Where(c => c.ParentCategoryId != null && c.UserId == Session.CurrentUserId)
+            var children = categories.Where(c => c.ParentCategoryId != null && c.FamilyId == Session.CurrentFamilyId)
                 .OrderBy(c => c.Name).ToList();
             foreach (var parent in parents)
             {

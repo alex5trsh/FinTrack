@@ -103,8 +103,8 @@ namespace FinTrack.ViewModels
             _categoryPushService = new CategoryPushService(_context);
             _category = new Category
             {
-                UserId = Session.CurrentUserId,
-                ServerUserId = Session.CurrentServerUserId
+                FamilyId = Session.CurrentFamilyId,
+                ServerFamilyId = Session.CurrentServerFamilyId
             };
             if (category == null)
             {
@@ -114,7 +114,8 @@ namespace FinTrack.ViewModels
             }
             else 
             {
-                _oldCategory= _context.Categories.First(o => o.Id == category.Id && o.UserId == Session.CurrentUserId);
+                _oldCategory= _context.Categories.First(o => o.Id == category.Id 
+                    && o.FamilyId == Session.CurrentFamilyId);
                 _category.CopyCategory(category);
                 if(_category.SyncState != SyncState.Created)
                 {
@@ -122,7 +123,8 @@ namespace FinTrack.ViewModels
                 }               
                 Name = _category.Name;
                 Type= _category.Type;
-                ParentCategory= _context.Categories.FirstOrDefault(c => c.Id == _category.ParentCategoryId && c.UserId == Session.CurrentUserId);
+                ParentCategory= _context.Categories.FirstOrDefault(c => c.Id == _category.ParentCategoryId 
+                    && c.FamilyId == Session.CurrentFamilyId);
                 SetAccessControl(false);
                 NameWork = "Редактирование категории";
             }
@@ -141,10 +143,10 @@ namespace FinTrack.ViewModels
         private async Task Delete()
         {
             var operation = _context.Operations.AnyAsync(c => c.CategoryId == _oldCategory.Id
-            && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Deleted);
+            && c.FamilyMember.FamilyId == Session.CurrentFamilyId && c.SyncState != SyncState.Deleted);
 
             var subCategory = _context.Categories.AnyAsync(c => c.ParentCategoryId == _oldCategory.Id
-            && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Deleted);          
+            && c.FamilyId == Session.CurrentFamilyId && c.SyncState != SyncState.Deleted);          
 
             if (await operation || await subCategory)
             {
@@ -171,10 +173,10 @@ namespace FinTrack.ViewModels
 
             {
                 var budget = _context.Budgets.AnyAsync(c => c.CategoryId == _oldCategory.Id
-                    && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Deleted);
+                    && c.FamilyMember.FamilyId == Session.CurrentFamilyId && c.SyncState != SyncState.Deleted);
 
                 var reminder = _context.Reminders.AnyAsync(c => c.CategoryId == _oldCategory.Id
-                    && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Deleted);
+                    && c.FamilyMember.FamilyId == Session.CurrentFamilyId && c.SyncState != SyncState.Deleted);
 
                 var related = new List<string>();
 
@@ -248,7 +250,8 @@ namespace FinTrack.ViewModels
             else
             {
                 var category = _context.Categories.AsNoTracking().FirstOrDefault(u => u.Name == _category.Name 
-                && u.ParentCategoryId == _category.ParentCategoryId && u.Type == _category.Type && u.UserId == Session.CurrentUserId);
+                && u.ParentCategoryId == _category.ParentCategoryId && u.Type == _category.Type 
+                && u.FamilyId == Session.CurrentFamilyId);
 
                 if (category != null)
                 {

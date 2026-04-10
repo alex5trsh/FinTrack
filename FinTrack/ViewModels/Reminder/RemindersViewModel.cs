@@ -85,7 +85,7 @@ namespace FinTrack.ViewModels
             var reminders = context.Reminders
                 .Include(r => r.Category)
                 .Include(r => r.Account)
-                .Where(c => c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Deleted) 
+                .Where(c => c.FamilyMember.FamilyId == Session.CurrentFamilyId && c.SyncState != SyncState.Deleted) 
                 .ToList();
 
             var sortedReminders = reminders
@@ -103,7 +103,7 @@ namespace FinTrack.ViewModels
         private void ApplyFilter()
         {
             using var context = new FinTrackContext();
-            var query = context.Reminders.Where(c => c.UserId == Session.CurrentUserId
+            var query = context.Reminders.Where(c => c.FamilyMember.FamilyId == Session.CurrentFamilyId
                 && c.SyncState != SyncState.Deleted).AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(FindReminder))
@@ -157,7 +157,7 @@ namespace FinTrack.ViewModels
             Categories.Clear();
             var noCategory = new Category { Name = "Все категории" };
             Categories.Add(noCategory);
-            var categories = context.Categories.Where(n => n.UserId == Session.CurrentUserId && 
+            var categories = context.Categories.Where(n => n.FamilyId == Session.CurrentFamilyId && 
             n.ParentCategoryId == null &&
             n.Type == TypeCategory.Expense).ToList();
             foreach (var category in categories)
@@ -170,8 +170,8 @@ namespace FinTrack.ViewModels
             Accounts.Clear();
             var noAccount = new Account { Name = "Все счета" };
             Accounts.Add(noAccount);
-            var accounts = context.Accounts.Where(c => c.UserId == Session.CurrentUserId  &&
-            c.Type != TypeAccount.Финансовая_цель).ToList();
+            var accounts = context.Accounts.Where(c => c.FamilyMember.FamilyId == Session.CurrentFamilyId  
+            && c.Type != TypeAccount.Финансовая_цель).ToList();
             foreach (var account in accounts)
             {
                 Accounts.Add(account);

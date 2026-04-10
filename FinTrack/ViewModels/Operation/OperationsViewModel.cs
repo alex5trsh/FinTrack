@@ -117,7 +117,7 @@ namespace FinTrack.ViewModels
             using var context = new FinTrackContext();
             Operations.Clear();
             var operations = context.Operations
-                .Where(c => c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Deleted)
+                .Where(c => c.FamilyMember.FamilyId == Session.CurrentFamilyId && c.SyncState != SyncState.Deleted)
                 .Include(c => c.Category)
                 .ThenInclude(n => n.ParentCategory)
                 .Include(b=> b.AccountFrom)
@@ -136,7 +136,8 @@ namespace FinTrack.ViewModels
             Categories.Clear();
             var noCategory = new Category { Name = "Все категории" };
             Categories.Add(noCategory);
-            var categories = context.Categories.Where(n => n.UserId == Session.CurrentUserId && n.ParentCategoryId == null).ToList();
+            var categories = context.Categories.Where(n => n.FamilyId == Session.CurrentFamilyId 
+                && n.ParentCategoryId == null).ToList();
             foreach (var category in categories)
             {
                 Categories.Add(category);
@@ -147,7 +148,8 @@ namespace FinTrack.ViewModels
             Accounts.Clear();
             var noAccount = new Account { Name = "Все счета" };
             Accounts.Add(noAccount);
-            var accounts = context.Accounts.Where(c => c.UserId == Session.CurrentUserId && c.IsActive==true).ToList();
+            var accounts = context.Accounts.Where(c => c.FamilyMember.FamilyId == Session.CurrentFamilyId 
+                && c.IsActive==true).ToList();
             foreach (var account in accounts)
             {
                 Accounts.Add(account);
@@ -159,7 +161,7 @@ namespace FinTrack.ViewModels
         private void ApplyFilter()
         {
             using var context = new FinTrackContext();
-            var query = context.Operations.Where(c => c.UserId == Session.CurrentUserId
+            var query = context.Operations.Where(c => c.FamilyMember.FamilyId == Session.CurrentFamilyId
                 && c.SyncState != SyncState.Deleted).AsQueryable();
 
             switch (SelectedTypeFilter)

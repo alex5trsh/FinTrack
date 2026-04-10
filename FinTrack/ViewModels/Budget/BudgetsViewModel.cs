@@ -96,7 +96,7 @@ namespace FinTrack.ViewModels
             _allBudgets = context.Budgets
                 .Include(r => r.Category)
                 .Include(r => r.Account)
-                .Where(r => r.UserId == Session.CurrentUserId && r.SyncState != SyncState.Deleted)
+                .Where(r => r.FamilyMember.FamilyId == Session.CurrentFamilyId && r.SyncState != SyncState.Deleted)
                 .ToList();
 
             var sortedBudgets = _allBudgets
@@ -184,7 +184,7 @@ namespace FinTrack.ViewModels
             Categories.Clear();
             var noCategory = new Category { Name = "Все категории" };
             Categories.Add(noCategory);
-            var categories = context.Categories.Where(n => n.UserId == Session.CurrentUserId 
+            var categories = context.Categories.Where(n => n.FamilyId == Session.CurrentFamilyId 
             && n.ParentCategoryId == null
             && n.Type == TypeCategory.Expense).ToList();
             foreach (var category in categories)
@@ -197,7 +197,7 @@ namespace FinTrack.ViewModels
             Accounts.Clear();
             var noAccount = new Account { Name = "Все счета" };
             Accounts.Add(noAccount);
-            var accounts = context.Accounts.Where(c => c.UserId == Session.CurrentUserId 
+            var accounts = context.Accounts.Where(c => c.FamilyMember.FamilyId == Session.CurrentFamilyId 
             &&  c.Type != TypeAccount.Финансовая_цель).ToList();
             foreach (var account in accounts)
             {

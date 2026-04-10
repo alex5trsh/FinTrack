@@ -152,8 +152,8 @@ namespace FinTrack.ViewModels
             _operationPushService = new OperationPushService(_context);
             _operation = new Operation
             {
-                UserId = Session.CurrentUserId,
-                ServerUserId = Session.CurrentServerUserId
+                FamilyMemberId = Session.CurrentFamilyMemberId,
+                ServerFamilyMemberId = Session.CurrentServerFamilyMemberId
             };
             if (operation == null)
             { 
@@ -165,7 +165,8 @@ namespace FinTrack.ViewModels
             }
             else
             {
-                _oldOperation = _context.Operations.First(o => o.UserId == Session.CurrentUserId && o.Id == operation.Id);
+                _oldOperation = _context.Operations.First(o => o.FamilyMemberId == Session.CurrentFamilyMemberId 
+                    && o.Id == operation.Id);
                 _operation.CopyOperation(operation);
                 SetAccessControl(false);
                 if (_operation.SyncState != SyncState.Created)
@@ -174,9 +175,12 @@ namespace FinTrack.ViewModels
                 }
                 Date = _operation.Date;
                 Type= _operation.Type;
-                Category= _context.Categories.FirstOrDefault(c => c.UserId == Session.CurrentUserId && c.Id == operation.CategoryId);
-                AccountFrom = _context.Accounts.FirstOrDefault(c => c.UserId == Session.CurrentUserId && c.Id == operation.AccountFromId);
-                AccountTo = _context.Accounts.FirstOrDefault(c => c.UserId == Session.CurrentUserId && c.Id == operation.AccountToId);
+                Category= _context.Categories.FirstOrDefault(c => c.FamilyId == Session.CurrentFamilyId 
+                    && c.Id == operation.CategoryId);
+                AccountFrom = _context.Accounts.FirstOrDefault(c => c.FamilyMemberId == Session.CurrentFamilyMemberId 
+                    && c.Id == operation.AccountFromId);
+                AccountTo = _context.Accounts.FirstOrDefault(c => c.FamilyMemberId == Session.CurrentFamilyMemberId 
+                    && c.Id == operation.AccountToId);
                 Sum = _operation.Sum.ToString("F2", CultureInfo.CurrentCulture);
                 Description = _operation.Description;
                 NameWork = "Редактирование операции";

@@ -89,7 +89,7 @@ namespace FinTrack.ViewModels
             FinancialGoals.Clear();
             var financialGoals = context.FinancialGoals
                 .Include(r => r.Account)
-                .Where(c => c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Deleted)
+                .Where(c => c.FamilyMember.FamilyId == Session.CurrentFamilyId && c.SyncState != SyncState.Deleted)
                 .ToList();
 
             var sortedFinancialGoals= financialGoals
@@ -115,12 +115,12 @@ namespace FinTrack.ViewModels
         private void ApplyFilter()
         {
             using var context = new FinTrackContext();
-            var query = context.FinancialGoals.Where(c => c.UserId == Session.CurrentUserId
+            var query = context.FinancialGoals.Where(c => c.FamilyMember.FamilyId == Session.CurrentFamilyId
                 && c.SyncState != SyncState.Deleted).AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(FindFinancialGoal))
             {
-                query = query.Where(c =>  c.UserId == Session.CurrentUserId && c.Name.Contains(FindFinancialGoal));
+                query = query.Where(c =>  c.Name.Contains(FindFinancialGoal));
             }
 
             switch (SelectedStatusFilter)

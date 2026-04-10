@@ -118,8 +118,8 @@ namespace FinTrack.ViewModels
             _budgetPushService = new BudgetPushService(_context);
             _budget = new Budget
             {
-                UserId = Session.CurrentUserId,
-                ServerUserId = Session.CurrentServerUserId
+                FamilyMemberId = Session.CurrentFamilyMemberId,
+                ServerFamilyMemberId = Session.CurrentServerFamilyMemberId
             };
             if (budget == null)
             {
@@ -131,14 +131,16 @@ namespace FinTrack.ViewModels
             }
             else
             {
-                _oldBudget = _context.Budgets.First(o => o.Id == budget.Id && o.UserId == Session.CurrentUserId);
+                _oldBudget = _context.Budgets.First(o => o.Id == budget.Id && o.FamilyMemberId == Session.CurrentFamilyMemberId);
                 _budget.CopyBudget(budget);
                 if (_budget.SyncState != SyncState.Created)
                 {
                     _budget.SyncState = SyncState.Updated;
                 }
-                Category = _context.Categories.FirstOrDefault(c => c.Id == budget.CategoryId && c.UserId == Session.CurrentUserId);
-                Account = _context.Accounts.FirstOrDefault(c => c.Id == budget.AccountId && c.UserId == Session.CurrentUserId);
+                Category = _context.Categories.FirstOrDefault(c => c.Id == budget.CategoryId 
+                && c.FamilyId == Session.CurrentFamilyId);
+                Account = _context.Accounts.FirstOrDefault(c => c.Id == budget.AccountId 
+                && c.FamilyMemberId == Session.CurrentFamilyMemberId);
                 StartOfPeriod = _budget.StartOfPeriod;
                 EndOfPeriod = _budget.EndOfPeriod;
                 LimitAmount = _budget.LimitAmount.ToString("F2", CultureInfo.CurrentCulture);
@@ -200,7 +202,7 @@ namespace FinTrack.ViewModels
                 return;
             }
 
-            var query = _context.Budgets.Where(c => c.UserId == Session.CurrentUserId).AsQueryable();
+            var query = _context.Budgets.Where(c => c.FamilyMemberId == Session.CurrentFamilyMemberId).AsQueryable();
 
             if (Category != null)
             {
@@ -292,7 +294,7 @@ namespace FinTrack.ViewModels
             Categories.Clear();
             var noCategory = new Category {Name= "Без категории" };
             Categories.Add(noCategory);
-            var categories = _context.Categories.Where(c => c.UserId == Session.CurrentUserId 
+            var categories = _context.Categories.Where(c => c.FamilyId == Session.CurrentFamilyId 
             && c.ParentCategoryId == null 
             && c.Type==TypeCategory.Expense).ToList();
             foreach (var category in categories)
@@ -303,7 +305,7 @@ namespace FinTrack.ViewModels
             Accounts.Clear();
             var noAccount = new Account { Name = "Без счета" };
             Accounts.Add(noAccount);
-            var accounts = _context.Accounts.Where(c => c.UserId == Session.CurrentUserId 
+            var accounts = _context.Accounts.Where(c => c.FamilyMemberId == Session.CurrentFamilyMemberId
             && c.IsActive == true 
             && c.Type!=TypeAccount.Финансовая_цель).ToList();
             foreach (var account in accounts)

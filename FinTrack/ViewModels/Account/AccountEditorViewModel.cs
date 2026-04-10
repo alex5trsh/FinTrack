@@ -117,8 +117,8 @@ namespace FinTrack.ViewModels
             _accountPushService = new AccountPushService(_context);
             _account = new Account
             {
-                UserId = Session.CurrentUserId,
-                ServerUserId = Session.CurrentServerUserId
+                FamilyMemberId = Session.CurrentFamilyMemberId,
+                ServerFamilyMemberId = Session.CurrentServerFamilyMemberId
             };
             if (account == null)
             {
@@ -129,7 +129,8 @@ namespace FinTrack.ViewModels
             }
             else
             {
-                _oldAccount = _context.Accounts.First(c => c.Id == account.Id && c.UserId == Session.CurrentUserId);
+                _oldAccount = _context.Accounts.First(c => c.Id == account.Id 
+                    && c.FamilyMemberId == Session.CurrentFamilyMemberId);
                 _account.CopyAccount(_oldAccount);
                 if (_account.SyncState != SyncState.Created)
                 {
@@ -156,17 +157,17 @@ namespace FinTrack.ViewModels
         private async Task Delete()
         {
             var operation = _context.Operations.AnyAsync(c => (c.AccountFromId == _oldAccount.Id || c.AccountToId == _oldAccount.Id)
-            && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Deleted);
+            && c.FamilyMemberId == Session.CurrentFamilyMemberId && c.SyncState != SyncState.Deleted);
             if (!await operation)
             {
                 var budget = _context.Budgets.AnyAsync(c => c.AccountId == _oldAccount.Id
-                    && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Deleted);
+                    && c.FamilyMemberId == Session.CurrentFamilyMemberId && c.SyncState != SyncState.Deleted);
 
                 var reminder = _context.Reminders.AnyAsync(c => c.AccountId == _oldAccount.Id
-                    && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Deleted);
+                    && c.FamilyMemberId == Session.CurrentFamilyMemberId && c.SyncState != SyncState.Deleted);
 
                 var finanicalGoal = _context.FinancialGoals.AnyAsync(c => c.AccountId == _oldAccount.Id
-                    && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Deleted);
+                    && c.FamilyMemberId == Session.CurrentFamilyMemberId && c.SyncState != SyncState.Deleted);
 
                 var related = new List<string>();
 
@@ -265,7 +266,8 @@ namespace FinTrack.ViewModels
             {
                 var account = _context.Accounts
                     .AsNoTracking()
-                    .FirstOrDefault(u => u.Name == Name && u.Type == Type && u.UserId == Session.CurrentUserId);
+                    .FirstOrDefault(u => u.Name == Name && u.Type == Type 
+                    && u.FamilyMemberId == Session.CurrentFamilyMemberId);
 
                 if (account != null)
                 {

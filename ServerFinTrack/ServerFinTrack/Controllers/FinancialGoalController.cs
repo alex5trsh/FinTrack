@@ -19,10 +19,10 @@ namespace ServerFinTrack.Controllers
             _financialGoalService = new FinancialGoalService(_context);
         }
 
-        [HttpGet("{userId}/initial")]
-        public async Task<ActionResult<FinancialGoalDTO>> Get(int userId)
+        [HttpGet("{familyId}/initial")]
+        public async Task<ActionResult<FinancialGoalDTO>> Get(int familyId)
         {
-            var results = await _financialGoalService.GetAsync(userId);
+            var results = await _financialGoalService.GetAsync(familyId);
 
             if (results.Count == 0)
                 return BadRequest("У пользователя нет финансовых целей");
@@ -31,10 +31,10 @@ namespace ServerFinTrack.Controllers
         }
 
 
-        [HttpGet("{userId}")]
-        public async Task<ActionResult<FinancialGoalPullDTO>> Get(int userId, DateTime lastSync)
+        [HttpGet("{familyId}")]
+        public async Task<ActionResult<FinancialGoalPullDTO>> Get(int familyId, DateTime lastSync)
         {
-            var results = await _financialGoalService.GetAsync(userId, lastSync);
+            var results = await _financialGoalService.GetAsync(familyId, lastSync);
 
             if (results == null)
                 return BadRequest("У пользователя нет финансовых целей");

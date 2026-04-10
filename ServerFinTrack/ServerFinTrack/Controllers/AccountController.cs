@@ -19,10 +19,10 @@ namespace ServerFinTrack.Controllers
             _accountService = new AccountService(_context);
         }
 
-        [HttpGet("{userId}/initial")]
-        public async Task<ActionResult<AccountDTO>> Get(int userId)
+        [HttpGet("{familyMemberId}/initial")]
+        public async Task<ActionResult<AccountDTO>> Get(int familyId)
         {
-            var results = await _accountService.GetAsync(userId);
+            var results = await _accountService.GetAsync(familyId);
 
             if (results.Count == 0)
                 return BadRequest("У пользователя нет счетов");
@@ -31,10 +31,10 @@ namespace ServerFinTrack.Controllers
         }
 
 
-        [HttpGet("{userId}")]
-        public async Task<ActionResult<AccountPullDTO>> Get(int userId, DateTime lastSync)
+        [HttpGet("{familyId}")]
+        public async Task<ActionResult<AccountPullDTO>> Get(int familyId, DateTime lastSync)
         {
-            var results = await _accountService.GetAsync(userId, lastSync);
+            var results = await _accountService.GetAsync(familyId, lastSync);
 
             if (results == null)
                 return BadRequest("У пользователя нет счетов");

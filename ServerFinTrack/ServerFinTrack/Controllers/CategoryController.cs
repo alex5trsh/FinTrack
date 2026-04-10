@@ -20,10 +20,10 @@ namespace ServerFinTrack.Controllers
             _categoryService = new CategoryService(_context);
         }
 
-        [HttpGet("{userId}/initial")]
-        public async Task<ActionResult<CategoryDTO>> Get(int userId)
+        [HttpGet("{familyId}/initial")]
+        public async Task<ActionResult<CategoryDTO>> Get(int familyId)
         {
-            var results = await _categoryService.GetAsync(userId);
+            var results = await _categoryService.GetAsync(familyId);
 
             if (results.Count == 0)
                 return BadRequest("У пользователя нет категорий");
@@ -32,10 +32,10 @@ namespace ServerFinTrack.Controllers
         }
 
 
-        [HttpGet("{userId}")]
-        public async Task<ActionResult<CategoryPullDTO>> Get(int userId, DateTime lastSync)
+        [HttpGet("{familyId}")]
+        public async Task<ActionResult<CategoryPullDTO>> Get(int familyId, DateTime lastSync)
         {
-            var results = await _categoryService.GetAsync(userId, lastSync);
+            var results = await _categoryService.GetAsync(familyId, lastSync);
 
             if (results == null)
                 return BadRequest("У пользователя нет категорий");

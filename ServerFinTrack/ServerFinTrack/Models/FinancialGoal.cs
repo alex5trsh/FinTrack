@@ -6,7 +6,7 @@ namespace ServerFinTrack.Models
     {
         public int Id { get; set; }
 
-        public int UserId { get; set; }
+        public int FamilyMemberId { get; set; }
 
         public int AccountId { get; set; }
 
@@ -28,7 +28,7 @@ namespace ServerFinTrack.Models
 
         public bool IsDeleted { get; set; }
 
-        public User? User { get; set; }
+        public FamilyMember? FamilyMember { get; set; }
 
         public Account? Account { get; set; }
 
@@ -36,10 +36,10 @@ namespace ServerFinTrack.Models
         {
         }
 
-        public FinancialGoal(int userId, int accountId, string name, DateTime dateOfStart,
+        public FinancialGoal(int familyMemberId, int accountId, string name, DateTime dateOfStart,
             DateTime dateOfEnd, decimal sum, Status status, string? description)
         {
-            UserId = userId;
+            FamilyMemberId = familyMemberId;
             AccountId = accountId;
             Name = name;
             DateOfStart = dateOfStart;

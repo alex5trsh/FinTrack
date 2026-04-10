@@ -6,7 +6,7 @@ namespace ServerFinTrack.Models
     {
         public int Id { get; private set; }
 
-        public int UserId { get; set; }
+        public int FamilyMemberId { get; set; }
 
         public DateTime Date { get; set; }
 
@@ -28,7 +28,7 @@ namespace ServerFinTrack.Models
 
         public bool IsDeleted { get; set; }
 
-        public User? User { get; set; }
+        public FamilyMember? FamilyMember { get; set; }
 
         public Category? Category { get; set; }
 
@@ -41,10 +41,10 @@ namespace ServerFinTrack.Models
 
         }
 
-        public Operation(int userId, DateTime date, TypeOperation type, int? categoryId, decimal sum,
+        public Operation(int familyMemberId, DateTime date, TypeOperation type, int? categoryId, decimal sum,
             int accountFromId, int accountToId, string? description)
         {
-            UserId = userId;
+            FamilyMemberId = familyMemberId;
             Date = date;
             Type = type;
             Sum = sum;
@@ -71,7 +71,7 @@ namespace ServerFinTrack.Models
 
         public void CopyOperation(Operation operation)
         {
-            UserId = operation.UserId;
+            FamilyMemberId = operation.FamilyMemberId;
             Date = operation.Date;
             Type = operation.Type;
             Sum = operation.Sum;

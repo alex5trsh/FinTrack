@@ -5,7 +5,7 @@ namespace ServerFinTrack.Models
     {
         public int Id { get; private set; }
 
-        public int UserId { get; set; }
+        public int FamilyMemberId { get; set; }
 
         public int? CategoryId { get; set; }
 
@@ -23,7 +23,7 @@ namespace ServerFinTrack.Models
 
         public bool IsDeleted { get; set; }
 
-        public User? User { get; set; }
+        public FamilyMember? FamilyMember { get; set; }
 
         public Category? Category { get; set; }
 
@@ -34,10 +34,10 @@ namespace ServerFinTrack.Models
 
         }
 
-        public Budget(int userId, int? categoryId, int? accountId, DateTime startOfPeriod,
+        public Budget(int familyMemberId, int? categoryId, int? accountId, DateTime startOfPeriod,
             DateTime endOfPeriod, decimal limitAmount)
         {
-            UserId = userId;
+            FamilyMemberId = familyMemberId;
             CategoryId = categoryId;
             AccountId = accountId;
             StartOfPeriod = startOfPeriod;

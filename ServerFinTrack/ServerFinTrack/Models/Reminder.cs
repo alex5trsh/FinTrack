@@ -6,7 +6,7 @@ namespace ServerFinTrack.Models
     {
         public int Id { get; private set; }
 
-        public int UserId { get; set; }
+        public int FamilyMemberId { get; set; }
 
         public int? AccountId { get; set; }
 
@@ -28,7 +28,7 @@ namespace ServerFinTrack.Models
 
         public bool IsDeleted { get; set; }
 
-        public User? User { get; set; }
+        public FamilyMember? FamilyMember { get; set; }
 
         public Account? Account { get; set; }
 
@@ -39,10 +39,10 @@ namespace ServerFinTrack.Models
 
         }
 
-        public Reminder(int userId, int? accountId, int? categoryId, TypeReminder type, string text, DateTime date,
+        public Reminder(int familyMemberId, int? accountId, int? categoryId, TypeReminder type, string text, DateTime date,
             TimeSpan time, bool isComplete)
         {
-            UserId = userId;
+            FamilyMemberId = familyMemberId;
             AccountId = accountId;
             CategoryId = categoryId;
             Type = type;

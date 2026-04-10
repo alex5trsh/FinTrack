@@ -6,7 +6,7 @@ namespace ServerFinTrack.Models
     {
         public int Id { get; private set; }
 
-        public int UserId { get; set; }
+        public int FamilyId { get; set; }
 
         public int? ParentCategoryId { get; set; }
 
@@ -20,7 +20,7 @@ namespace ServerFinTrack.Models
 
         public bool IsDeleted { get; set; }
 
-        public User? User { get; set; }
+        public Family? Family { get; set; }
 
         public Category? ParentCategory { get; set; }
 
@@ -37,9 +37,9 @@ namespace ServerFinTrack.Models
 
         }
 
-        public Category(int userId, int? parentCategoryId, string name, TypeCategory type)
+        public Category(int familyId, int? parentCategoryId, string name, TypeCategory type)
         {
-            UserId = userId;
+            FamilyId = familyId;
             ParentCategoryId = parentCategoryId;
             Name = name;
             Type = type;

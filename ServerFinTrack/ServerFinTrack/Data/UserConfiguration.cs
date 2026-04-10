@@ -24,36 +24,6 @@ namespace ServerFinTrack.Data
                 .IsRequired()
                 .HasMaxLength(200);
 
-            builder.HasMany(u => u.Accounts)
-                .WithOne(a => a.User)
-                .HasForeignKey(a => a.UserId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasMany(u => u.Categories)
-                .WithOne(c => c.User)
-                .HasForeignKey(c => c.UserId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasMany(u => u.Operations)
-                .WithOne(o => o.User)
-                .HasForeignKey(o => o.UserId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasMany(u => u.FinancialGoals)
-                .WithOne(f => f.User)
-                .HasForeignKey(f => f.UserId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasMany(u => u.Budgets)
-                .WithOne(b => b.User)
-                .HasForeignKey(b => b.UserId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasMany(u => u.Reminders)
-                .WithOne(r => r.User)
-                .HasForeignKey(r => r.UserId)
-                .OnDelete(DeleteBehavior.Restrict);
-
             builder.HasMany(u => u.EmailConfirmations)
                 .WithOne(r => r.User)
                 .HasForeignKey(r => r.UserId)

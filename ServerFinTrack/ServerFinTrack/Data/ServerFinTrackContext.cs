@@ -8,11 +8,21 @@ namespace ServerFinTrack.Data
     public class ServerFinTrackContext: DbContext
     {
         public DbSet<User> Users { get; set; } = null!;
+
+        public DbSet<Family> Families { get; set; } = null!;
+
+        public DbSet<FamilyMember> FamilyMembers { get; set; } = null!;
+
         public DbSet<Account> Accounts { get; set; } = null!;
+
         public DbSet<Category> Categories { get; set; } = null!;
+
         public DbSet<Operation> Operations { get; set; } = null!;
+
         public DbSet<FinancialGoal> FinancialGoals { get; set; } = null!;
+
         public DbSet<Budget> Budgets { get; set; } = null!;
+
         public DbSet<Reminder> Reminders { get; set; } = null!;
 
         public DbSet<EmailConfirmation> EmailConfirmations { get; set; } = null!;
@@ -26,6 +36,8 @@ namespace ServerFinTrack.Data
         {
             //modelBuilder.ApplyConfigurationsFromAssembly(typeof(ServerFinTrackContext).Assembly);
             modelBuilder.ApplyConfiguration(new UserConfiguration());
+            modelBuilder.ApplyConfiguration(new FamilyConfiguration());
+            modelBuilder.ApplyConfiguration(new FamilyMemberConfiguration());
             modelBuilder.ApplyConfiguration(new EmailConfirmationConfiguration());
             modelBuilder.ApplyConfiguration(new AccountConfiguration());
             modelBuilder.ApplyConfiguration(new CategoryConfiguration());

@@ -10,13 +10,13 @@ namespace ServerFinTrack.Models
 
         public int FamilyId { get; set; }
 
-        public bool isAdmin { get; set; }
+        public bool IsAdmin { get; set; }
 
         public bool IsAccept { get; set; }
 
         public DateTime LastSync { get; set; }
 
-        public DateTime CreatedAt { get; set; }
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         public DateTime UpdatedAt { get; set; }
 

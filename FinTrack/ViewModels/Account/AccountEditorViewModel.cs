@@ -314,7 +314,7 @@ namespace FinTrack.ViewModels
             {
                 IsVisibleActivityAccount = true;
                 IsReadOnlyBalanceTextBox = true;
-                if(_oldAccount.Type==TypeAccount.Финансовая_цель)
+                if(_oldAccount.Type==TypeAccount.FinancialGoal)
                 {
                     IsEnabledType = false;
                 }
@@ -325,14 +325,14 @@ namespace FinTrack.ViewModels
         {
             TypeAccounts.Clear();
             bool includeFinancialGoal = true;
-            if (_oldAccount != null && _oldAccount.Type!= TypeAccount.Финансовая_цель) 
+            if (_oldAccount != null && _oldAccount.Type!= TypeAccount.FinancialGoal) 
             {
                 includeFinancialGoal = false;
             }
 
             foreach (var type in Enum.GetValues(typeof(TypeAccount)).Cast<TypeAccount>())
             {
-                if (!includeFinancialGoal && type == TypeAccount.Финансовая_цель)
+                if (!includeFinancialGoal && type == TypeAccount.FinancialGoal)
                     continue;
                 TypeAccounts.Add(type);
             }

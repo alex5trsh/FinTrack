@@ -124,25 +124,25 @@ namespace FinTrack.ViewModels
             switch (SelectedTypeFilter)
             {
                 case "Cash":
-                    query = query.Where(c => c.Type == TypeAccount.Наличные);
+                    query = query.Where(c => c.Type == TypeAccount.Cash);
                     break;
                 case "SavingsAccount":
-                    query = query.Where(c => c.Type == TypeAccount.Сберегательный_счет);
+                    query = query.Where(c => c.Type == TypeAccount.SavingsAccount);
                     break;
                 case "CreditAccount":
-                    query = query.Where(c => c.Type == TypeAccount.Кредитный_счет);
+                    query = query.Where(c => c.Type == TypeAccount.CreditAccount);
                     break;
                 case "Deposit":
-                    query = query.Where(c => c.Type == TypeAccount.Вклад);
+                    query = query.Where(c => c.Type == TypeAccount.Deposit);
                     break;
                 case "DebitAccount":
-                    query = query.Where(c => c.Type == TypeAccount.Дебетовый_счет);
+                    query = query.Where(c => c.Type == TypeAccount.DebitAccount);
                     break;
                 case "AccumulateAccount":
-                    query = query.Where(c => c.Type == TypeAccount.Накопительный_счет);
+                    query = query.Where(c => c.Type == TypeAccount.AccumulateAccount);
                     break;
                 case "FinancialGoal":
-                    query = query.Where(c => c.Type == TypeAccount.Финансовая_цель);
+                    query = query.Where(c => c.Type == TypeAccount.FinancialGoal);
                     break;
             }
 

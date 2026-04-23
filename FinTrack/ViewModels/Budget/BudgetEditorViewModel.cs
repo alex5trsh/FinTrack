@@ -307,7 +307,7 @@ namespace FinTrack.ViewModels
             Accounts.Add(noAccount);
             var accounts = _context.Accounts.Where(c => c.FamilyMemberId == Session.CurrentFamilyMemberId
             && c.IsActive == true 
-            && c.Type!=TypeAccount.Финансовая_цель).ToList();
+            && c.Type!=TypeAccount.FinancialGoal).ToList();
             foreach (var account in accounts)
             {
                 Accounts.Add(account);

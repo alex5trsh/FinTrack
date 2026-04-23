@@ -25,7 +25,7 @@ namespace FinTrack.Services.Core.FinancialGoals
             {
                 return;
             }
-            if (operation.AccountTo.Type != TypeAccount.Финансовая_цель)
+            if (operation.AccountTo.Type != TypeAccount.FinancialGoal)
             {
                 return;
             }

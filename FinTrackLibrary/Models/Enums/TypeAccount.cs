@@ -5,25 +5,25 @@ namespace FinTrackLibrary.Models.Enums
 {
     public enum TypeAccount
     {
-        [Display(Name = "")]
-        Наличные,
+        [Display(Name = "Наличные")]
+        Cash,
 
-        [Display(Name = "")]
-        Сберегательный_счет,
+        [Display(Name = "Сберегательный_счет")]
+        SavingsAccount,
 
-        [Display(Name = "")]
-        Кредитный_счет,
+        [Display(Name = "Кредитный_счет")]
+        CreditAccount,
 
-        [Display(Name = "")]
-        Вклад,
+        [Display(Name = "Вклад")]
+        Deposit,
 
-        [Display(Name = "")]
-        Дебетовый_счет,
+        [Display(Name = "Дебетовый_счет")]
+        DebitAccount,
 
-        [Display(Name = "")]
-        Накопительный_счет,
+        [Display(Name = "Накопительныйсчет")]
+        AccumulateAccount,
 
-        [Display(Name = "")]
-        Финансовая_цель
+        [Display(Name = "Финансовая цель")]
+        FinancialGoal
     }
 }

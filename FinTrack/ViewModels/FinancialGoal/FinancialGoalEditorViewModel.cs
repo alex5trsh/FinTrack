@@ -200,7 +200,7 @@ namespace FinTrack.ViewModels
 
             if (result == MessageBoxResult.Yes)
             {
-                Account.Type = TypeAccount.Дебетовый_счет;
+                Account.Type = TypeAccount.DebitAccount;
                 if (Account.SyncState == SyncState.Synchronized)
                 {
                     Account.UpdatedAt = DateTime.UtcNow;
@@ -274,7 +274,7 @@ namespace FinTrack.ViewModels
                     FamilyMemberId = Session.CurrentFamilyMemberId,
                     ServerFamilyMemberId = Session.CurrentServerFamilyMemberId,
                     Name = _financialGoal.Name,
-                    Type = TypeAccount.Финансовая_цель,
+                    Type = TypeAccount.FinancialGoal,
                     CurrentBalance = 0,
                     IsActive =true,
                     SyncState = SyncState.Created,

@@ -38,7 +38,7 @@ namespace FinTrack.Services.Core.Budgets
 
             if (categoryBudget != null && _budgetService.IsLimitExceeded(categoryBudget))
             {
-                _reminderService.CreateReminder(null, operation.Category, TypeReminder.Превышение_лимита, 
+                _reminderService.CreateReminder(null, operation.Category, TypeReminder.ExceedingLimit, 
                     "Вы превысили бюджет по категории!");
             }
 
@@ -46,7 +46,7 @@ namespace FinTrack.Services.Core.Budgets
 
             if (accountBudgets != null && _budgetService.IsLimitExceeded(accountBudgets))
             {
-                _reminderService.CreateReminder(operation.AccountFrom, null, TypeReminder.Превышение_лимита,
+                _reminderService.CreateReminder(operation.AccountFrom, null, TypeReminder.ExceedingLimit,
                     "Вы превысили бюджет по счету!");
             }
 
@@ -55,7 +55,7 @@ namespace FinTrack.Services.Core.Budgets
 
             if (categoryAccountBudgets != null && _budgetService.IsLimitExceeded(categoryAccountBudgets))
             {
-                _reminderService.CreateReminder(operation.AccountFrom, operation.Category, TypeReminder.Превышение_лимита,
+                _reminderService.CreateReminder(operation.AccountFrom, operation.Category, TypeReminder.ExceedingLimit,
                     "Вы превысили бюджет по категории и счету!");
             }
         }

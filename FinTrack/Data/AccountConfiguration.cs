@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Policy;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -15,9 +16,9 @@ namespace FinTrack.Data
         {
             builder.ToTable("Accounts", table =>
             {
-                table.HasCheckConstraint("CK_Accounts_Type", "Type IN ('Наличные'," +
-                    " 'Сберегательный_счет', 'Кредитный_счет', 'Вклад', 'Дебетовый_счет', " +
-                    "'Накопительный_счет', 'Финансовая_цель')");
+                table.HasCheckConstraint("CK_Accounts_Type", "Type IN ('Cash'," +
+                    " 'SavingsAccount', 'CreditAccount', 'Deposit', 'DebitAccount', " +
+                    "'AccumulateAccount', 'FinancialGoal')");
 
                 table.HasCheckConstraint("CK_Accounts_CurrentBalance", "CurrentBalance >=0");             
 

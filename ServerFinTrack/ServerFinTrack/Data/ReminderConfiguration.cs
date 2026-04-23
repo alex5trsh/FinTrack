@@ -10,8 +10,8 @@ namespace ServerFinTrack.Data
         {
             builder.ToTable("Reminders", table =>
             {
-                table.HasCheckConstraint("CK_Reminders_Type", "Type IN (N'Превышение_лимита'," +
-                    " N'Предстоящий_платеж', N'Плановое_списание', N'Накопление', N'Цель_достигнута' )");
+                table.HasCheckConstraint("CK_Reminders_Type", "Type IN ('ExceedingLimit'," +
+                    " 'UpcomingPayment', 'ScheduledWithdrawal', 'Accumulation', 'GoalAchieved' )");
 
                 table.HasCheckConstraint("CK_Reminders_AccountOrCategory", "(AccountId IS NOT NULL OR CategoryId IS NOT NULL)");
                 //TODO:убрать равно

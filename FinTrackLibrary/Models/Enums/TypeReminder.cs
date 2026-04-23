@@ -5,19 +5,19 @@ namespace FinTrackLibrary.Models.Enums
 {
     public enum TypeReminder
     {
-        [Display(Name = "")]
-        Превышение_лимита,
+        [Display(Name = "Превышение лимита")]
+        ExceedingLimit,
 
-        [Display(Name = "")]
-        Предстоящий_платеж,
+        [Display(Name = "Предстоящий платеж")]
+        UpcomingPayment,
 
-        [Display(Name = "")]
-        Плановое_списание,
+        [Display(Name = "Плановое списание")]
+        ScheduledWithdrawal,
 
-        [Display(Name = "")]
-        Накопление,
+        [Display(Name = "Накопление")]
+        Accumulation,
 
-        [Display(Name = "")]
-        Цель_достигнута
+        [Display(Name = "Цель_достигнута")]
+        GoalAchieved
     }
 }

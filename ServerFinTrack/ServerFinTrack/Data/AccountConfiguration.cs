@@ -10,9 +10,9 @@ namespace ServerFinTrack.Data
         {
             builder.ToTable("Accounts", table =>
             {
-                table.HasCheckConstraint("CK_Accounts_Type", "Type IN (N'Наличные'," +
-                    " N'Сберегательный_счет', N'Кредитный_счет', N'Вклад', N'Дебетовый_счет', " +
-                    "N'Накопительный_счет', N'Финансовая_цель')");
+                table.HasCheckConstraint("CK_Accounts_Type", "Type IN ('Cash'," +
+                    " 'SavingsAccount', 'CreditAccount', 'Deposit', 'DebitAccount', " +
+                    "'AccumulateAccount', 'FinancialGoal')");
 
                 table.HasCheckConstraint("CK_Accounts_CurrentBalance", "CurrentBalance >=0");
             });

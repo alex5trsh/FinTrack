@@ -1,5 +1,4 @@
-﻿
-using FinTrack.UI;
+﻿using FinTrack.UI;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace FinTrack.Models
@@ -20,19 +19,33 @@ namespace FinTrack.Models
 
         public bool IsAdmin { get; set; }
 
-        public bool IsAccept { get; set; }
-
-        public DateTime LastSync { get; set; }
-
         public DateTime CreatedAt { get; set; }
 
         public DateTime UpdatedAt { get; set; }
 
         [NotMapped]
-        public string Name => $"{User.Name}";
+        public string Name
+        {
+            get
+            {
+                if (User != null)
+                    return $"{User.Name}";
+                else
+                    return "";
+            }
+        }
 
         [NotMapped]
-        public string Email => $"{EmailMasker.MaskEmail(User.Email)}";
+        public string Email
+        {
+            get
+            {
+                if (User != null)
+                    return $"{EmailMasker.MaskEmail(User.Email)}";
+                else
+                    return "";
+            }
+        }
 
         public User? User { get; set; }
 
@@ -51,6 +64,25 @@ namespace FinTrack.Models
         public FamilyMember()
         {
 
+        }
+
+        public FamilyMember(int serverId, int userId, int serverUserId, int familyId, int serverFamilyId, bool isAdmin,
+            DateTime createdAt, DateTime updatedAt)
+        {
+            ServerId = serverId;
+            UserId = userId;
+            ServerUserId = serverUserId;
+            FamilyId = familyId;
+            ServerFamilyId = serverFamilyId;
+            IsAdmin = isAdmin;
+            CreatedAt = createdAt;
+            UpdatedAt = updatedAt;
+        }
+
+        public void UpdateFamilyMember(bool isAdmin, DateTime updatedAt)
+        {
+            IsAdmin = isAdmin;
+            UpdatedAt = updatedAt;
         }
     }
 }

@@ -12,30 +12,54 @@ namespace FinTrack.Data
 
             builder.HasKey(u => u.Id);
 
+            builder.Property(u => u.ServerId)
+                .IsRequired();
+
+            builder.Property(u => u.UserId)
+                .IsRequired();
+
+            builder.Property(u => u.ServerUserId)
+                .IsRequired();
+
+            builder.Property(u => u.FamilyId)
+                .IsRequired();
+
+            builder.Property(u => u.ServerFamilyId)
+                .IsRequired();
+
+            builder.Property(u => u.IsAdmin)
+                .IsRequired();
+
+            builder.Property(u => u.CreatedAt)
+                .IsRequired();
+
+            builder.Property(u => u.UpdatedAt)
+                .IsRequired();
+
             builder.HasMany(u => u.Accounts)
-                    .WithOne(a => a.FamilyMember)
-                    .HasForeignKey(a => a.FamilyMemberId)
-                    .OnDelete(DeleteBehavior.Restrict);
+                .WithOne(a => a.FamilyMember)
+                .HasForeignKey(a => a.FamilyMemberId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasMany(u => u.Operations)
-                    .WithOne(o => o.FamilyMember)
-                    .HasForeignKey(o => o.FamilyMemberId)
-                    .OnDelete(DeleteBehavior.Restrict);
+                .WithOne(o => o.FamilyMember)
+                .HasForeignKey(o => o.FamilyMemberId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasMany(u => u.FinancialGoals)
-                    .WithOne(f => f.FamilyMember)
-                    .HasForeignKey(f => f.FamilyMemberId)
-                    .OnDelete(DeleteBehavior.Restrict);
+                .WithOne(f => f.FamilyMember)
+                .HasForeignKey(f => f.FamilyMemberId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasMany(u => u.Budgets)
-                    .WithOne(b => b.FamilyMember)
-                    .HasForeignKey(b => b.FamilyMemberId)
-                    .OnDelete(DeleteBehavior.Restrict);
+                .WithOne(b => b.FamilyMember)
+                .HasForeignKey(b => b.FamilyMemberId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasMany(u => u.Reminders)
-                    .WithOne(r => r.FamilyMember)
-                    .HasForeignKey(r => r.FamilyMemberId)
-                    .OnDelete(DeleteBehavior.Restrict);
+                .WithOne(r => r.FamilyMember)
+                .HasForeignKey(r => r.FamilyMemberId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

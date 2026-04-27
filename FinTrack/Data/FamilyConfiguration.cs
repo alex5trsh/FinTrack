@@ -15,10 +15,21 @@ namespace FinTrack.Data
             builder.Property(u => u.ServerId)
                 .IsRequired();
 
+            builder.Property(u => u.LastSync)
+                .IsRequired();
+
+            builder.Property(u => u.CreatedAt)
+                .IsRequired();
+
+            builder.HasMany(u => u.FamilyMembers)
+                   .WithOne(c => c.Family)
+                   .HasForeignKey(c => c.FamilyId)
+                   .OnDelete(DeleteBehavior.Restrict);
+
             builder.HasMany(u => u.Categories)
                     .WithOne(c => c.Family)
                     .HasForeignKey(c => c.FamilyId)
-                    .OnDelete(DeleteBehavior.Restrict);
+                    .OnDelete(DeleteBehavior.Restrict);          
         }
     }
 }

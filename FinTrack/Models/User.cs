@@ -13,11 +13,7 @@ namespace FinTrack.Models
 
         public bool IsEmailConfirmed { get; set; }
 
-        public string PasswordHash { get; set; }
-
-        //public string? AccessToken { get; set; }
-
-        public DateTime LastSync { get; set; }
+        public string? PasswordHash { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
@@ -25,34 +21,28 @@ namespace FinTrack.Models
 
         public FamilyMember? FamilyMember { get; set; }
 
-        public ICollection<Account> Accounts { get; set; } = new List<Account>();
-
-        public ICollection<Category> Categories { get; set; } = new List<Category>();
-
-        public ICollection<Operation> Operations { get; set; } = new List<Operation>();
-
-        public ICollection<FinancialGoal> FinancialGoals { get; set; } = new List<FinancialGoal>();
-
-        public ICollection<Budget> Budgets { get; set; } = new List<Budget>();
-
-        public ICollection<Reminder> Reminders { get; set; } = new List<Reminder>();
-
         public User()
         {
 
         }
 
-        public User(string name, string email, string password)
+        public User(int serverId, string name, string email, bool isEmailConfirmed, string? passwordHash,
+            DateTime createdAt, DateTime updatedAt)
         {
+            ServerId = serverId;
             Name = name;
             Email = email;
-            PasswordHash = password;
+            IsEmailConfirmed = isEmailConfirmed;
+            PasswordHash = passwordHash;
+            CreatedAt = createdAt;
+            UpdatedAt = updatedAt;
         }
 
         public void CopyUser(User user)
         {
             Name = user.Name;
             Email = user.Email;
+            IsEmailConfirmed = user.IsEmailConfirmed;
             PasswordHash = user.PasswordHash;
             CreatedAt = user.CreatedAt;
         }

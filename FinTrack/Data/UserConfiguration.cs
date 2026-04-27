@@ -23,11 +23,17 @@ namespace FinTrack.Data
                 .IsRequired()
                 .HasMaxLength(50);
 
-            builder.Property(u => u.PasswordHash)
+            builder.Property(u => u.IsEmailConfirmed)
                 .IsRequired()
+                .HasDefaultValue(false);
+
+            builder.Property(u => u.PasswordHash)
                 .HasMaxLength(200);
 
-            builder.Property(u => u.LastSync)
+            builder.Property(u => u.CreatedAt)
+                .IsRequired();
+
+            builder.Property(u => u.UpdatedAt)
                 .IsRequired();
         }
     }

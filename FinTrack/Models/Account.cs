@@ -1,6 +1,5 @@
 ﻿using FinTrack.Models.Enums;
 using FinTrackLibrary.Models.Enums;
-using Microsoft.Identity.Client;
 
 namespace FinTrack.Models
 {
@@ -78,6 +77,16 @@ namespace FinTrack.Models
             Type = type;
             CurrentBalance = currentBalance;
             IsActive = isActive;
+            UpdatedAt = updatedAt;
+        }
+
+        public void SyncAccount (int? serverId, DateTime updatedAt)
+        {
+            if (serverId != null) 
+            {
+                ServerId = serverId;
+            }            
+            SyncState = SyncState.Synchronized;
             UpdatedAt = updatedAt;
         }
     }

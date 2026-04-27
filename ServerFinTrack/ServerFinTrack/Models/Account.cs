@@ -39,13 +39,21 @@ namespace ServerFinTrack.Models
         }
 
         public Account(int familyMemberId, string name, TypeAccount type, decimal currentBalance, 
-            bool isActive)
+            bool isActive, DateTime createdAt, DateTime updatedAt)
         {
             FamilyMemberId = familyMemberId;
             Name = name;
             Type = type;
             CurrentBalance = currentBalance;
             IsActive = isActive;
+            CreatedAt = createdAt;
+            UpdatedAt = updatedAt;
+        }
+
+        public void DeleteAccount()
+        {
+            IsDeleted = true;
+            UpdatedAt = DateTime.UtcNow;
         }
     }
 }

@@ -19,7 +19,7 @@ namespace ServerFinTrack.Controllers
             _accountService = new AccountService(_context);
         }
 
-        [HttpGet("{familyMemberId}/initial")]
+        [HttpGet("{familyId}/initial")]
         public async Task<ActionResult<AccountDTO>> Get(int familyId)
         {
             var results = await _accountService.GetAsync(familyId);
@@ -54,13 +54,13 @@ namespace ServerFinTrack.Controllers
             return Ok(result);
         }
 
-        [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, AccountDTO account)
+        [HttpPut]
+        public async Task<IActionResult> Update(AccountDTO account)
         {
-            var result = await _accountService.UpdateAsync(id, account);
+            var result = await _accountService.UpdateAsync(account);
 
-            if (!result)
-                return NotFound();
+            if (result == null)
+                return BadRequest();
 
             return Ok();
         }

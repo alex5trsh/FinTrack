@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.Mvc;
 using ServerFinTrack.Data;
 using ServerFinTrack.Services;
-using System.Threading.Tasks;
 
 namespace ServerFinTrack.Controllers
 {
@@ -54,13 +53,13 @@ namespace ServerFinTrack.Controllers
             return Ok(result);
         }
 
-        [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, CategoryDTO category)
+        [HttpPut]
+        public async Task<IActionResult> Update(CategoryDTO category)
         {
-            var result = await _categoryService.UpdateAsync(id, category);
+            var result = await _categoryService.UpdateAsync(category);
 
-            if (!result)
-                return NotFound();
+            if (result == null)
+                return BadRequest();
 
             return Ok();
         }

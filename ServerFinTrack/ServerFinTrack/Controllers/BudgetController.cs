@@ -53,13 +53,13 @@ namespace ServerFinTrack.Controllers
             return Ok(result);
         }
 
-        [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, BudgetDTO budget)
+        [HttpPut]
+        public async Task<IActionResult> Update(BudgetDTO budget)
         {
-            var result = await _budgetService.UpdateAsync(id, budget);
+            var result = await _budgetService.UpdateAsync(budget);
 
-            if (!result)
-                return NotFound();
+            if (result == null)
+                return BadRequest();
 
             return Ok();
         }

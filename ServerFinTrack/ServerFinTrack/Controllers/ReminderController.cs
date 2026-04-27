@@ -53,13 +53,13 @@ namespace ServerFinTrack.Controllers
             return Ok(result);
         }
 
-        [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, ReminderDTO reminder)
+        [HttpPut]
+        public async Task<IActionResult> Update(ReminderDTO reminder)
         {
-            var result = await _reminderService.UpdateAsync(id, reminder);
+            var result = await _reminderService.UpdateAsync(reminder);
 
-            if (!result)
-                return NotFound();
+            if (result == null)
+                return BadRequest();
 
             return Ok();
         }

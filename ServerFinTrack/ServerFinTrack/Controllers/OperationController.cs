@@ -53,13 +53,13 @@ namespace ServerFinTrack.Controllers
             return Ok(result);
         }
 
-        [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, OperationDTO operation)
+        [HttpPut]
+        public async Task<IActionResult> Update(OperationDTO operation)
         {
-            var result = await _operationService.UpdateAsync(id, operation);
+            var result = await _operationService.UpdateAsync(operation);
 
-            if (!result)
-                return NotFound();
+            if (result == null)
+                return BadRequest();
 
             return Ok();
         }

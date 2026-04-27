@@ -46,6 +46,10 @@ namespace ServerFinTrack.Data
             builder.Property(u => u.UpdatedAt)
                 .IsRequired();
 
+            builder.Property(u => u.IsDeleted)
+                .IsRequired()
+                .HasDefaultValue(false);
+
             builder.HasMany(u => u.OperationsFrom)
                 .WithOne(o => o.AccountFrom)
                 .HasForeignKey(o => o.AccountFromId)

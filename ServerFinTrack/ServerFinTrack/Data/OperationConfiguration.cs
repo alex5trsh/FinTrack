@@ -24,6 +24,9 @@ namespace ServerFinTrack.Data
 
             builder.HasKey(u => u.Id);
 
+            builder.Property(u => u.FamilyMemberId)
+                .IsRequired();
+
             builder.Property(u => u.Date)
                 .IsRequired()
                 .HasDefaultValueSql("GETDATE()");
@@ -31,17 +34,35 @@ namespace ServerFinTrack.Data
             builder.Property(u => u.Type)
                 .IsRequired()
                 .HasConversion<string>()
-                .HasMaxLength(10)
-                .IsUnicode();
+                .HasMaxLength(10);
+
+            builder.Property(u => u.CategoryId)
+                .IsRequired(false);
 
             builder.Property(u => u.Sum)
                 .IsRequired()
                 .HasColumnType("decimal(18,2)");
 
-            builder.Property(u => u.Description)
-                .HasMaxLength(500);
+            builder.Property(u => u.AccountFromId)
+                .IsRequired(false);
 
-            //TODO:оставить?
+            builder.Property(u => u.AccountToId)
+                .IsRequired(false);
+
+            builder.Property(u => u.Description)
+                .HasMaxLength(500)
+                .IsRequired(false);
+
+            builder.Property(u => u.CreatedAt)
+                .IsRequired();
+
+            builder.Property(u => u.UpdatedAt)
+                .IsRequired();
+
+            builder.Property(u => u.IsDeleted)
+                .IsRequired()
+                .HasDefaultValue(false);
+
             builder.HasOne(o => o.AccountFrom)
                 .WithMany(a => a.OperationsFrom)
                 .HasForeignKey(o => o.AccountFromId)
@@ -51,6 +72,12 @@ namespace ServerFinTrack.Data
                 .WithMany(a => a.OperationsTo)
                 .HasForeignKey(o => o.AccountToId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasIndex(x => x.FamilyMemberId);
+
+            builder.HasIndex(x => new { x.FamilyMemberId, x.Id });
+
+            builder.HasIndex(x => new { x.FamilyMemberId, x.IsDeleted });
         }
     }
 }

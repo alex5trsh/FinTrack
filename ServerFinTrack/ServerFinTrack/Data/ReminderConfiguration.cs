@@ -14,12 +14,21 @@ namespace ServerFinTrack.Data
                     " 'UpcomingPayment', 'ScheduledWithdrawal', 'Accumulation', 'GoalAchieved' )");
 
                 table.HasCheckConstraint("CK_Reminders_AccountOrCategory", "(AccountId IS NOT NULL OR CategoryId IS NOT NULL)");
-                //TODO:убрать равно
+                
                 table.HasCheckConstraint("CK_Reminders_Time", "[Time] >= CAST('06:00' AS time) AND [Time] <= CAST('23:00' AS  time)");
 
             });
 
             builder.HasKey(u => u.Id);
+
+            builder.Property(u => u.FamilyMemberId)
+                .IsRequired();
+
+            builder.Property(u => u.AccountId)
+                .IsRequired(false);
+
+            builder.Property(u => u.CategoryId)
+                .IsRequired(false);
 
             builder.Property(u => u.Type)
                 .IsRequired()
@@ -41,6 +50,22 @@ namespace ServerFinTrack.Data
             builder.Property(u => u.IsComplete)
                 .IsRequired()
                 .HasDefaultValue(false);
+
+            builder.Property(u => u.CreatedAt)
+                .IsRequired();
+
+            builder.Property(u => u.UpdatedAt)
+                .IsRequired();
+
+            builder.Property(u => u.IsDeleted)
+                .IsRequired()
+                .HasDefaultValue(false);
+
+            builder.HasIndex(x => x.FamilyMemberId);
+
+            builder.HasIndex(x => new { x.FamilyMemberId, x.Id });
+
+            builder.HasIndex(x => new { x.FamilyMemberId, x.IsDeleted });
         }
     
     }

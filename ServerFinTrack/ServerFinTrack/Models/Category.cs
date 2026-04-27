@@ -37,12 +37,21 @@ namespace ServerFinTrack.Models
 
         }
 
-        public Category(int familyId, int? parentCategoryId, string name, TypeCategory type)
+        public Category(int familyId, int? parentCategoryId, string name, TypeCategory type, 
+            DateTime createdAt, DateTime updatedAt)
         {
             FamilyId = familyId;
             ParentCategoryId = parentCategoryId;
             Name = name;
             Type = type;
+            CreatedAt = createdAt;
+            UpdatedAt = updatedAt;
+        }
+
+        public void DeleteCategory()
+        {
+            IsDeleted = true;
+            UpdatedAt = DateTime.UtcNow;
         }
     }
 }

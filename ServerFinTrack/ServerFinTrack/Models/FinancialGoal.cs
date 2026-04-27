@@ -37,7 +37,8 @@ namespace ServerFinTrack.Models
         }
 
         public FinancialGoal(int familyMemberId, int accountId, string name, DateTime dateOfStart,
-            DateTime dateOfEnd, decimal sum, Status status, string? description)
+            DateTime dateOfEnd, decimal sum, Status status, string? description, DateTime createdAt, 
+            DateTime updatedAt)
         {
             FamilyMemberId = familyMemberId;
             AccountId = accountId;
@@ -47,6 +48,14 @@ namespace ServerFinTrack.Models
             Sum = sum;
             Status = status;
             Description = description;
+            CreatedAt = createdAt;
+            UpdatedAt = updatedAt;
+        }
+
+        public void DeleteFinancialGoal()
+        {
+            IsDeleted = true;
+            UpdatedAt = DateTime.UtcNow;
         }
     }
 }

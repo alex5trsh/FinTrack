@@ -20,16 +20,41 @@ namespace ServerFinTrack.Data
 
             builder.HasKey(u => u.Id);
 
+            builder.Property(u => u.FamilyMemberId)
+                .IsRequired();
+
+            builder.Property(u => u.CategoryId)
+                .IsRequired(false);
+
+            builder.Property(u => u.AccountId)
+                .IsRequired(false);
+
             builder.Property(u => u.StartOfPeriod)
-                    .IsRequired()
-                    .HasDefaultValueSql("GETDATE()");
+                .IsRequired()
+                .HasDefaultValueSql("GETDATE()");
 
             builder.Property(u => u.EndOfPeriod)
-                    .IsRequired();
+                .IsRequired();
 
             builder.Property(u => u.LimitAmount)
                 .IsRequired()
                 .HasColumnType("decimal(18,2)");
+
+            builder.Property(u => u.CreatedAt)
+                .IsRequired();
+
+            builder.Property(u => u.UpdatedAt)
+                .IsRequired();
+
+            builder.Property(u => u.IsDeleted)
+                .IsRequired()
+                .HasDefaultValue(false);
+
+            builder.HasIndex(x => x.FamilyMemberId);
+
+            builder.HasIndex(x => new { x.FamilyMemberId, x.Id });
+
+            builder.HasIndex(x => new { x.FamilyMemberId, x.IsDeleted });
         }
     }
 }

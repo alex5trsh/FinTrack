@@ -42,7 +42,7 @@ namespace ServerFinTrack.Models
         }
 
         public Operation(int familyMemberId, DateTime date, TypeOperation type, int? categoryId, decimal sum,
-            int accountFromId, int accountToId, string? description)
+            int? accountFromId, int? accountToId, string? description, DateTime createdAt, DateTime updatedAt)
         {
             FamilyMemberId = familyMemberId;
             Date = date;
@@ -67,6 +67,8 @@ namespace ServerFinTrack.Models
                 AccountToId = accountToId;
                 CategoryId = null;
             }
+            CreatedAt = createdAt;
+            UpdatedAt = updatedAt;
         }
 
         public void CopyOperation(Operation operation)
@@ -80,6 +82,12 @@ namespace ServerFinTrack.Models
             AccountToId = operation.AccountToId;
             Description = operation.Description;
             CreatedAt = operation.CreatedAt;
+        }
+
+        public void DeleteOperation()
+        {
+            IsDeleted = true;
+            UpdatedAt = DateTime.UtcNow;
         }
     }
 }

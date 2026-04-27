@@ -127,5 +127,15 @@ namespace FinTrack.Models
             UpdatedAt = updatedAt;
         }
 
+        public void SyncReminder(int? serverId, DateTime updatedAt)
+        {
+            if (serverId != null)
+            {
+                ServerId = serverId;
+            }
+            SyncState = SyncState.Synchronized;
+            UpdatedAt = updatedAt;
+        }
+
     }
 }

@@ -91,5 +91,16 @@ namespace FinTrack.Models
             Type = type;
             UpdatedAt = updatedAt;
         }
+
+        public void SyncCategory(int? serverId, int? serverParentCategoryId,DateTime updatedAt)
+        {
+            if (serverId != null)
+            {
+                ServerId = serverId;
+            }
+            ServerParentCategoryId = serverParentCategoryId;
+            SyncState = SyncState.Synchronized;
+            UpdatedAt = updatedAt;
+        }
     }
 }

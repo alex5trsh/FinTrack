@@ -40,7 +40,7 @@ namespace ServerFinTrack.Models
         }
 
         public Reminder(int familyMemberId, int? accountId, int? categoryId, TypeReminder type, string text, DateTime date,
-            TimeSpan time, bool isComplete)
+            TimeSpan time, bool isComplete, DateTime createdAt, DateTime updatedAt)
         {
             FamilyMemberId = familyMemberId;
             AccountId = accountId;
@@ -50,6 +50,14 @@ namespace ServerFinTrack.Models
             Date = date;
             Time = time;
             IsComplete = isComplete;
+            CreatedAt = createdAt;
+            UpdatedAt = updatedAt;
+        }
+
+        public void DeleteReminder()
+        {
+            IsDeleted = true;
+            UpdatedAt = DateTime.UtcNow;
         }
     }
 }

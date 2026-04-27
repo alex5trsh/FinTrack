@@ -35,7 +35,7 @@ namespace ServerFinTrack.Models
         }
 
         public Budget(int familyMemberId, int? categoryId, int? accountId, DateTime startOfPeriod,
-            DateTime endOfPeriod, decimal limitAmount)
+            DateTime endOfPeriod, decimal limitAmount, DateTime createdAt, DateTime updatedAt)
         {
             FamilyMemberId = familyMemberId;
             CategoryId = categoryId;
@@ -43,6 +43,14 @@ namespace ServerFinTrack.Models
             StartOfPeriod = startOfPeriod;
             EndOfPeriod = endOfPeriod;
             LimitAmount = limitAmount;
+            CreatedAt = createdAt;
+            UpdatedAt = updatedAt;
+        }
+
+        public void DeleteBudget()
+        {
+            IsDeleted = true;
+            UpdatedAt = DateTime.UtcNow;
         }
     }
 }

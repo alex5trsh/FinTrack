@@ -1,15 +1,10 @@
 ﻿using FinTrack.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace FinTrack.Data
 {
-    public class CategoryConfiguration: IEntityTypeConfiguration<Category>
+    public class CategoryConfiguration : IEntityTypeConfiguration<Category>
     {
         public void Configure(EntityTypeBuilder<Category> builder)
         {
@@ -25,6 +20,21 @@ namespace FinTrack.Data
 
             builder.HasKey(u => u.Id);
 
+            builder.Property(u => u.ServerId)
+                .IsRequired(false);
+
+            builder.Property(u => u.FamilyId)
+                .IsRequired();
+
+            builder.Property(u => u.ServerFamilyId)
+                .IsRequired();
+
+            builder.Property(u => u.ParentCategoryId)
+                .IsRequired(false);
+
+            builder.Property(u => u.ServerParentCategoryId)
+                .IsRequired(false);
+
             builder.Property(u => u.Name)
                 .IsRequired()
                 .HasMaxLength(50);
@@ -38,6 +48,12 @@ namespace FinTrack.Data
                 .IsRequired()
                 .HasConversion<string>()
                 .HasMaxLength(20);
+
+            builder.Property(u => u.CreatedAt)
+                .IsRequired();
+
+            builder.Property(u => u.UpdatedAt)
+                .IsRequired();
 
             builder.HasMany(u => u.Subcategories)
                 .WithOne(o => o.ParentCategory)
@@ -58,6 +74,12 @@ namespace FinTrack.Data
                 .WithOne(r => r.Category)
                 .HasForeignKey(r => r.CategoryId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasIndex(x => x.FamilyId);
+
+            builder.HasIndex(x => new { x.FamilyId, x.Id });
+
+            builder.HasIndex(x => new { x.FamilyId, x.SyncState });
         }
     }
 }

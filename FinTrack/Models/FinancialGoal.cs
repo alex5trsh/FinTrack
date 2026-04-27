@@ -88,5 +88,15 @@ namespace FinTrack.Models
             Description = description;
             UpdatedAt = updatedAt;
         }
+
+        public void SyncFinancialGoal(int? serverId, DateTime updatedAt)
+        {
+            if (serverId != null)
+            {
+                ServerId = serverId;
+            }
+            SyncState = SyncState.Synchronized;
+            UpdatedAt = updatedAt;
+        }
     }
 }

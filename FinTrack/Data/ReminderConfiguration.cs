@@ -1,15 +1,10 @@
 ﻿using FinTrack.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace FinTrack.Data
 {
-    public class ReminderConfiguration: IEntityTypeConfiguration<Reminder>
+    public class ReminderConfiguration : IEntityTypeConfiguration<Reminder>
     {
         public void Configure(EntityTypeBuilder<Reminder> builder)
         {
@@ -19,7 +14,7 @@ namespace FinTrack.Data
                     " 'UpcomingPayment', 'ScheduledWithdrawal', 'Accumulation', 'GoalAchieved' )");
 
                 table.HasCheckConstraint("CK_Reminders_AccountOrCategory", "(AccountId IS NOT NULL OR CategoryId IS NOT NULL)");
-                //TODO:убрать равно
+
                 table.HasCheckConstraint("CK_Reminders_Time", "time(Time) >= time('06:00') AND time(Time) <='23:00'");
 
                 table.HasCheckConstraint("CK_Reminders_SyncState", "SyncState IN ('Synchronized'," +
@@ -28,6 +23,27 @@ namespace FinTrack.Data
             });
 
             builder.HasKey(u => u.Id);
+
+            builder.Property(u => u.ServerId)
+                .IsRequired(false);
+
+            builder.Property(u => u.FamilyMemberId)
+                .IsRequired();
+
+            builder.Property(u => u.ServerFamilyMemberId)
+                .IsRequired();
+
+            builder.Property(u => u.AccountId)
+                .IsRequired(false);
+
+            builder.Property(u => u.ServerAccountId)
+                .IsRequired(false);
+
+            builder.Property(u => u.CategoryId)
+                .IsRequired(false);
+
+            builder.Property(u => u.ServerCategoryId)
+                .IsRequired(false);
 
             builder.Property(u => u.Type)
                 .IsRequired()
@@ -53,7 +69,19 @@ namespace FinTrack.Data
                 .IsRequired()
                 .HasConversion<string>()
                 .HasMaxLength(20);
+
+            builder.Property(u => u.CreatedAt)
+                .IsRequired();
+
+            builder.Property(u => u.UpdatedAt)
+                .IsRequired();
+
+            builder.HasIndex(x => x.FamilyMemberId);
+
+            builder.HasIndex(x => new { x.FamilyMemberId, x.Id });
+
+            builder.HasIndex(x => new { x.FamilyMemberId, x.SyncState });
         }
-    
+
     }
 }

@@ -17,6 +17,12 @@ namespace ServerFinTrack.Data
 
             builder.HasKey(u => u.Id);
 
+            builder.Property(u => u.FamilyId)
+                .IsRequired();
+
+            builder.Property(u => u.ParentCategoryId)
+                .IsRequired(false);
+
             builder.Property(u => u.Name)
                 .IsRequired()
                 .HasMaxLength(50);
@@ -24,8 +30,17 @@ namespace ServerFinTrack.Data
             builder.Property(u => u.Type)
                 .IsRequired()
                 .HasConversion<string>()
-                .HasMaxLength(10)
-                .IsUnicode();
+                .HasMaxLength(10);
+
+            builder.Property(u => u.CreatedAt)
+                .IsRequired();
+
+            builder.Property(u => u.UpdatedAt)
+                .IsRequired();
+
+            builder.Property(u => u.IsDeleted)
+                .IsRequired()
+                .HasDefaultValue(false);
 
             builder.HasMany(u => u.Subcategories)
                 .WithOne(o => o.ParentCategory)
@@ -40,12 +55,18 @@ namespace ServerFinTrack.Data
             builder.HasMany(u => u.Budgets)
                 .WithOne(b => b.Category)
                 .HasForeignKey(b => b.CategoryId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasMany(u => u.Reminders)
                 .WithOne(r => r.Category)
                 .HasForeignKey(r => r.CategoryId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasIndex(x => x.FamilyId);
+
+            builder.HasIndex(x => new { x.FamilyId, x.Id });
+
+            builder.HasIndex(x => new { x.FamilyId, x.IsDeleted });
         }
     }
 }

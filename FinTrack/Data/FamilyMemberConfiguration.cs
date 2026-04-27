@@ -60,6 +60,10 @@ namespace FinTrack.Data
                 .WithOne(r => r.FamilyMember)
                 .HasForeignKey(r => r.FamilyMemberId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasIndex(x => x.UserId);
+
+            builder.HasIndex(x => x.FamilyId);
         }
     }
 }

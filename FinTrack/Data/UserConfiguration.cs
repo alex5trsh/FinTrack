@@ -35,6 +35,11 @@ namespace FinTrack.Data
 
             builder.Property(u => u.UpdatedAt)
                 .IsRequired();
+
+            builder.HasMany(u => u.FamilyMembers)
+                .WithOne(c => c.User)
+                .HasForeignKey(c => c.FamilyId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

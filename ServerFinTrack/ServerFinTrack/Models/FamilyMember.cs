@@ -1,5 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
-
+﻿
 namespace ServerFinTrack.Models
 {
     public class FamilyMember
@@ -11,10 +10,6 @@ namespace ServerFinTrack.Models
         public int FamilyId { get; set; }
 
         public bool IsAdmin { get; set; }
-
-        public bool IsAccept { get; set; }
-
-        public DateTime LastSync { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
@@ -39,6 +34,12 @@ namespace ServerFinTrack.Models
         public FamilyMember()
         {
 
+        }
+
+        public void DeleteFamilyMember()
+        {
+            IsDeleted = true;
+            UpdatedAt = DateTime.UtcNow;
         }
     }
 }

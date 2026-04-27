@@ -12,10 +12,26 @@ namespace ServerFinTrack.Data
 
             builder.HasKey(u => u.Id);
 
+            builder.Property(u => u.LastSync)
+                .IsRequired();
+
+            builder.Property(u => u.CreatedAt)
+                .IsRequired();
+
+            builder.Property(u => u.IsDeleted)
+                .IsRequired();
+
+            builder.HasMany(u => u.FamilyMembers)
+                .WithOne(c => c.Family)
+                .HasForeignKey(c => c.FamilyId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             builder.HasMany(u => u.Categories)
-                    .WithOne(c => c.Family)
-                    .HasForeignKey(c => c.FamilyId)
-                    .OnDelete(DeleteBehavior.Restrict);
+                .WithOne(c => c.Family)
+                .HasForeignKey(c => c.FamilyId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasIndex(x => new { x.Id, x.IsDeleted });
         }
     }
 }

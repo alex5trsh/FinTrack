@@ -19,7 +19,7 @@ namespace FinTrack.Models
 
         public DateTime UpdatedAt { get; set; }
 
-        public FamilyMember? FamilyMember { get; set; }
+        public ICollection<FamilyMember> FamilyMembers { get; set; } = new List<FamilyMember>();
 
         public User()
         {

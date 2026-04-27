@@ -5,6 +5,8 @@ namespace ServerFinTrack.Models
     {
         public int Id { get; private set; }
 
+        public DateTime LastSync { get; set; }
+
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         public DateTime UpdatedAt { get; set; }
@@ -18,6 +20,12 @@ namespace ServerFinTrack.Models
         public Family()
         {
 
+        }
+
+        public void DeleteFamily()
+        {
+            IsDeleted = true;
+            UpdatedAt = DateTime.UtcNow;
         }
     }
 }

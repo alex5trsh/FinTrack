@@ -8,7 +8,6 @@ namespace FinTrackLibrary.DTO.User
 {
     public class UserDTO
     {
-
         public int? ServerId { get; set; }
 
         public string Name { get; set; }
@@ -16,8 +15,6 @@ namespace FinTrackLibrary.DTO.User
         public string? Password { get; set; }
 
         public string Email { get; set; }
-
-        //public string? AccessToken { get; set; }
 
         public DateTime CreatedAt { get; set; }
 

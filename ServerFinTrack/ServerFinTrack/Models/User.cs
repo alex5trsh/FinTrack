@@ -19,9 +19,9 @@ namespace ServerFinTrack.Models
 
         public bool IsDeleted { get; set; }
 
-        public FamilyMember? FamilyMember { get; set; }
+        public ICollection<FamilyMember> FamilyMembers { get; set; } = new List<FamilyMember>();
 
-        public ICollection<EmailConfirmation> EmailConfirmations { get; set; } = new List<EmailConfirmation>();
+        public ICollection<Confirmation> Confirmations { get; set; } = new List<Confirmation>();
 
         public User()
         {
@@ -33,6 +33,12 @@ namespace ServerFinTrack.Models
             Name = name;
             Email = email;
             PasswordHash = passwordHash;
+        }
+
+        public void DeleteUser()
+        {
+            IsDeleted = true;
+            UpdatedAt = DateTime.UtcNow;
         }
     }
 }

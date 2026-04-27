@@ -12,6 +12,24 @@ namespace ServerFinTrack.Data
 
             builder.HasKey(u => u.Id);
 
+            builder.Property(u => u.UserId)
+                .IsRequired();
+
+            builder.Property(u => u.FamilyId)
+                .IsRequired();
+
+            builder.Property(u => u.IsAdmin)
+                .IsRequired();
+
+            builder.Property(u => u.CreatedAt)
+                .IsRequired();
+
+            builder.Property(u => u.UpdatedAt)
+                .IsRequired();
+
+            builder.Property(u => u.IsDeleted)
+                .IsRequired();
+
             builder.HasMany(u => u.Accounts)
                     .WithOne(a => a.FamilyMember)
                     .HasForeignKey(a => a.FamilyMemberId)
@@ -36,6 +54,12 @@ namespace ServerFinTrack.Data
                     .WithOne(r => r.FamilyMember)
                     .HasForeignKey(r => r.FamilyMemberId)
                     .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasIndex(x => x.UserId);
+
+            builder.HasIndex(x => x.FamilyId);
+
+            builder.HasIndex(x => new { x.UserId, x.IsDeleted });
         }
     }
 }

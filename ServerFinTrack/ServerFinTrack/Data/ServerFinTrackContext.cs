@@ -25,7 +25,7 @@ namespace ServerFinTrack.Data
 
         public DbSet<Reminder> Reminders { get; set; } = null!;
 
-        public DbSet<EmailConfirmation> EmailConfirmations { get; set; } = null!;
+        public DbSet<Confirmation> Confirmations { get; set; } = null!;
 
         public ServerFinTrackContext(DbContextOptions <ServerFinTrackContext> options): base(options) 
         {
@@ -38,7 +38,7 @@ namespace ServerFinTrack.Data
             modelBuilder.ApplyConfiguration(new UserConfiguration());
             modelBuilder.ApplyConfiguration(new FamilyConfiguration());
             modelBuilder.ApplyConfiguration(new FamilyMemberConfiguration());
-            modelBuilder.ApplyConfiguration(new EmailConfirmationConfiguration());
+            modelBuilder.ApplyConfiguration(new ConfirmationConfiguration());
             modelBuilder.ApplyConfiguration(new AccountConfiguration());
             modelBuilder.ApplyConfiguration(new CategoryConfiguration());
             modelBuilder.ApplyConfiguration(new OperationConfiguration());

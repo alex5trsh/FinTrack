@@ -8,8 +8,6 @@ namespace FinTrackLibrary.DTO.Reminder
 
         public int ServerFamilyMemberId { get; set; }
 
-        public int ServerFamilyId { get; set; }
-
         public int? ServerAccountId { get; set; }
 
         public int? ServerCategoryId { get; set; }

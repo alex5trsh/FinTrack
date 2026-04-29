@@ -1,9 +1,4 @@
 ﻿using FinTrackLibrary.Models.Enums;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace FinTrackLibrary.DTO.FinancialGoal
 {
@@ -12,8 +7,6 @@ namespace FinTrackLibrary.DTO.FinancialGoal
         public int? ServerId { get; set; }
 
         public int ServerFamilyMemberId { get; set; }
-
-        public int ServerFamilyId { get; set; }
 
         public int ServerAccountId { get; set; }
 

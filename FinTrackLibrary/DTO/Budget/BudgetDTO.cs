@@ -7,8 +7,6 @@ namespace FinTrackLibrary.DTO.Budget
 
         public int ServerFamilyMemberId { get; set; }
 
-        public int ServerFamilyId { get; set; }
-
         public int? ServerCategoryId { get; set; }
 
         public int? ServerAccountId { get; set; }

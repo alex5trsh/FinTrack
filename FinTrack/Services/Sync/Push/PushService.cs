@@ -29,6 +29,12 @@ namespace FinTrack.Services.Sync.Push
             _reminderPushService = new ReminderPushService(_context);
         }
 
+        public async Task PushAll()
+        {
+            await PushDeleted();
+            await PushCreated();
+        }
+
         public async Task PushDeleted()
         {
             await _reminderPushService.PushDeletedRemindersAsync();

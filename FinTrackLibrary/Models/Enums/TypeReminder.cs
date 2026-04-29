@@ -17,7 +17,7 @@ namespace FinTrackLibrary.Models.Enums
         [Display(Name = "Накопление")]
         Accumulation,
 
-        [Display(Name = "Цель_достигнута")]
+        [Display(Name = "Цель достигнута")]
         GoalAchieved
     }
 }

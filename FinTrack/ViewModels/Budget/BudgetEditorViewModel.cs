@@ -6,6 +6,7 @@ using FinTrack.Models.Enums;
 using FinTrack.Services.Sync.Push;
 using FinTrack.Services.Validation;
 using FinTrackLibrary.Models.Enums;
+using Microsoft.EntityFrameworkCore;
 using System.Collections;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -42,6 +43,9 @@ namespace FinTrack.ViewModels
         private string _limitAmount;
 
         [ObservableProperty]
+        private string _familyMemberName;
+
+        [ObservableProperty]
         private bool _isVisibleSaveButtons;
 
         [ObservableProperty]
@@ -49,6 +53,9 @@ namespace FinTrack.ViewModels
 
         [ObservableProperty]
         private bool _isVisibleDeleteButton;
+
+        [ObservableProperty]
+        private bool _isOwnerVisible;
 
         [ObservableProperty]
         private bool _isReadOnlyTextBox;
@@ -131,7 +138,10 @@ namespace FinTrack.ViewModels
             }
             else
             {
-                _oldBudget = _context.Budgets.First(o => o.Id == budget.Id && o.FamilyMemberId == Session.CurrentFamilyMemberId);
+                _oldBudget = _context.Budgets.Include(a => a.FamilyMember)
+                    .ThenInclude(fm => fm.User)
+                    .First(o => o.Id == budget.Id 
+                    && o.FamilyMember.FamilyId == Session.CurrentFamilyId);
                 _budget.CopyBudget(budget);
                 if (_budget.SyncState != SyncState.Created)
                 {
@@ -144,6 +154,7 @@ namespace FinTrack.ViewModels
                 StartOfPeriod = _budget.StartOfPeriod;
                 EndOfPeriod = _budget.EndOfPeriod;
                 LimitAmount = _budget.LimitAmount.ToString("F2", CultureInfo.CurrentCulture);
+                FamilyMemberName = _oldBudget.FamilyMember.User.Name;
                 NameWork = "Редактирование бюджета";
                 SetAccessControl(false);
             }
@@ -275,11 +286,24 @@ namespace FinTrack.ViewModels
 
         private void SetAccessControl(bool isEdit)
         {
-            IsReadOnlyTextBox = !isEdit;
-            IsEnabledComboBox = isEdit;
-            IsVisibleSaveButtons = isEdit;
+            if (_budget.FamilyMemberId != Session.CurrentFamilyMemberId)
+            {
+                IsReadOnlyTextBox = true;
+                IsEnabledComboBox = false;
+                IsVisibleSaveButtons = false;
+            }
+            else
+            {
+                IsReadOnlyTextBox = !isEdit;
+                IsEnabledComboBox = isEdit;
+                IsVisibleSaveButtons = isEdit;
+            }
+
+            if(_oldBudget != null) 
+                IsOwnerVisible = true;
+
             SetVisibilityByDate(isEdit);
-            if (_oldBudget != null)
+            if (_budget.FamilyMemberId != Session.CurrentFamilyMemberId && _oldBudget != null)
             {
                 IsEnabledStartOfPeriod = false;
             }
@@ -296,7 +320,8 @@ namespace FinTrack.ViewModels
             Categories.Add(noCategory);
             var categories = _context.Categories.Where(c => c.FamilyId == Session.CurrentFamilyId 
             && c.ParentCategoryId == null 
-            && c.Type==TypeCategory.Expense).ToList();
+            && c.Type==TypeCategory.Expense
+            && c.SyncState != SyncState.Deleted).ToList();
             foreach (var category in categories)
             {
                 Categories.Add(category);
@@ -307,7 +332,8 @@ namespace FinTrack.ViewModels
             Accounts.Add(noAccount);
             var accounts = _context.Accounts.Where(c => c.FamilyMemberId == Session.CurrentFamilyMemberId
             && c.IsActive == true 
-            && c.Type!=TypeAccount.FinancialGoal).ToList();
+            && c.Type!=TypeAccount.FinancialGoal
+            && c.SyncState != SyncState.Deleted).ToList();
             foreach (var account in accounts)
             {
                 Accounts.Add(account);
@@ -316,7 +342,7 @@ namespace FinTrack.ViewModels
 
         private void SetVisibilityByDate(bool isEdit)
         {
-            if (!isEdit)
+            if (_budget.FamilyMemberId == Session.CurrentFamilyMemberId && !isEdit)
             {
                 if(EndOfPeriod.Date>=DateTime.Today)
                 {

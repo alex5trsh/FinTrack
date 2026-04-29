@@ -32,6 +32,9 @@ namespace FinTrack.ViewModels
         private Category _selectedCategoryFilter;
 
         [ObservableProperty]
+        private FamilyMember _selectedFamilyMemberFilter;
+
+        [ObservableProperty]
         private Account _selectedAccountFilter;
 
         private BudgetService _budgetService;
@@ -50,11 +53,15 @@ namespace FinTrack.ViewModels
 
         partial void OnSelectedAccountFilterChanged(Account value) => ApplyFilter();
 
+        partial void OnSelectedFamilyMemberFilterChanged(FamilyMember value) => ApplyFilter();
+
         public ObservableCollection<Budget> Budgets { get; } = new ObservableCollection<Budget>();
 
         public ObservableCollection<Category> Categories { get; } = new ObservableCollection<Category>();
 
         public ObservableCollection<Account> Accounts { get; } = new ObservableCollection<Account>();
+
+        public ObservableCollection<FamilyMember> FamilyMembers { get; } = new ObservableCollection<FamilyMember>();
 
         public BudgetsViewModel()
         {
@@ -96,7 +103,10 @@ namespace FinTrack.ViewModels
             _allBudgets = context.Budgets
                 .Include(r => r.Category)
                 .Include(r => r.Account)
-                .Where(r => r.FamilyMember.FamilyId == Session.CurrentFamilyId && r.SyncState != SyncState.Deleted)
+                .Include(a => a.FamilyMember)
+                .ThenInclude(fm => fm.User)
+                .Where(r => r.FamilyMember.FamilyId == Session.CurrentFamilyId 
+                && r.SyncState != SyncState.Deleted)
                 .ToList();
 
             var sortedBudgets = _allBudgets
@@ -158,6 +168,11 @@ namespace FinTrack.ViewModels
                 filtered = filtered.Where(c => c.AccountId == SelectedAccountFilter.Id);
             }
 
+            if (SelectedFamilyMemberFilter != null && SelectedFamilyMemberFilter.Id != 0)
+            {
+                filtered = filtered.Where(c => c.FamilyMemberId == SelectedFamilyMemberFilter.Id);
+            }
+
             var sortedBudgets = filtered
                 .OrderBy(r =>
                 {
@@ -186,7 +201,8 @@ namespace FinTrack.ViewModels
             Categories.Add(noCategory);
             var categories = context.Categories.Where(n => n.FamilyId == Session.CurrentFamilyId 
             && n.ParentCategoryId == null
-            && n.Type == TypeCategory.Expense).ToList();
+            && n.Type == TypeCategory.Expense
+            && n.SyncState != SyncState.Deleted).ToList();
             foreach (var category in categories)
             {
                 Categories.Add(category);
@@ -198,13 +214,27 @@ namespace FinTrack.ViewModels
             var noAccount = new Account { Name = "Все счета" };
             Accounts.Add(noAccount);
             var accounts = context.Accounts.Where(c => c.FamilyMember.FamilyId == Session.CurrentFamilyId 
-            &&  c.Type != TypeAccount.FinancialGoal).ToList();
+            &&  c.Type != TypeAccount.FinancialGoal
+            && c.SyncState != SyncState.Deleted).ToList();
             foreach (var account in accounts)
             {
                 Accounts.Add(account);
             }
 
             SelectedAccountFilter = noAccount;
+
+            FamilyMembers.Clear();
+            var noUser = new User { Name = "Все члены семьи" };
+            var noFamilyMember = new FamilyMember { User = noUser };
+            FamilyMembers.Add(noFamilyMember);
+            var familyMembers = context.FamilyMembers.Include(a => a.User)
+                .Where(c => c.FamilyId == Session.CurrentFamilyId).ToList();
+            foreach (var familyMember in familyMembers)
+            {
+                FamilyMembers.Add(familyMember);
+            }
+
+            SelectedFamilyMemberFilter = noFamilyMember;
         }
     }
 }

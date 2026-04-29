@@ -35,9 +35,8 @@ namespace FinTrack.Services.Sync.Push
                 {
                     return;
                 }
-                await _context.SaveChangesAsync();
-
             }
+            await _context.SaveChangesAsync();
         }
 
         public async Task PushCreatedFinancialGoalsAsync()
@@ -67,9 +66,8 @@ namespace FinTrack.Services.Sync.Push
                 {
                     return;
                 }
-                await _context.SaveChangesAsync();
-
             }
+            await _context.SaveChangesAsync();
         }
 
         private async Task PushCreatedAsync(FinancialGoal financialGoal)
@@ -93,15 +91,14 @@ namespace FinTrack.Services.Sync.Push
                 UpdatedAt = financialGoal.UpdatedAt
             };
             var createResponse = await _client.PostAsJsonAsync("api/financialGoal", createFinancialGoal);
-            if (createResponse.IsSuccessStatusCode)
-            {
-                var serverFinancialGoal = await createResponse.Content.ReadFromJsonAsync<FinancialGoalDTO>();
-                if (serverFinancialGoal != null)
-                {
-                    financialGoal.ServerId = serverFinancialGoal.ServerId;
-                    financialGoal.SyncState = SyncState.Synchronized;
-                }
-            }
+            if (!createResponse.IsSuccessStatusCode)
+                return;
+
+            var serverFinancialGoal = await createResponse.Content.ReadFromJsonAsync<FinancialGoalDTO>();
+            if (serverFinancialGoal == null)
+                return;
+
+            financialGoal.SyncFinancialGoal(serverFinancialGoal.ServerId, serverFinancialGoal.UpdatedAt);  
         }
 
         private async Task PushUpdatedAsync(FinancialGoal financialGoal)
@@ -123,14 +120,17 @@ namespace FinTrack.Services.Sync.Push
                 Status = financialGoal.Status,
                 Description = financialGoal.Description,
                 CreatedAt = financialGoal.CreatedAt,
-                UpdatedAt = financialGoal.UpdatedAt
             };
-            var updateResponse = await _client.PutAsJsonAsync($"api/financialGoal/{financialGoal.ServerId}",
-                updateFinancialGoal);
-            if (updateResponse.IsSuccessStatusCode)
-            {
-                financialGoal.SyncState = SyncState.Synchronized;
-            }
+            var updateResponse = await _client.PutAsJsonAsync($"api/financialGoal/",updateFinancialGoal);
+
+            if (!updateResponse.IsSuccessStatusCode)
+                return;
+
+            var updatedAt = await updateResponse.Content.ReadFromJsonAsync<DateTime?>();
+
+            if (updatedAt == null)
+                return;
+            financialGoal.SyncFinancialGoal(null, updatedAt.Value);
         }
 
         private async Task PushDeletedAsync(FinancialGoal financialGoal)

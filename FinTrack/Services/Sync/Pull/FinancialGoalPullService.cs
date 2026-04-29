@@ -19,10 +19,10 @@ namespace FinTrack.Services.Sync.Pull
             _context = context;
             _client = App.HttpClient;
         }
-
+        
         public async Task<FinancialGoalPullDTO> GetFinancialGoalsAsync()
         {
-            var response = await _client.GetAsync($"api/financialGoal/{Session.CurrentServerUserId}" +
+            var response = await _client.GetAsync($"api/financialGoal/{Session.CurrentServerFamilyId}" +
                 $"?lastSync={Session.LastSync:o}");
 
             if (!response.IsSuccessStatusCode)
@@ -30,7 +30,7 @@ namespace FinTrack.Services.Sync.Pull
 
             return await response.Content.ReadFromJsonAsync<FinancialGoalPullDTO>();
         }
-
+        
         public async Task PullDeletedFinancialGoalsAsync(List<int> financialGoalIds)
         {
             if (financialGoalIds.Count == 0)
@@ -38,9 +38,8 @@ namespace FinTrack.Services.Sync.Pull
 
             foreach (var id in financialGoalIds)
             {
-                var local = await _context.FinancialGoals
-                    .FirstOrDefaultAsync(a => a.ServerId == id
-                    && a.UserId == Session.CurrentUserId);
+                var local = await _context.FinancialGoals.FirstOrDefaultAsync(a => a.ServerId == id
+                    && a.FamilyMember.FamilyId == Session.CurrentFamilyId);
 
                 if (local != null)
                 {
@@ -50,8 +49,8 @@ namespace FinTrack.Services.Sync.Pull
 
             await _context.SaveChangesAsync();
         }
-
-        public async Task PullCreatedFinancialGoalsAsync(Dictionary<int, int> accountMap,
+        
+        public async Task PullCreatedFinancialGoalsAsync(Dictionary<int, int> familyMemberMap, Dictionary<int, int> accountMap,
             List<FinancialGoalDTO> financialGoals)
         {
             if (financialGoals.Count == 0)
@@ -60,7 +59,7 @@ namespace FinTrack.Services.Sync.Pull
             foreach (var server in financialGoals)
             {
                 var local = await _context.FinancialGoals.FirstOrDefaultAsync(c => c.ServerId == server.ServerId
-                    && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Deleted);
+                    && c.FamilyMember.FamilyId == Session.CurrentFamilyId && c.SyncState != SyncState.Deleted);
 
                 if (local != null)
                 {
@@ -72,9 +71,10 @@ namespace FinTrack.Services.Sync.Pull
                 }
                 else
                 {
+                    familyMemberMap.TryGetValue(server.ServerFamilyMemberId, out var mappedFamilyMemberId);
                     accountMap.TryGetValue(server.ServerAccountId, out var accountId);
 
-                    var newFinancialGoal = new FinancialGoal(server.ServerId, Session.CurrentUserId, server.ServerUserId,
+                    var newFinancialGoal = new FinancialGoal(server.ServerId, mappedFamilyMemberId, server.ServerFamilyMemberId,
                         accountId, server.ServerAccountId, server.Name, server.DateOfStart, server.DateOfEnd, server.Sum,
                         server.Status, server.Description, SyncState.Synchronized, server.CreatedAt, server.UpdatedAt);
 
@@ -84,10 +84,10 @@ namespace FinTrack.Services.Sync.Pull
 
             await _context.SaveChangesAsync();
         }
-
-        public async Task PullInitialFinancialGoalsAsync(Dictionary<int, int> accountMap)
+        
+        public async Task PullInitialFinancialGoalsAsync(Dictionary<int, int> familyMemberMap, Dictionary<int, int> accountMap)
         {
-            var response = await _client.GetAsync($"api/financialGoal/{Session.CurrentServerUserId}/initial");
+            var response = await _client.GetAsync($"api/financialGoal/{Session.CurrentServerFamilyId}/initial");
 
             if (!response.IsSuccessStatusCode)
                 return;
@@ -99,9 +99,10 @@ namespace FinTrack.Services.Sync.Pull
 
             foreach (var server in financialGoals)
             {
+                familyMemberMap.TryGetValue(server.ServerFamilyMemberId, out var mappedFamilyMemberId);
                 accountMap.TryGetValue(server.ServerAccountId, out var accountId);
 
-                var local = new FinancialGoal(server.ServerId, Session.CurrentUserId, server.ServerUserId,
+                var local = new FinancialGoal(server.ServerId, mappedFamilyMemberId, server.ServerFamilyMemberId,
                         accountId, server.ServerAccountId, server.Name, server.DateOfStart, server.DateOfEnd, server.Sum,
                         server.Status, server.Description, SyncState.Synchronized, server.CreatedAt, server.UpdatedAt);
 

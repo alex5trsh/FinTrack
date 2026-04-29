@@ -38,7 +38,7 @@ namespace FinTrack.Data
 
             builder.HasMany(u => u.FamilyMembers)
                 .WithOne(c => c.User)
-                .HasForeignKey(c => c.FamilyId)
+                .HasForeignKey(c => c.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
         }
     }

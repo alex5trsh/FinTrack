@@ -62,5 +62,13 @@ namespace FinTrack.Services.Validation
                 return false;
             }
         }
+
+        public static bool CheckCodeInInt(string code)
+        {
+            if (string.IsNullOrWhiteSpace(code))
+                return false;
+
+            return System.Text.RegularExpressions.Regex.IsMatch(code, @"^\d{6}$");
+        }
     }
 }

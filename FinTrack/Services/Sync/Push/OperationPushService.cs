@@ -40,9 +40,8 @@ namespace FinTrack.Services.Sync.Push
                 {
                     return;
                 }
-                await _context.SaveChangesAsync();
-
             }
+            await _context.SaveChangesAsync();
         }
 
         public async Task PushCreatedOperationsAsync()
@@ -77,9 +76,8 @@ namespace FinTrack.Services.Sync.Push
                 {
                     return;
                 }
-                await _context.SaveChangesAsync();
-
             }
+            await _context.SaveChangesAsync();
         }
 
         private async Task PushCreatedAsync(Operation operation)
@@ -99,15 +97,14 @@ namespace FinTrack.Services.Sync.Push
                 UpdatedAt = operation.UpdatedAt
             };
             var createResponse = await _client.PostAsJsonAsync("api/operation", createOperation);
-            if (createResponse.IsSuccessStatusCode)
-            {
-                var serverOperation = await createResponse.Content.ReadFromJsonAsync<OperationDTO>();
-                if (serverOperation != null)
-                {
-                    operation.ServerId = serverOperation.ServerId;
-                    operation.SyncState = SyncState.Synchronized;
-                }
-            }
+            if (!createResponse.IsSuccessStatusCode)
+                return;
+
+            var serverOperation = await createResponse.Content.ReadFromJsonAsync<OperationDTO>();
+            if (serverOperation == null)
+                return;
+
+            operation.SyncOperation(serverOperation.ServerId, serverOperation.UpdatedAt);
         }
 
         private async Task PushUpdatedAsync(Operation operation)
@@ -124,14 +121,16 @@ namespace FinTrack.Services.Sync.Push
                 ServerAccountToId = operation.ServerAccountToId,
                 Description = operation.Description,
                 CreatedAt = operation.CreatedAt,
-                UpdatedAt = operation.UpdatedAt
             };
-            var updateResponse = await _client.PutAsJsonAsync($"api/operation/{operation.ServerId}",
-                updateOperation);
-            if (updateResponse.IsSuccessStatusCode)
-            {
-                operation.SyncState = SyncState.Synchronized;
-            }
+            var updateResponse = await _client.PutAsJsonAsync($"api/operation",updateOperation);
+            if (!updateResponse.IsSuccessStatusCode)
+                return;
+
+            var updatedAt = await updateResponse.Content.ReadFromJsonAsync<DateTime?>();
+
+            if (updatedAt == null)
+                return;
+            operation.SyncOperation(null, updatedAt.Value);
         }
 
         private async Task PushDeletedAsync(Operation operation)

@@ -36,9 +36,8 @@ namespace FinTrack.Services.Sync.Push
                 {
                     return;
                 }
-                await _context.SaveChangesAsync();
-
             }
+            await _context.SaveChangesAsync();
         }
 
         public async Task PushCreatedCategoriesAsync()
@@ -68,9 +67,8 @@ namespace FinTrack.Services.Sync.Push
                 {
                     return;
                 }
-                await _context.SaveChangesAsync();
-
             }
+            await _context.SaveChangesAsync();
         }
 
         private async Task PushCreatedAsync(Category category)
@@ -86,31 +84,28 @@ namespace FinTrack.Services.Sync.Push
                 UpdatedAt = category.UpdatedAt
             };
             var createResponse = await _client.PostAsJsonAsync("api/category", createCategory);
-            if (createResponse.IsSuccessStatusCode)
-            {
-                var serverCategory = await createResponse.Content.ReadFromJsonAsync<CategoryDTO>();
-                if (serverCategory != null)
-                {
-                    category.ServerId = serverCategory.ServerId;
-                    category.ServerParentCategoryId = serverCategory.ServerParentCategoryId;
-                    category.SyncState = SyncState.Synchronized;
+            if (!createResponse.IsSuccessStatusCode)
+                return;
 
-                    var budgets = _context.Budgets.Where(b => b.CategoryId == category.Id 
-                        && b.FamilyMember.FamilyId == Session.CurrentFamilyId);
-                    foreach (var budget in budgets)
-                        budget.ServerCategoryId = category.ServerId;
+            var serverCategory = await createResponse.Content.ReadFromJsonAsync<CategoryDTO>();
+            if (serverCategory == null)
+                return;
+            category.SyncCategory(serverCategory.ServerId, serverCategory.ServerParentCategoryId, serverCategory.UpdatedAt);
 
-                    var reminders = _context.Reminders.Where(r => r.CategoryId == category.Id 
-                        && r.FamilyMember.FamilyId == Session.CurrentFamilyId);
-                    foreach (var reminder in reminders)
-                        reminder.ServerCategoryId = category.ServerId;
+            var budgets = _context.Budgets.Where(b => b.CategoryId == category.Id
+                && b.FamilyMember.FamilyId == Session.CurrentFamilyId);
+            foreach (var budget in budgets)
+                budget.ServerCategoryId = category.ServerId;
 
-                    var subCategories = _context.Categories.Where(r => r.ParentCategoryId == category.Id
-                        && r.FamilyId == Session.CurrentFamilyId);
-                    foreach (var sub in subCategories)
-                        sub.ServerParentCategoryId = category.ServerId;
-                }
-            }
+            var reminders = _context.Reminders.Where(r => r.CategoryId == category.Id
+                && r.FamilyMember.FamilyId == Session.CurrentFamilyId);
+            foreach (var reminder in reminders)
+                reminder.ServerCategoryId = category.ServerId;
+
+            var subCategories = _context.Categories.Where(r => r.ParentCategoryId == category.Id
+                && r.FamilyId == Session.CurrentFamilyId);
+            foreach (var sub in subCategories)
+                sub.ServerParentCategoryId = category.ServerId;
         }
 
         private async Task PushUpdatedAsync(Category category)
@@ -123,14 +118,16 @@ namespace FinTrack.Services.Sync.Push
                 Name = category.Name,
                 Type = category.Type,
                 CreatedAt = category.CreatedAt,
-                UpdatedAt = category.UpdatedAt
             };
-            var updateResponse = await _client.PutAsJsonAsync($"api/category/{category.ServerId}",
-                updateCategory);
-            if (updateResponse.IsSuccessStatusCode)
-            {
-                category.SyncState = SyncState.Synchronized;
-            }
+            var updateResponse = await _client.PutAsJsonAsync($"api/category",updateCategory);
+            if (!updateResponse.IsSuccessStatusCode)
+                return;
+
+            var updatedAt = await updateResponse.Content.ReadFromJsonAsync<DateTime?>();
+
+            if (updatedAt == null)
+                return;
+            category.SyncCategory(null, category.ServerParentCategoryId,updatedAt.Value);
         }
 
         private async Task PushDeletedAsync(Category category)

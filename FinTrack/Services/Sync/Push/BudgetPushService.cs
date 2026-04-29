@@ -36,8 +36,8 @@ namespace FinTrack.Services.Sync.Push
                 {
                     return;
                 }
-                await _context.SaveChangesAsync();
             }
+            await _context.SaveChangesAsync();
         }
 
         public async Task PushCreatedBudgetsAsync()
@@ -67,9 +67,9 @@ namespace FinTrack.Services.Sync.Push
                 catch
                 {
                     return;
-                }
-                await _context.SaveChangesAsync();
+                }          
             }
+            await _context.SaveChangesAsync();
         }
 
         private async Task PushCreatedAsync(Budget budget)
@@ -87,15 +87,15 @@ namespace FinTrack.Services.Sync.Push
                 UpdatedAt = budget.UpdatedAt
             };
             var createResponse = await _client.PostAsJsonAsync("api/budget", createBudget);
-            if (createResponse.IsSuccessStatusCode)
-            {
-                var serverBudget = await createResponse.Content.ReadFromJsonAsync<BudgetDTO>();
-                if (serverBudget != null)
-                {
-                    budget.ServerId = serverBudget.ServerId;
-                    budget.SyncState = SyncState.Synchronized;
-                }
-            }
+            if (!createResponse.IsSuccessStatusCode)
+                return;
+
+            var serverBudget = await createResponse.Content.ReadFromJsonAsync<BudgetDTO>();
+
+            if (serverBudget == null)
+                return;
+
+            budget.SyncBudget(serverBudget.ServerId, serverBudget.UpdatedAt);            
         }
 
         private async Task PushUpdatedAsync(Budget budget)
@@ -110,14 +110,17 @@ namespace FinTrack.Services.Sync.Push
                 EndOfPeriod = budget.EndOfPeriod,
                 LimitAmount = budget.LimitAmount,
                 CreatedAt = budget.CreatedAt,
-                UpdatedAt = budget.UpdatedAt
             };
-            var updateResponse = await _client.PutAsJsonAsync($"api/budget/{budget.ServerId}",
-                updateBudget);
-            if (updateResponse.IsSuccessStatusCode)
-            {
-                budget.SyncState = SyncState.Synchronized;
-            }
+            var updateResponse = await _client.PutAsJsonAsync($"api/budget",updateBudget);
+
+            if (!updateResponse.IsSuccessStatusCode)
+                return;
+
+            var updatedAt = await updateResponse.Content.ReadFromJsonAsync<DateTime?>();
+
+            if (updatedAt == null)
+                return;
+            budget.SyncBudget(null, updatedAt.Value);
         }
 
         private async Task PushDeletedAsync(Budget budget)

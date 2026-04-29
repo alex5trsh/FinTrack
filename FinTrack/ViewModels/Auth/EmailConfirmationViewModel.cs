@@ -2,7 +2,7 @@
 using CommunityToolkit.Mvvm.Input;
 using FinTrack.Data;
 using FinTrack.Models;
-using FinTrack.Services.Auth;
+using FinTrack.Services.Sync.Push;
 using FinTrack.Services.Validation;
 using FinTrack.UI;
 using System.Collections;
@@ -13,7 +13,7 @@ namespace FinTrack.ViewModels.Auth
 {
     public partial class EmailConfirmationViewModel: ObservableObject, INotifyDataErrorInfo
     {
-        private readonly AuthService _authService;
+        private readonly UserPushService _userService;
 
         private readonly User _user;
 
@@ -23,10 +23,13 @@ namespace FinTrack.ViewModels.Auth
         private string _mainText;
 
         [ObservableProperty]
+        private string _acceptCode;
+
+        [ObservableProperty]
         private string _email;
 
         [ObservableProperty]
-        private bool _isVisibleMainButtons;
+        private bool _isVisibleMainPanel;
 
         [ObservableProperty]
         private bool _isVisibleChangeEmailPanel;
@@ -36,6 +39,11 @@ namespace FinTrack.ViewModels.Auth
         private void OnErrorsChanged(string propertyName)
         {
             ErrorsChanged?.Invoke(this, new DataErrorsChangedEventArgs(propertyName));
+        }
+
+        partial void OnAcceptCodeChanged(string value)
+        {
+            ValidateAcceptCode();
         }
 
         partial void OnEmailChanged(string value)
@@ -68,24 +76,24 @@ namespace FinTrack.ViewModels.Auth
                 ? _errors[propertyName] : Enumerable.Empty<string>();
         }
 
-        public EmailConfirmationViewModel(AuthService authService, User user)
+        public EmailConfirmationViewModel(User user)
         {
             _user = user;
-            _authService = authService;
+            _userService = new UserPushService();
             ChangeVisible(true);
             MainText = $"Мы отправили письмо на почту {MaskedEmail}." +
-                $"\nПерейдите по ссылке для подтверждения";
+                $"\nВведите код, чтобы подтвердить почту:";
         }
 
 
         [RelayCommand]
         private async Task Resend()
         {
-            var isSend = await _authService.ResendConfirmationAsync(_user);
+            var isSend = await _userService.ResendConfirmationAsync(_user);
             if (isSend)
             {
                 MainText = $"Пиьсмо было повторно отправлено на почту {MaskedEmail}." +
-                    $"\nПерейдите по ссылке для подтверждения";
+                    $"\nВведите код, чтобы подтвердить почту";
             }
             else
             {
@@ -106,7 +114,7 @@ namespace FinTrack.ViewModels.Auth
 
             ChangeVisible(false);
 
-            var result = await _authService.ChangeEmailAsync(_user);            
+            var result = await _userService.ChangeEmailAsync(_user);            
 
             if (result != null)
             {
@@ -116,7 +124,7 @@ namespace FinTrack.ViewModels.Auth
                 context.Users.Update(_user);
                 await context.SaveChangesAsync();
                 MainText = $"Мы отправили письмо на почту {MaskedEmail}." +
-                    $"\nПерейдите по ссылке для подтверждения";
+                    $"\nВведите код, чтобы подтвердить почту";
                 ChangeVisible(true);
             }
             else
@@ -129,7 +137,7 @@ namespace FinTrack.ViewModels.Auth
         private void Cancel()
         {
             MainText = $"Мы отправили письмо на почту {MaskedEmail}." +
-                $"\nПерейдите по ссылке для подтверждения";
+                $"\nВведите код, чтобы подтвердить почту";
             ChangeVisible(true);
         }
 
@@ -140,34 +148,35 @@ namespace FinTrack.ViewModels.Auth
             MainText = "Введите почту:";
         }
 
-        public async Task CheckConfirmation()
+        [RelayCommand]
+        public async Task ConfirmEmail()
         {
-            _cts = new CancellationTokenSource();
+            ValidateAcceptCode();
 
-            while (!_cts.Token.IsCancellationRequested)
+            if (HasErrors)
             {
-                var result = await _authService.CheckConfirmationAsync(_user.ServerId);
+                MessageBox.Show("Проверьте ошибки перед сохранением.");
+                return;
+            }
 
-                if (result != null && result.IsEmailConfirmed)
-                {
-                    using var context = new FinTrackContext();
-                    _user.IsEmailConfirmed = result.IsEmailConfirmed;
-                    _user.UpdatedAt = result.UpdatedAt;
-                    context.Users.Update(_user);
-                    await context.SaveChangesAsync();
+            var result = await _userService.ConfirmEmailAsync(AcceptCode);
 
-                    RequestClose?.Invoke(true);
-                    break;
-                }
+            if (result != null && result.IsEmailConfirmed)
+            {
+                using var context = new FinTrackContext();
+                _user.IsEmailConfirmed = result.IsEmailConfirmed;
+                _user.UpdatedAt = result.UpdatedAt;
+                context.Users.Update(_user);
+                await context.SaveChangesAsync();
 
-                await Task.Delay(TimeSpan.FromSeconds(5), _cts.Token);
+                RequestClose?.Invoke(true);
             }
         }
 
 
         private void ChangeVisible(bool isMainVisible)
         {
-            IsVisibleMainButtons = isMainVisible;
+            IsVisibleMainPanel = isMainVisible;
             IsVisibleChangeEmailPanel = !isMainVisible;
         }
 
@@ -189,6 +198,16 @@ namespace FinTrack.ViewModels.Auth
             {
                 _errors.Remove(propertyName);
                 OnErrorsChanged(propertyName);
+            }
+        }
+
+        private void ValidateAcceptCode()
+        {
+            ClearErrors(nameof(AcceptCode));
+            if (!ValueValidator.CheckCodeInInt(AcceptCode))
+            {
+                AddError(nameof(AcceptCode), "Код подтверждения состоит из 6 цифр.");
+                return;
             }
         }
 

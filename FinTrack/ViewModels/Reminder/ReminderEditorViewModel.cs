@@ -54,6 +54,9 @@ namespace FinTrack.ViewModels
         private bool _isComplete;
 
         [ObservableProperty]
+        private string _familyMemberName;
+
+        [ObservableProperty]
         private bool _isVisibleSaveButtons;
 
         [ObservableProperty]
@@ -128,7 +131,9 @@ namespace FinTrack.ViewModels
 
         public ObservableCollection<Account> Accounts { get; } = new ObservableCollection<Account>();
 
-        public Array TypeReminders => Enum.GetValues(typeof(TypeReminder));
+        //public Array TypeReminders => Enum.GetValues(typeof(TypeReminder));
+
+        public List<TypeReminder> TypeReminders { get; } = Enum.GetValues(typeof(TypeReminder)).Cast<TypeReminder>().ToList();
 
         public ObservableCollection<int> Hours { get; } = new ObservableCollection<int> (new[] { 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
         18,19, 20,21,22});
@@ -170,7 +175,11 @@ namespace FinTrack.ViewModels
             }
             else
             {
-                _oldReminder = _context.Reminders.AsNoTracking().First(o => o.FamilyMemberId == Session.CurrentFamilyMemberId && o.Id == reminder.Id);
+                _oldReminder = _context.Reminders.AsNoTracking()
+                    .Include(a => a.FamilyMember)
+                    .ThenInclude(fm => fm.User)
+                    .First(o => o.FamilyMember.FamilyId == Session.CurrentFamilyId
+                    && o.Id == reminder.Id);
                 _reminder.CopyReminder(reminder);
                 if (_oldReminder.SyncState != SyncState.Created)
                 {
@@ -187,6 +196,7 @@ namespace FinTrack.ViewModels
                 Minute = time.Minutes;
                 Date =_reminder.Date;         
                 IsComplete=_reminder.IsComplete;
+                FamilyMemberName = _oldReminder.FamilyMember.User.Name;
                 SetAccessControl(false);
                 NameWork = "Редактирование напоминания";          
             }
@@ -285,11 +295,21 @@ namespace FinTrack.ViewModels
 
         private void SetAccessControl(bool isEdit)
         {
-            IsReadOnlyTextBox = !isEdit;
-            IsEnabledComboBox = isEdit;
-            IsVisibleSaveButtons = isEdit;
+            if (_reminder.FamilyMemberId != Session.CurrentFamilyMemberId)
+            {
+                IsReadOnlyTextBox = true;
+                IsEnabledComboBox = false;
+                IsVisibleSaveButtons = false;
+            }
+            else
+            {
+                IsReadOnlyTextBox = !isEdit;
+                IsEnabledComboBox = isEdit;
+                IsVisibleSaveButtons = isEdit;
+            }
+
             SetVisibilityByComplete(isEdit);
-            if (_oldReminder!=null)
+            if (_reminder.FamilyMemberId == Session.CurrentFamilyMemberId && _oldReminder != null)
             {
                 IsVisibleCheckBox = true;
             }
@@ -302,7 +322,8 @@ namespace FinTrack.ViewModels
             Categories.Add(noCategory);
             var categories = _context.Categories.Where(c => c.FamilyId == Session.CurrentFamilyId && 
             c.ParentCategoryId == null && 
-            c.Type == TypeCategory.Expense).ToList();
+            c.Type == TypeCategory.Expense
+            && c.SyncState != SyncState.Deleted).ToList();
             foreach (var category in categories)
             {
                 Categories.Add(category);
@@ -312,7 +333,8 @@ namespace FinTrack.ViewModels
             var noAccount = new Account { Name = "Без счета" };
             Accounts.Add(noAccount);
             var accounts = _context.Accounts.Where(c => c.FamilyMemberId == Session.CurrentFamilyMemberId 
-                && c.IsActive == true).ToList();
+                && c.IsActive == true
+                && c.SyncState != SyncState.Deleted).ToList();
             foreach (var account in accounts)
             {
                 Accounts.Add(account);
@@ -321,7 +343,7 @@ namespace FinTrack.ViewModels
 
         private void SetVisibilityByComplete(bool isEdit)
         {
-            if (!isEdit)
+            if (_reminder.FamilyMemberId == Session.CurrentFamilyMemberId && !isEdit)
             {
                 if (!IsComplete)
                 {

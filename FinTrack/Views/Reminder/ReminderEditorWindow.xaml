@@ -4,11 +4,13 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:FinTrack.Views" 
-        xmlns:viewmodels="clr-namespace:FinTrack.ViewModels"
+        xmlns:viewmodels="clr-namespace:FinTrack.ViewModels" 
+        xmlns:local1="clr-namespace:FinTrack.UI"
         d:DataContext="{d:DesignInstance Type=viewmodels:ReminderEditorViewModel}"
         mc:Ignorable="d"
         Title="Напоминание" Height="500" Width="400" ResizeMode="NoResize">
     <Window.Resources>
+        <local1:EnumDisplayConverter x:Key="EnumDisplayConverter"/>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <Style TargetType="Control" x:Key="ValidationTooltipStyle">
             <Setter Property="BorderBrush" Value="Gray"/>
@@ -44,25 +46,30 @@
                 Visibility="{Binding IsVisibleDeleteButton, Converter={StaticResource BoolToVis}}" Width="90"/>
         </StackPanel>
         <StackPanel DockPanel.Dock="Left">
-            <TextBlock Text="Категория"  Margin="5" TextAlignment="Left"/>
+            <TextBlock Text="Категория"  Margin="5,5,5,0" TextAlignment="Left"/>
             <ComboBox Margin="5" ItemsSource="{Binding Categories}" DisplayMemberPath="Name" 
                   SelectedItem="{Binding Category, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True }" 
                       IsEnabled="{Binding IsEnabledComboBox}" Style="{StaticResource ValidationTooltipStyle}"/>
-            <TextBlock Text="Счет"  Margin="5" TextAlignment="Left"/>
+            <TextBlock Text="Счет"  Margin="5,5,5,0" TextAlignment="Left"/>
             <ComboBox Margin="5" ItemsSource="{Binding Accounts}" DisplayMemberPath="Name" 
                   SelectedItem="{Binding Account, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True }"
                       IsEnabled="{Binding IsEnabledComboBox}" Style="{StaticResource ValidationTooltipStyle}"/>
-            <TextBlock Text="Тип"  Margin="5" TextAlignment="Left"/>
-            <ComboBox Margin="5" ItemsSource="{Binding TypeReminders}"  
-            SelectedItem="{Binding Type, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" 
-                      IsEnabled="{Binding IsEnabledComboBox}" Style="{StaticResource ValidationTooltipStyle}"/>
-            <TextBlock Text="Текст"  Margin="5" TextAlignment="Left" />
+            <TextBlock Text="Тип"  Margin="5,5,5,0" TextAlignment="Left"/>
+            <ComboBox Margin="5" ItemsSource="{Binding TypeReminders}" SelectedItem="{Binding Type, UpdateSourceTrigger=PropertyChanged,
+                ValidatesOnNotifyDataErrors=True}" IsEnabled="{Binding IsEnabledComboBox}" Style="{StaticResource ValidationTooltipStyle}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Path=., Converter={StaticResource EnumDisplayConverter}}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Text="Текст"  Margin="5,5,5,0" TextAlignment="Left" />
             <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" 
                  IsReadOnly="{Binding IsReadOnlyTextBox}" Margin="5" Style="{StaticResource ValidationTooltipStyle}"/>
-            <TextBlock Text="Дата"  Margin="5" TextAlignment="Left" />
+            <TextBlock Text="Дата"  Margin="5,5,5,0" TextAlignment="Left" />
             <DatePicker Margin="5" SelectedDate="{Binding Date, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" 
                         IsEnabled="{Binding IsEnabledComboBox}" Style="{StaticResource ValidationTooltipStyle}"/>
-            <TextBlock Text="Время"  Margin="5" TextAlignment="Left" />
+            <TextBlock Text="Время"  Margin="5,5,5,0" TextAlignment="Left" />
             <StackPanel Orientation="Horizontal">
                 <ComboBox Margin="5" ItemsSource="{Binding Hours}" 
             SelectedItem="{Binding Hour, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" 
@@ -75,6 +82,10 @@
             </StackPanel>
             <CheckBox Content="Выполнено" IsChecked="{Binding IsComplete, Mode=TwoWay}" Margin="5" IsEnabled="False"
                       Visibility="{Binding IsVisibleCheckBox, Converter={StaticResource BoolToVis}}" />
+            <StackPanel Orientation="Horizontal" Margin="5">
+                <TextBlock Text="Владелец: " TextAlignment="Left" />
+                <TextBlock Text="{Binding FamilyMemberName}" TextAlignment="Left" />
+            </StackPanel>
         </StackPanel>
     </DockPanel>
 </Window>

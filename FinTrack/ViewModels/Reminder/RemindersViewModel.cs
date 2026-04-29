@@ -28,6 +28,9 @@ namespace FinTrack.ViewModels
         private Account _selectedAccountFilter;
 
         [ObservableProperty]
+        private FamilyMember _selectedFamilyMemberFilter;
+
+        [ObservableProperty]
         private string _findReminder;
 
         partial void OnStartDateFilterChanged(DateTime value) => ApplyFilter();
@@ -40,11 +43,15 @@ namespace FinTrack.ViewModels
 
         partial void OnFindReminderChanged(string value) => ApplyFilter();
 
+        partial void OnSelectedFamilyMemberFilterChanged(FamilyMember value) => ApplyFilter();
+
         public ObservableCollection<Reminder> Reminders { get; } = new ObservableCollection<Reminder>();
 
         public ObservableCollection<Category> Categories { get; } = new ObservableCollection<Category>();
 
         public ObservableCollection<Account> Accounts { get; } = new ObservableCollection<Account>();
+
+        public ObservableCollection<FamilyMember> FamilyMembers { get; } = new ObservableCollection<FamilyMember>();
 
         public RemindersViewModel()
         {
@@ -83,9 +90,12 @@ namespace FinTrack.ViewModels
             using var context = new FinTrackContext();
             Reminders.Clear();
             var reminders = context.Reminders
+                .Include(a => a.FamilyMember)
+                .ThenInclude(fm => fm.User)
                 .Include(r => r.Category)
                 .Include(r => r.Account)
-                .Where(c => c.FamilyMember.FamilyId == Session.CurrentFamilyId && c.SyncState != SyncState.Deleted) 
+                .Where(c => c.FamilyMember.FamilyId == Session.CurrentFamilyId 
+                && c.SyncState != SyncState.Deleted) 
                 .ToList();
 
             var sortedReminders = reminders
@@ -103,7 +113,10 @@ namespace FinTrack.ViewModels
         private void ApplyFilter()
         {
             using var context = new FinTrackContext();
-            var query = context.Reminders.Where(c => c.FamilyMember.FamilyId == Session.CurrentFamilyId
+            var query = context.Reminders
+                .Include(a => a.FamilyMember)
+                .ThenInclude(fm => fm.User)
+                .Where(c => c.FamilyMember.FamilyId == Session.CurrentFamilyId
                 && c.SyncState != SyncState.Deleted).AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(FindReminder))
@@ -133,6 +146,11 @@ namespace FinTrack.ViewModels
                 query = query.Where(c => c.AccountId == SelectedAccountFilter.Id);
             }
 
+            if (SelectedFamilyMemberFilter != null && SelectedFamilyMemberFilter.Id != 0)
+            {
+                query = query.Where(c => c.FamilyMemberId == SelectedFamilyMemberFilter.Id);
+            }
+
             var filteredReminders = query
                 .Include(r => r.Category)
                 .Include(r => r.Account)
@@ -159,7 +177,8 @@ namespace FinTrack.ViewModels
             Categories.Add(noCategory);
             var categories = context.Categories.Where(n => n.FamilyId == Session.CurrentFamilyId && 
             n.ParentCategoryId == null &&
-            n.Type == TypeCategory.Expense).ToList();
+            n.Type == TypeCategory.Expense
+            && n.SyncState != SyncState.Deleted).ToList();
             foreach (var category in categories)
             {
                 Categories.Add(category);
@@ -171,13 +190,27 @@ namespace FinTrack.ViewModels
             var noAccount = new Account { Name = "Все счета" };
             Accounts.Add(noAccount);
             var accounts = context.Accounts.Where(c => c.FamilyMember.FamilyId == Session.CurrentFamilyId  
-            && c.Type != TypeAccount.FinancialGoal).ToList();
+            && c.Type != TypeAccount.FinancialGoal
+            && c.SyncState != SyncState.Deleted).ToList();
             foreach (var account in accounts)
             {
                 Accounts.Add(account);
             }
 
             SelectedAccountFilter = noAccount;
+
+            FamilyMembers.Clear();
+            var noUser = new User { Name = "Все члены семьи" };
+            var noFamilyMember = new FamilyMember { User = noUser };
+            FamilyMembers.Add(noFamilyMember);
+            var familyMembers = context.FamilyMembers.Include(a => a.User)
+                .Where(c => c.FamilyId == Session.CurrentFamilyId).ToList();
+            foreach (var familyMember in familyMembers)
+            {
+                FamilyMembers.Add(familyMember);
+            }
+
+            SelectedFamilyMemberFilter = noFamilyMember;
         }
     }
 }

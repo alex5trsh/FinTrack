@@ -38,9 +38,8 @@ namespace FinTrack.Services.Sync.Push
                 {
                     return;
                 }
-                await _context.SaveChangesAsync();
-
             }
+            await _context.SaveChangesAsync();
         }
 
         public async Task PushCreatedRemindersAsync()
@@ -71,9 +70,8 @@ namespace FinTrack.Services.Sync.Push
                 {
                     return;
                 }
-                await _context.SaveChangesAsync();
-
             }
+            await _context.SaveChangesAsync();
         }
 
         private async Task PushCreatedAsync(Reminder reminder)
@@ -93,15 +91,14 @@ namespace FinTrack.Services.Sync.Push
                 UpdatedAt = reminder.UpdatedAt
             };
             var createResponse = await _client.PostAsJsonAsync("api/reminder", createReminder);
-            if (createResponse.IsSuccessStatusCode)
-            {
-                var serverReminder = await createResponse.Content.ReadFromJsonAsync<CategoryDTO>();
-                if (serverReminder != null)
-                {
-                    reminder.ServerId = serverReminder.ServerId;
-                    reminder.SyncState = SyncState.Synchronized;
-                }
-            }
+            if (!createResponse.IsSuccessStatusCode)
+                return;
+
+            var serverReminder = await createResponse.Content.ReadFromJsonAsync<CategoryDTO>();
+            if (serverReminder == null)
+                return;
+
+            reminder.SyncReminder(serverReminder.ServerId, serverReminder.UpdatedAt);
         }
 
         private async Task PushUpdatedAsync(Reminder reminder)
@@ -120,12 +117,15 @@ namespace FinTrack.Services.Sync.Push
                 CreatedAt = reminder.CreatedAt,
                 UpdatedAt = reminder.UpdatedAt
             };
-            var updateResponse = await _client.PutAsJsonAsync($"api/reminder/{reminder.ServerId}",
-                updateReminder);
-            if (updateResponse.IsSuccessStatusCode)
-            {
-                reminder.SyncState = SyncState.Synchronized;
-            }
+            var updateResponse = await _client.PutAsJsonAsync($"api/reminder",updateReminder);
+            if (!updateResponse.IsSuccessStatusCode)
+                return;
+
+            var updatedAt = await updateResponse.Content.ReadFromJsonAsync<DateTime?>();
+
+            if (updatedAt == null)
+                return;
+            reminder.SyncReminder(null, updatedAt.Value);
         }
 
         private async Task PushDeletedAsync(Reminder reminder)

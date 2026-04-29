@@ -1,10 +1,4 @@
 ﻿using FinTrack.Data;
-using FinTrack.Models;
-using FinTrack.Models.Enums;
-using FinTrackLibrary.DTO;
-using Microsoft.EntityFrameworkCore;
-using System.Net.Http;
-using System.Net.Http.Json;
 
 namespace FinTrack.Services.Sync.Pull
 {
@@ -12,9 +6,13 @@ namespace FinTrack.Services.Sync.Pull
     {
         private readonly FinTrackContext _context;
 
+        private Dictionary<int, int> _familyMemberMap;
+
         private Dictionary<int, int> _accountMap;
 
-        private Dictionary<int, int> _categoryMap;
+        private Dictionary<int, int> _categoryMap;       
+
+        private readonly FamilyMemberPullService _familyMemberPullService;
 
         private readonly AccountPullService _accountPullService;
 
@@ -31,6 +29,7 @@ namespace FinTrack.Services.Sync.Pull
         public InitialPullService(FinTrackContext context)
         {
             _context = context;
+            _familyMemberPullService = new FamilyMemberPullService(_context);
             _accountPullService = new AccountPullService(_context);
             _categoryPullService = new CategoryPullService(_context);
             _operationPullService = new OperationPullService(_context);
@@ -41,12 +40,13 @@ namespace FinTrack.Services.Sync.Pull
 
         public async Task PullAllAsync()
         {
-            _accountMap = await _accountPullService.PullInitialAccountsAsync();
-            _categoryMap = await _categoryPullService.PullInitialCategoriesAsync();
-            await _operationPullService.PullInitialOperationsAsync(_categoryMap, _accountMap);
-            await _financialGoalPullService.PullInitialFinancialGoalsAsync(_accountMap);
-            await _budgetPullService.PullInitialBudgetsAsync(_categoryMap, _accountMap);
-            await _reminderPullService.PullInitialRemindersAsync(_categoryMap, _accountMap);
+            _familyMemberMap = await _familyMemberPullService.PullInitialFamilyMemberAsync();
+            _accountMap = await _accountPullService.PullInitialAccountsAsync(_familyMemberMap);
+            _categoryMap = await _categoryPullService.PullInitialCategoriesAsync(_familyMemberMap);
+            await _operationPullService.PullInitialOperationsAsync(_familyMemberMap,_categoryMap, _accountMap);
+            await _financialGoalPullService.PullInitialFinancialGoalsAsync(_familyMemberMap,_accountMap);
+            await _budgetPullService.PullInitialBudgetsAsync(_familyMemberMap, _categoryMap, _accountMap);
+            await _reminderPullService.PullInitialRemindersAsync(_familyMemberMap,_categoryMap, _accountMap);
         }
     }
 }

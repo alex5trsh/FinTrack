@@ -8,8 +8,6 @@ namespace FinTrackLibrary.DTO.Account
 
         public int ServerFamilyMemberId { get; set; }
 
-        public int ServerFamilyId { get; set; }
-
         public string Name { get; set; }
 
         public TypeAccount Type { get; set; }

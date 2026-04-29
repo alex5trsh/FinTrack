@@ -23,15 +23,16 @@ namespace ServerFinTrack.Services
                 {
                     ServerId = a.Id,
                     ServerFamilyMemberId = a.FamilyMemberId,
-                    ServerFamilyId = a.FamilyMember.FamilyId,
                     Name = a.Name,
                     Type = a.Type,
                     CurrentBalance = a.CurrentBalance,
                     IsActive = a.IsActive,
+                    UpdatedAt = a.UpdatedAt,
+                    CreatedAt = a.CreatedAt
                 })
                 .ToListAsync();
         }
-
+    
         public async Task<AccountPullDTO> GetAsync(int familyId, DateTime lastSync)
         {
             var accounts = new AccountPullDTO();
@@ -41,7 +42,6 @@ namespace ServerFinTrack.Services
                 {
                     ServerId = a.Id,
                     ServerFamilyMemberId = a.FamilyMemberId,
-                    ServerFamilyId = a.FamilyMember.FamilyId,
                     Name = a.Name,
                     Type = a.Type,
                     CurrentBalance = a.CurrentBalance,
@@ -68,7 +68,7 @@ namespace ServerFinTrack.Services
             }
 
             var account = new Account(dto.ServerFamilyMemberId, dto.Name, dto.Type,
-                dto.CurrentBalance, dto.IsActive);
+                dto.CurrentBalance, dto.IsActive, dto.CreatedAt, DateTime.UtcNow);
             _context.Accounts.Add(account);
             await _context.SaveChangesAsync();
 
@@ -76,35 +76,43 @@ namespace ServerFinTrack.Services
             {
                 ServerId = account.Id,
                 ServerFamilyMemberId = account.FamilyMemberId,
-                ServerFamilyId = account.FamilyMember.FamilyId,
                 Name = account.Name,
                 Type = account.Type,
                 CurrentBalance = account.CurrentBalance,
-                IsActive = account.IsActive
+                IsActive = account.IsActive,
+                CreatedAt = account.CreatedAt,
+                UpdatedAt = account.UpdatedAt,
             };
         }
 
-        public async Task<bool> UpdateAsync(int id, AccountDTO dto)
+        public async Task<DateTime?> UpdateAsync(AccountDTO dto)
         {
-            var account = await _context.Accounts.FindAsync(id);
+            if(dto.ServerId == null)
+            {
+                return null;
+            }
+
+            var account = await _context.Accounts.FirstOrDefaultAsync(x => x.Id == dto.ServerId.Value
+                && !x.IsDeleted);
 
             if (account == null)
-                return false;
-
+                return null;
 
             account.Name = dto.Name;
             account.Type = dto.Type;
             account.CurrentBalance = dto.CurrentBalance;
             account.IsActive = dto.IsActive;
+            account.UpdatedAt = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();
 
-            return true;
+            return account.UpdatedAt;
         }
 
         public async Task<bool> DeleteAsync(int id)
         {
-            var account = await _context.Accounts.FindAsync(id);
+            var account = await _context.Accounts.FirstOrDefaultAsync(a => a.Id == id 
+            && !a.IsDeleted);
 
             if (account == null)
                 return false;
@@ -114,7 +122,33 @@ namespace ServerFinTrack.Services
             if (hasOperations)
                 return false;
 
-            _context.Accounts.Remove(account);
+            var now = DateTime.UtcNow;
+            account.DeleteAccount();
+
+            var budgets = await _context.Budgets.Where(a => a.AccountId == id
+               && !a.IsDeleted).ToListAsync();
+
+            foreach ( var budget in budgets )
+            {
+                budget.DeleteBudget();
+            }
+
+            var reminders = await _context.Reminders.Where(a => a.AccountId == id
+               && !a.IsDeleted).ToListAsync();
+
+            foreach (var reminder in reminders)
+            {
+                reminder.DeleteReminder();
+            }
+
+            var financialGoal = await _context.FinancialGoals.FirstOrDefaultAsync(a => a.AccountId == id
+               && !a.IsDeleted);
+
+            if(financialGoal != null )
+            {
+                financialGoal.DeleteFinancialGoal();
+            }
+;
             await _context.SaveChangesAsync();
 
             return true;

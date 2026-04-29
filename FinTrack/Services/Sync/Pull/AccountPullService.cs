@@ -19,10 +19,10 @@ namespace FinTrack.Services.Sync.Pull
             _context = context;
             _client = App.HttpClient;
         }
-
+        
         public async Task<AccountPullDTO> GetAccountsAsync()
         {
-            var response = await _client.GetAsync($"api/account/{Session.CurrentServerUserId}" +
+            var response = await _client.GetAsync($"api/account/{Session.CurrentServerFamilyId}" +
                 $"?lastSync={Session.LastSync:o}");
 
             if (!response.IsSuccessStatusCode)
@@ -30,7 +30,7 @@ namespace FinTrack.Services.Sync.Pull
 
             return await response.Content.ReadFromJsonAsync<AccountPullDTO>();            
         }
-
+        
         public async Task PullDeletedAccountsAsync(List<int> accountIds)
         {
             if (accountIds.Count == 0)
@@ -38,9 +38,8 @@ namespace FinTrack.Services.Sync.Pull
 
             foreach (var id in accountIds)
             {
-                var local = await _context.Accounts
-                    .FirstOrDefaultAsync(a => a.ServerId == id 
-                    && a.UserId == Session.CurrentUserId);
+                var local = await _context.Accounts.FirstOrDefaultAsync(a => a.ServerId == id 
+                    && a.FamilyMember.FamilyId == Session.CurrentFamilyId);
 
                 if (local != null)
                 {
@@ -50,16 +49,20 @@ namespace FinTrack.Services.Sync.Pull
 
             await _context.SaveChangesAsync();
         }
-
-        public async Task<Dictionary<int, int>> PullCreatedAccountsAsync(List<AccountDTO> accounts)
+        
+        public async Task<Dictionary<int, int>> PullCreatedAccountsAsync(Dictionary<int, int> familyMemberMap,
+            List<AccountDTO> accounts)
         {
             if (accounts.Count == 0)
-                return null;
+                return await _context.Accounts.Where(c => c.FamilyMember.FamilyId == Session.CurrentFamilyId
+                && c.ServerId != null
+                && c.SyncState != SyncState.Deleted)
+                .ToDictionaryAsync(c => c.ServerId.Value, c => c.Id);
 
             foreach (var server in accounts)
             {
                 var local = await _context.Accounts.FirstOrDefaultAsync(c => c.ServerId == server.ServerId
-                    && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Deleted);
+                    && c.FamilyMember.FamilyId == Session.CurrentFamilyId && c.SyncState != SyncState.Deleted);
 
                 if (local != null)
                 {
@@ -71,7 +74,9 @@ namespace FinTrack.Services.Sync.Pull
                 }
                 else
                 {
-                    var newAccount = new Account(server.ServerId, Session.CurrentUserId, server.ServerUserId,
+                    familyMemberMap.TryGetValue(server.ServerFamilyMemberId, out var mappedFamilyMemberId);
+
+                    var newAccount = new Account(server.ServerId, mappedFamilyMemberId, server.ServerFamilyMemberId,
                         server.Name, server.Type, server.CurrentBalance, server.IsActive, SyncState.Synchronized,
                         server.CreatedAt, server.UpdatedAt);
 
@@ -81,15 +86,15 @@ namespace FinTrack.Services.Sync.Pull
 
             await _context.SaveChangesAsync();
 
-            return await _context.Accounts.Where(c => c.UserId == Session.CurrentUserId 
+            return await _context.Accounts.Where(c => c.FamilyMember.FamilyId == Session.CurrentFamilyId 
                 && c.ServerId != null
                 && c.SyncState != SyncState.Deleted)
                 .ToDictionaryAsync(c => c.ServerId.Value, c => c.Id);
         }
-
-        public async Task<Dictionary<int, int>> PullInitialAccountsAsync()
+        
+        public async Task<Dictionary<int, int>> PullInitialAccountsAsync(Dictionary<int, int> familyMemberMap)
         {
-            var response = await _client.GetAsync($"api/account/{Session.CurrentServerUserId}/initial");
+            var response = await _client.GetAsync($"api/account/{Session.CurrentServerFamilyId}/initial");
 
             if (!response.IsSuccessStatusCode)
                 return null;
@@ -101,7 +106,9 @@ namespace FinTrack.Services.Sync.Pull
 
             foreach (var server in accounts)
             {
-                var local = new Account(server.ServerId,Session.CurrentUserId,server.ServerUserId, server.Name, 
+                familyMemberMap.TryGetValue(server.ServerFamilyMemberId, out var mappedFamilyMemberId);
+
+                var local = new Account(server.ServerId, mappedFamilyMemberId, server.ServerFamilyMemberId, server.Name, 
                     server.Type, server.CurrentBalance, server.IsActive, SyncState.Synchronized, server.CreatedAt,
                     server.UpdatedAt);
 
@@ -110,7 +117,7 @@ namespace FinTrack.Services.Sync.Pull
 
             await _context.SaveChangesAsync();
 
-            return await _context.Accounts.Where(c => c.UserId == Session.CurrentUserId 
+            return await _context.Accounts.Where(c => c.FamilyMember.FamilyId == Session.CurrentFamilyId 
                 && c.ServerId != null
                 && c.SyncState != SyncState.Deleted)
                 .ToDictionaryAsync(c => c.ServerId.Value, c => c.Id);

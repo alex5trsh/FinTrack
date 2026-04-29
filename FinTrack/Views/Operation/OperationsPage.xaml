@@ -14,6 +14,7 @@
       Title="OperationsPage">
 
     <Page.Resources>
+        <local1:EnumDisplayConverter x:Key="EnumDisplayConverter"/>
         <local1:EqualsConverter x:Key="EqualsConverter"/>
         <local1:SyncStateToIconConverter x:Key="SyncStateToIconConverter"/>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
@@ -35,7 +36,7 @@
                     <ColumnDefinition Width="*"></ColumnDefinition>
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0" Margin="5,0,5,5">
-                    <TextBlock Text="Фильтр по типу:" Margin="5" TextAlignment="Left" />
+                    <TextBlock Text="Фильтр по типу:" Margin="5,5,5,0" TextAlignment="Left" />
                     <RadioButton GroupName="TypeFilter" Content="Все" IsChecked="{Binding SelectedTypeFilter,
                 Converter={StaticResource EqualsConverter}, ConverterParameter=All}" Margin="5"/>
                     <RadioButton GroupName="TypeFilter" Content="Доходы" IsChecked="{Binding SelectedTypeFilter,
@@ -46,13 +47,13 @@
                 Converter={StaticResource EqualsConverter}, ConverterParameter=Transfer, Mode=TwoWay}" Margin="5"/>
                 </StackPanel>
                 <StackPanel Grid.Column="1" Margin="5,0,5,5">
-                    <TextBlock Text="Фильтр по датам:" Margin="5" TextAlignment="Left" />
+                    <TextBlock Text="Фильтр по датам:" Margin="5,5,5,0" TextAlignment="Left" />
                     <StackPanel Orientation="Horizontal">
                         <DatePicker SelectedDate="{Binding StartDateFilter, UpdateSourceTrigger=PropertyChanged}" SelectedDateFormat="Short"/>
                         <TextBlock Text=" - "/>
                         <DatePicker SelectedDate="{Binding EndDateFilter, UpdateSourceTrigger=PropertyChanged}" SelectedDateFormat="Short"/>
                     </StackPanel>
-                    <TextBlock Text="Фильтр по сумме:" Margin="5" TextAlignment="Left" />
+                    <TextBlock Text="Фильтр по сумме:" Margin="5,5,5,0" TextAlignment="Left" />
                     <StackPanel Orientation="Horizontal">
                         <TextBox Text="{Binding MinSumFilter, UpdateSourceTrigger=PropertyChanged}" Width="120"
                              PreviewTextInput="MinSumTextBox_PreviewTextInput" LostFocus="MinSumTextBox_LostFocus"/>
@@ -63,11 +64,11 @@
                 </StackPanel>
 
                 <StackPanel Grid.Column="2" Margin="5,0,5,5">
-                    <TextBlock Text="Фильтр по члену семьи:" Margin="5" TextAlignment="Left" />
-                    <ComboBox ItemsSource="{Binding FamilyMembers}" DisplayMemberPath="FullName" SelectedItem="{Binding SelectedFamilyMemberFilter, UpdateSourceTrigger=PropertyChanged }"/>
-                    <TextBlock Text="Фильтр по счету:" Margin="5" TextAlignment="Left" />
+                    <TextBlock Text="Фильтр по члену семьи:" Margin="5,5,5,0" TextAlignment="Left" />
+                    <ComboBox ItemsSource="{Binding FamilyMembers}" DisplayMemberPath="User.Name" SelectedItem="{Binding SelectedFamilyMemberFilter, UpdateSourceTrigger=PropertyChanged }"/>
+                    <TextBlock Text="Фильтр по счету:" Margin="5,5,5,0" TextAlignment="Left" />
                     <ComboBox ItemsSource="{Binding Accounts}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedAccountFilter, UpdateSourceTrigger=PropertyChanged }"/>
-                    <TextBlock Text="Фильтр по категории:" Margin="5" TextAlignment="Left" />
+                    <TextBlock Text="Фильтр по категории:" Margin="5,5,5,0" TextAlignment="Left" />
                     <ComboBox ItemsSource="{Binding Categories}" DisplayMemberPath="FullName" SelectedItem="{Binding SelectedCategoryFilter, UpdateSourceTrigger=PropertyChanged }"/>
                 </StackPanel>
 
@@ -124,19 +125,23 @@
                                 </StackPanel>
                                 <TextBlock Text="{Binding Date, StringFormat={} {0:dd.MM.yyyy}}" FontSize="14"/>
                             </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Владелец: " TextAlignment="Left" />
+                                <TextBlock Text="{Binding FamilyMember.User.Name}"  TextAlignment="Left" />
+                            </StackPanel>
                         </StackPanel>
                         <StackPanel Grid.Column="2" Grid.Row="0" Grid.RowSpan="1" HorizontalAlignment="Center" >
                             <TextBlock Text="{Binding Sum, StringFormat={}{0:N2}}" FontWeight="Bold" FontSize="14">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <Style.Triggers>
-                                            <DataTrigger Binding="{Binding Type}" Value="Доход">
+                                            <DataTrigger Binding="{Binding Type}" Value="Income">
                                                 <Setter Property="Foreground" Value="Green"/>
                                             </DataTrigger>
-                                            <DataTrigger Binding="{Binding Type}" Value="Расход">
+                                            <DataTrigger Binding="{Binding Type}" Value="Expense">
                                                 <Setter Property="Foreground" Value="Red"/>
                                             </DataTrigger>
-                                            <DataTrigger Binding="{Binding Type}" Value="Перевод">
+                                            <DataTrigger Binding="{Binding Type}" Value="Transfer">
                                                 <Setter Property="Foreground" Value="DarkBlue"/>
                                             </DataTrigger>
                                         </Style.Triggers>

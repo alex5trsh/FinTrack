@@ -47,7 +47,7 @@ namespace FinTrack.ViewModels
         private Account _selectedAccountFilter;
 
         [ObservableProperty]
-        private string _selectedFamilyMemberFilter;
+        private FamilyMember _selectedFamilyMemberFilter;
 
         [ObservableProperty]
         private bool _isVisibleNoChartText;
@@ -66,7 +66,7 @@ namespace FinTrack.ViewModels
 
         partial void OnSelectedAccountFilterChanged(Account value) => ApplyFilter();
 
-        partial void OnSelectedFamilyMemberFilterChanged(string value) => ApplyFilter();
+        partial void OnSelectedFamilyMemberFilterChanged(FamilyMember value) => ApplyFilter();
 
         public ObservableCollection<Operation> Operations { get; } = new ObservableCollection<Operation>();
 
@@ -74,7 +74,7 @@ namespace FinTrack.ViewModels
 
         public ObservableCollection<Account> Accounts { get; } = new ObservableCollection<Account>();
 
-        public ObservableCollection<string> FamilyMembers { get; } = new ObservableCollection<string>();
+        public ObservableCollection<FamilyMember> FamilyMembers { get; } = new ObservableCollection<FamilyMember>();
 
         public OperationsViewModel()
         {
@@ -117,7 +117,10 @@ namespace FinTrack.ViewModels
             using var context = new FinTrackContext();
             Operations.Clear();
             var operations = context.Operations
-                .Where(c => c.FamilyMember.FamilyId == Session.CurrentFamilyId && c.SyncState != SyncState.Deleted)
+                .Include(a => a.FamilyMember)
+                .ThenInclude(fm => fm.User)
+                .Where(c => c.FamilyMember.FamilyId == Session.CurrentFamilyId 
+                && c.SyncState != SyncState.Deleted)
                 .Include(c => c.Category)
                 .ThenInclude(n => n.ParentCategory)
                 .Include(b=> b.AccountFrom)
@@ -137,7 +140,8 @@ namespace FinTrack.ViewModels
             var noCategory = new Category { Name = "Все категории" };
             Categories.Add(noCategory);
             var categories = context.Categories.Where(n => n.FamilyId == Session.CurrentFamilyId 
-                && n.ParentCategoryId == null).ToList();
+                && n.ParentCategoryId == null
+                && n.SyncState != SyncState.Deleted).ToList();
             foreach (var category in categories)
             {
                 Categories.Add(category);
@@ -149,19 +153,36 @@ namespace FinTrack.ViewModels
             var noAccount = new Account { Name = "Все счета" };
             Accounts.Add(noAccount);
             var accounts = context.Accounts.Where(c => c.FamilyMember.FamilyId == Session.CurrentFamilyId 
-                && c.IsActive==true).ToList();
+                && c.IsActive==true
+                && c.SyncState != SyncState.Deleted).ToList();
             foreach (var account in accounts)
             {
                 Accounts.Add(account);
             }
 
             SelectedAccountFilter = noAccount;
+
+            FamilyMembers.Clear();
+            var noUser = new User { Name = "Все члены семьи" };
+            var noFamilyMember = new FamilyMember { User = noUser };
+            FamilyMembers.Add(noFamilyMember);
+            var familyMembers = context.FamilyMembers.Include(a => a.User)
+                .Where(c => c.FamilyId == Session.CurrentFamilyId).ToList();
+            foreach (var familyMember in familyMembers)
+            {
+                FamilyMembers.Add(familyMember);
+            }
+
+            SelectedFamilyMemberFilter = noFamilyMember;
         }
 
         private void ApplyFilter()
         {
             using var context = new FinTrackContext();
-            var query = context.Operations.Where(c => c.FamilyMember.FamilyId == Session.CurrentFamilyId
+            var query = context.Operations
+                .Include(a => a.FamilyMember)
+                .ThenInclude(fm => fm.User)
+                .Where(c => c.FamilyMember.FamilyId == Session.CurrentFamilyId
                 && c.SyncState != SyncState.Deleted).AsQueryable();
 
             switch (SelectedTypeFilter)
@@ -213,6 +234,11 @@ namespace FinTrack.ViewModels
             {
                 query = query.Where(c => c.AccountFromId == SelectedAccountFilter.Id 
                 || c.AccountToId == SelectedAccountFilter.Id);
+            }
+
+            if (SelectedFamilyMemberFilter != null && SelectedFamilyMemberFilter.Id != 0)
+            {
+                query = query.Where(c => c.FamilyMemberId == SelectedFamilyMemberFilter.Id);
             }
 
             var filteredOperations = query

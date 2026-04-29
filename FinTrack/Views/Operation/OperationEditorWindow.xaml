@@ -4,11 +4,13 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:FinTrack.Views" 
-        xmlns:viewmodels="clr-namespace:FinTrack.ViewModels"
+        xmlns:viewmodels="clr-namespace:FinTrack.ViewModels" 
+        xmlns:local1="clr-namespace:FinTrack.UI"
         d:DataContext="{d:DesignInstance Type=viewmodels:OperationEditorViewModel}"
         mc:Ignorable="d"
-        Title="Операция" Height="500" Width="400" ResizeMode="NoResize">
+        Title="Операция" Height="550" Width="400" ResizeMode="NoResize">
     <Window.Resources>
+        <local1:EnumDisplayConverter x:Key="EnumDisplayConverter"/>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <Style TargetType="Control" x:Key="ValidationTooltipStyle">
             <Setter Property="BorderBrush" Value="Gray"/>
@@ -45,30 +47,40 @@
         </StackPanel>
         <StackPanel DockPanel.Dock="Left">
             <TextBlock Text="Тип"  Margin="5" TextAlignment="Left" />
-            <ComboBox Margin="5" ItemsSource="{Binding TypeOperations}" SelectedItem="{Binding Type, UpdateSourceTrigger=PropertyChanged, 
-                ValidatesOnNotifyDataErrors=True }" IsEnabled="{Binding IsEnabledComboBox}" Style="{StaticResource ValidationTooltipStyle}"/>
-            <TextBlock Text="Дата"  Margin="5" TextAlignment="Left" />
+            <ComboBox Margin="5" ItemsSource="{Binding TypeOperations}" SelectedItem="{Binding Type, UpdateSourceTrigger=PropertyChanged,
+                ValidatesOnNotifyDataErrors=True}" IsEnabled="{Binding IsEnabledComboBox}" Style="{StaticResource ValidationTooltipStyle}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Path=., Converter={StaticResource EnumDisplayConverter}}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Text="Дата"  Margin="5,5,5,0" TextAlignment="Left" />
             <DatePicker Margin="5" SelectedDate="{Binding Date, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" 
                         IsEnabled="{Binding IsEnabledComboBox}" Style="{StaticResource ValidationTooltipStyle}"/>
-            <TextBlock Text="Категория"  Margin="5" TextAlignment="Left" Visibility="{Binding IsVisibleCategory, Converter={StaticResource BoolToVis}}"/>
+            <TextBlock Text="Категория"  Margin="5,5,5,0" TextAlignment="Left" Visibility="{Binding IsVisibleCategory, Converter={StaticResource BoolToVis}}"/>
             <ComboBox Margin="5" ItemsSource="{Binding Categories}" DisplayMemberPath="FullName" SelectedItem="{Binding Category, UpdateSourceTrigger=PropertyChanged,
                 ValidatesOnNotifyDataErrors=True}" IsEnabled="{Binding IsEnabledComboBox}" Visibility="{Binding IsVisibleCategory, 
                 Converter={StaticResource BoolToVis}}" Style="{StaticResource ValidationTooltipStyle}"/>
-            <TextBlock Text="Откуда"  Margin="5" TextAlignment="Left" Visibility="{Binding IsVisibleAccountFrom, Converter={StaticResource BoolToVis}}"/>
+            <TextBlock Text="Откуда"  Margin="5,5,5,0" TextAlignment="Left" Visibility="{Binding IsVisibleAccountFrom, Converter={StaticResource BoolToVis}}"/>
             <ComboBox Margin="5" ItemsSource="{Binding AccountsFrom}" DisplayMemberPath="Name" SelectedItem="{Binding AccountFrom, UpdateSourceTrigger=PropertyChanged,
                 ValidatesOnNotifyDataErrors=True }" IsEnabled="{Binding IsEnabledComboBox}" Visibility="{Binding IsVisibleAccountFrom, 
                 Converter={StaticResource BoolToVis}}" Style="{StaticResource ValidationTooltipStyle}"/>
-            <TextBlock Text="Куда"  Margin="5" TextAlignment="Left" Visibility="{Binding IsVisibleAccountTo, Converter={StaticResource BoolToVis}}"/>
+            <TextBlock Text="Куда"  Margin="5,5,5,0" TextAlignment="Left" Visibility="{Binding IsVisibleAccountTo, Converter={StaticResource BoolToVis}}"/>
             <ComboBox Margin="5" ItemsSource="{Binding AccountsTo}" DisplayMemberPath="Name" SelectedItem="{Binding AccountTo, UpdateSourceTrigger=PropertyChanged, 
                 ValidatesOnNotifyDataErrors=True}" IsEnabled="{Binding IsEnabledComboBox}" Visibility="{Binding IsVisibleAccountTo,
                 Converter={StaticResource BoolToVis}}" Style="{StaticResource ValidationTooltipStyle}"/>
-            <TextBlock Text="Сумма" Margin="5" TextAlignment="Left" />
+            <TextBlock Text="Сумма" Margin="5,5,5,0" TextAlignment="Left" />
             <TextBox MaxLength="250"  Margin="5" Text="{Binding Sum, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" 
                  IsReadOnly="{Binding IsReadOnlyTextBox}" PreviewTextInput="SumTextBox_PreviewTextInput" LostFocus="SumTextBox_LostFocus"
                      Style="{StaticResource ValidationTooltipStyle}"/>
-            <TextBlock Text="Описание"  Margin="5" TextAlignment="Left" />
+            <TextBlock Text="Описание"  Margin="5,5,5,0" TextAlignment="Left" />
             <TextBox MaxLength="250" Height="40" Margin="5" Text="{Binding Description, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" 
                  IsReadOnly="{Binding IsReadOnlyTextBox}" Style="{StaticResource ValidationTooltipStyle}"/>
+            <StackPanel Orientation="Horizontal" Margin="5" Visibility="{Binding IsOwnerVisible, Converter={StaticResource BoolToVis} }">
+                <TextBlock Text="Владелец: " TextAlignment="Left" />
+                <TextBlock Text="{Binding FamilyMemberName}" TextAlignment="Left" />
+            </StackPanel>
         </StackPanel>
     </DockPanel>
 </Window>

@@ -56,10 +56,16 @@ namespace FinTrack.ViewModels
         private string? _description;
 
         [ObservableProperty]
+        private string _familyMemberName;
+
+        [ObservableProperty]
         private bool _isVisibleSaveButtons;
 
         [ObservableProperty]
         private bool _isVisibleEditButtons;
+
+        [ObservableProperty]
+        private bool _isOwnerVisible;
 
         [ObservableProperty]
         private bool _isReadOnlyTextBox;
@@ -128,7 +134,7 @@ namespace FinTrack.ViewModels
 
         public ObservableCollection<Account> AccountsTo { get; } = new ObservableCollection<Account>();    
 
-        public Array TypeOperations => Enum.GetValues(typeof(TypeOperation));
+        public List<TypeOperation> TypeOperations { get; } = Enum.GetValues(typeof(TypeOperation)).Cast<TypeOperation>().ToList();
 
         public event Action<bool>? RequestClose;
 
@@ -165,7 +171,9 @@ namespace FinTrack.ViewModels
             }
             else
             {
-                _oldOperation = _context.Operations.First(o => o.FamilyMemberId == Session.CurrentFamilyMemberId 
+                _oldOperation = _context.Operations.Include(a => a.FamilyMember)
+                    .ThenInclude(fm => fm.User)
+                    .First(o => o.FamilyMember.FamilyId == Session.CurrentFamilyId
                     && o.Id == operation.Id);
                 _operation.CopyOperation(operation);
                 SetAccessControl(false);
@@ -183,6 +191,7 @@ namespace FinTrack.ViewModels
                     && c.Id == operation.AccountToId);
                 Sum = _operation.Sum.ToString("F2", CultureInfo.CurrentCulture);
                 Description = _operation.Description;
+                FamilyMemberName = _oldOperation.FamilyMember.User.Name;
                 NameWork = "Редактирование операции";
             }
             LoadAccounts();
@@ -274,10 +283,22 @@ namespace FinTrack.ViewModels
 
         private void SetAccessControl(bool isEdit)
         {
-            IsReadOnlyTextBox = !isEdit;
-            IsEnabledComboBox = isEdit;
-            IsVisibleEditButtons = !isEdit;
-            IsVisibleSaveButtons = isEdit;
+            if (_operation.FamilyMemberId != Session.CurrentFamilyMemberId)
+            {
+                IsReadOnlyTextBox = true;
+                IsEnabledComboBox = false;
+                IsVisibleSaveButtons = false;
+                IsVisibleEditButtons = false;
+            }
+            else
+            {
+                IsReadOnlyTextBox = !isEdit;
+                IsEnabledComboBox = isEdit;
+                IsVisibleSaveButtons = isEdit;
+                IsVisibleEditButtons = !isEdit;
+            }
+            if (_oldOperation != null)
+                IsOwnerVisible = true;
         }
 
         private void SetAccountsVisibilityByType()
@@ -332,7 +353,9 @@ namespace FinTrack.ViewModels
 
         private void LoadAccounts()
         {
-            var accounts = _context.Accounts.Where(c => c.IsActive == true).ToList();
+            var accounts = _context.Accounts.Where(c => c.FamilyMemberId == Session.CurrentFamilyMemberId
+            && c.IsActive == true 
+            && c.SyncState != SyncState.Deleted).ToList();
             foreach (var account in accounts)
             {
                 AccountsFrom.Add(account);

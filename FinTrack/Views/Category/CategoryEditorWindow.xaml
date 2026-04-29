@@ -5,10 +5,12 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:FinTrack.Views" 
         xmlns:viewmodels="clr-namespace:FinTrack.ViewModels" 
+        xmlns:local1="clr-namespace:FinTrack.UI"
         d:DataContext="{d:DesignInstance Type=viewmodels:CategoryEditorViewModel}"
         mc:Ignorable="d"
         Title="Категория" Height="300" Width="400" ResizeMode="NoResize">
     <Window.Resources>
+        <local1:EnumDisplayConverter x:Key="EnumDisplayConverter"/>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <Style TargetType="Control" x:Key="ValidationTooltipStyle">
             <Setter Property="BorderBrush" Value="Gray"/>
@@ -44,17 +46,22 @@
                 Converter={StaticResource BoolToVis}}" Width="90"/>
         </StackPanel>
         <StackPanel DockPanel.Dock="Left">
-            <TextBlock Text="Родительская категория"  Margin="5" TextAlignment="Left" />
+            <TextBlock Text="Родительская категория"  Margin="5,5,5,0" TextAlignment="Left" />
             <ComboBox Margin="5" ItemsSource="{Binding ParentCategories}" DisplayMemberPath="Name" SelectedItem="{Binding ParentCategory,
                 UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True }" 
                       IsEnabled="{Binding IsEnabledParentCategory}" Style="{StaticResource ValidationTooltipStyle}"/>
-            <TextBlock Text="Название" Margin="5" TextAlignment="Left" />
+            <TextBlock Text="Название" Margin="5,5,5,0" TextAlignment="Left" />
             <TextBox MaxLength="250"  Margin="5" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" 
                      IsReadOnly="{Binding IsReadOnlyName}" Style="{StaticResource ValidationTooltipStyle}"/>
-            <TextBlock Text="Тип"  Margin="5" TextAlignment="Left" />
-            <ComboBox Margin="5" ItemsSource ="{Binding TypeCategories}" SelectedItem="{Binding Type, UpdateSourceTrigger=PropertyChanged,
-                ValidatesOnNotifyDataErrors=True}"
-               IsEnabled="{Binding IsEnabledType}" Style="{StaticResource ValidationTooltipStyle}"/>
+            <TextBlock Text="Тип"  Margin="5,5,5,0" TextAlignment="Left" />
+            <ComboBox Margin="5" ItemsSource="{Binding TypeCategories}" SelectedItem="{Binding Type, UpdateSourceTrigger=PropertyChanged,
+                ValidatesOnNotifyDataErrors=True}" IsEnabled="{Binding IsEnabledType}" Style="{StaticResource ValidationTooltipStyle}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Path=., Converter={StaticResource EnumDisplayConverter}}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
         </StackPanel>
         
     </DockPanel>

@@ -80,7 +80,7 @@ namespace FinTrack.ViewModels
 
         public ObservableCollection<Category> ParentCategories { get; }=new ObservableCollection<Category>();
 
-        public Array TypeCategories => Enum.GetValues(typeof(TypeCategory));
+        public List<TypeCategory> TypeCategories { get; } = Enum.GetValues(typeof(TypeCategory)).Cast<TypeCategory>().ToList();
 
         public event Action<bool>? RequestClose;
 
@@ -354,7 +354,9 @@ namespace FinTrack.ViewModels
             ParentCategories.Add(noParent);
 
             var query = _context.Categories.AsQueryable();
-            query = _context.Categories.Where(c => c.ParentCategoryId == null);
+            query = _context.Categories.Where(c => c.ParentCategoryId == null
+            && c.FamilyId == Session.CurrentFamilyId
+            && c.SyncState != SyncState.Deleted);
             if (_oldCategory != null)
             {
                 query = query.Where(c => c.Id != _oldCategory.Id);

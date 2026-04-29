@@ -61,7 +61,7 @@ namespace ServerFinTrack.Controllers
             if (result == null)
                 return BadRequest();
 
-            return Ok();
+            return Ok(result);
         }
 
         [HttpDelete("{id}")]

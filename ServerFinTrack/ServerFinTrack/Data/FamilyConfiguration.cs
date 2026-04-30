@@ -12,10 +12,10 @@ namespace ServerFinTrack.Data
 
             builder.HasKey(u => u.Id);
 
-            builder.Property(u => u.LastSync)
+            builder.Property(u => u.CreatedAt)
                 .IsRequired();
 
-            builder.Property(u => u.CreatedAt)
+            builder.Property(u => u.UpdatedAt)
                 .IsRequired();
 
             builder.Property(u => u.IsDeleted)

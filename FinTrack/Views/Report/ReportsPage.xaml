@@ -7,6 +7,7 @@
       xmlns:viewmodels="clr-namespace:FinTrack.ViewModels" 
       xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF" 
       xmlns:enum="clr-namespace:FinTrack.Models.Enums" 
+      xmlns:local1="clr-namespace:FinTrack.UI"
       d:DataContext="{d:DesignInstance Type=viewmodels:ReportsViewModel}"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
@@ -14,6 +15,7 @@
 
     <Page.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <local1:EnumDisplayConverter x:Key="EnumDisplayConverter"/>
         <DataTemplate x:Key="NoneChartTemplate">
             <StackPanel>
                 
@@ -80,31 +82,40 @@
             <Expander DockPanel.Dock="Right" Header="Фильтры" ExpandDirection="Right" IsExpanded="True">
                 <ScrollViewer>
                     <StackPanel>
-                        <TextBlock Text="Тип операции" Margin="5" Visibility="{Binding IsVisibleTypeOperations, Converter={StaticResource BoolToVis}}"/>
+                        <TextBlock Text="Тип операции" Margin="5,5,5,0" Visibility="{Binding IsVisibleTypeOperations, Converter={StaticResource BoolToVis}}"/>
                         <StackPanel Margin="5" Visibility="{Binding IsVisibleTypeOperations, Converter={StaticResource BoolToVis}}">
                             <CheckBox IsChecked="{Binding IsIncomeSelected}" Height="20" Content="Доход" />
                             <CheckBox IsChecked="{Binding IsExpenseSelected}" Height="20" Content="Расход" />
                             <CheckBox IsChecked="{Binding IsIncomingTransferSelected}" Height="20" Content="Входящий перевод"/>
                             <CheckBox IsChecked="{Binding IsOutgoingTransferSelected}" Height="20" Content="Исходящий перевод"/>
                         </StackPanel>
-                        <TextBlock Text="Вывод данных" Margin="5" Visibility="{Binding IsVisibleDetails, Converter={StaticResource BoolToVis}}"/>
+                        <TextBlock Text="Вывод данных" Margin="5,5,5,0" Visibility="{Binding IsVisibleDetails, Converter={StaticResource BoolToVis}}"/>
                         <ComboBox Width="150" ItemsSource="{Binding Details}" SelectedItem="{Binding SelectedDetaile}" 
                               Visibility="{Binding IsVisibleDetails, Converter={StaticResource BoolToVis}}" Margin="5"/>
-                        <TextBlock Text="Начало периода" Margin="5" Visibility="{Binding IsVisibleDate, Converter={StaticResource BoolToVis}}"/>
+                        <TextBlock Text="Начало периода" Margin="5,5,5,0" Visibility="{Binding IsVisibleDate, Converter={StaticResource BoolToVis}}"/>
                         <DatePicker x:Name="StartDatePicker" SelectedDate="{Binding SelectedStartDate}" Visibility="{Binding IsVisibleDate, Converter={StaticResource BoolToVis}}" 
                                 Width="150" Margin="5"/>
-                        <TextBlock Text="Конец периода" Margin="5" Visibility="{Binding IsVisibleDate, Converter={StaticResource BoolToVis}}"/>
+                        <TextBlock Text="Конец периода" Margin="5,5,5,0" Visibility="{Binding IsVisibleDate, Converter={StaticResource BoolToVis}}"/>
                         <DatePicker x:Name="EndDatePicker" SelectedDate="{Binding SelectedEndDate}" Visibility="{Binding IsVisibleDate, Converter={StaticResource BoolToVis}}" 
                                 Width="150" Margin="5"/>
-                        <TextBlock Text="Категория" Margin="5" Visibility="{Binding IsVisibleCategories, Converter={StaticResource BoolToVis}}"/>
+                        <TextBlock Text="Категория" Margin="5,5,5,0" Visibility="{Binding IsVisibleCategories, Converter={StaticResource BoolToVis}}"/>
                         <ComboBox x:Name="CategoriesComboBox" Width="150" ItemsSource="{Binding Categories}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedCategory}" 
                               Visibility="{Binding IsVisibleCategories, Converter={StaticResource BoolToVis}}" Margin="5"/>
-                        <TextBlock Text="Счет" Margin="5" Visibility="{Binding IsVisibleAccounts, Converter={StaticResource BoolToVis}}" />
+                        <TextBlock Text="Счет" Margin="5,5,5,0" Visibility="{Binding IsVisibleAccounts, Converter={StaticResource BoolToVis}}" />
                         <ComboBox x:Name="AccountsComboBox" Width="150" ItemsSource="{Binding Accounts}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedAccount}"
                               Visibility="{Binding IsVisibleAccounts, Converter={StaticResource BoolToVis}}" Margin="5"/>
-                        <TextBlock Text="Статус" Margin="5" Visibility="{Binding IsVisibleStatus, Converter={StaticResource BoolToVis}}" />
+                        <TextBlock Text="Статус" Margin="5,5,5,0" Visibility="{Binding IsVisibleStatus, Converter={StaticResource BoolToVis}}" />
                         <ComboBox Width="150" ItemsSource="{Binding Statuses}" SelectedItem="{Binding SelectedStatus}"
-                        Visibility="{Binding IsVisibleStatus, Converter={StaticResource BoolToVis}}" Margin="5"/>
+                        Visibility="{Binding IsVisibleStatus, Converter={StaticResource BoolToVis}}" Margin="5">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Path=., Converter={StaticResource EnumDisplayConverter}}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <TextBlock Text="Член семьи" Margin="5,5,5,0" Visibility="{Binding IsVisibleFamilyMembers, Converter={StaticResource BoolToVis}}"/>
+                        <ComboBox x:Name="FamilyMembersComboBox" Width="150" ItemsSource="{Binding FamilyMembers}" DisplayMemberPath="User.Name" SelectedItem="{Binding SelectedFamilyMember}" 
+                                  Visibility="{Binding IsVisibleFamilyMembers, Converter={StaticResource BoolToVis}}" Margin="5"/>
                         <Button Content="Создать" Command="{Binding UpdateReportCommand}"
                         Margin="5" Visibility="{Binding IsVisibleCreateButton, Converter={StaticResource BoolToVis}}"/>
                         <Button Content="Очистить поля" Command="{Binding UpdateFilterCommand}"

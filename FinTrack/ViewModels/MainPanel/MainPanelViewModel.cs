@@ -161,7 +161,7 @@ namespace FinTrack.ViewModels
             DateTime start = DateTime.Today.AddDays(-6);
             DateTime end = DateTime.Today;
 
-            var data = _reportService.GetCategoryPieData(start, end, 0, 0, TypeOperation.Expense);
+            var data = _reportService.GetCategoryPieData(start, end, 0, 0, Session.CurrentFamilyMemberId, TypeOperation.Expense);
 
             PieSeries = data
                 .Select((d,i) => new PieSeries<double>

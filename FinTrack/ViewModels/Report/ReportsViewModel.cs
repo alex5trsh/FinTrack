@@ -9,16 +9,9 @@ using FinTrack.UI;
 using FinTrackLibrary.Models.Enums;
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
-using LiveChartsCore.SkiaSharpView.Painting;
-using SkiaSharp;
-using System;
-using System.Collections;
-using System.Collections.Generic;
+using Microsoft.EntityFrameworkCore;
 using System.Collections.ObjectModel;
-using System.ComponentModel;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 
 namespace FinTrack.ViewModels
@@ -34,6 +27,9 @@ namespace FinTrack.ViewModels
         private Category? _selectedCategory;
 
         [ObservableProperty]
+        private FamilyMember? _selectedFamilyMember;
+
+        [ObservableProperty]
         private bool _isExpenseSelected;
 
         [ObservableProperty]
@@ -46,13 +42,13 @@ namespace FinTrack.ViewModels
         private bool _isOutgoingTransferSelected;
 
         [ObservableProperty]
-        private DateTime _SelectedStartDate;
+        private DateTime _selectedStartDate;
 
         [ObservableProperty]
         private DateTime _selectedEndDate;
 
         [ObservableProperty]
-        private string _SelectedDetaile;
+        private string _selectedDetaile;
 
         [ObservableProperty]
         private Status _selectedStatus;
@@ -68,6 +64,9 @@ namespace FinTrack.ViewModels
 
         [ObservableProperty]
         private bool _isVisibleCategories;
+
+        [ObservableProperty]
+        private bool _isVisibleFamilyMembers;
 
         [ObservableProperty]
         private bool _isVisibleTypeOperations;
@@ -117,6 +116,8 @@ namespace FinTrack.ViewModels
         public ObservableCollection<Category> Categories { get; } = new ObservableCollection<Category>();
 
         public ObservableCollection<Account> Accounts { get; } = new ObservableCollection<Account>();
+
+        public ObservableCollection<FamilyMember> FamilyMembers { get; } = new ObservableCollection<FamilyMember>();
 
         public Array Statuses => Enum.GetValues(typeof(Status));
 
@@ -184,6 +185,7 @@ namespace FinTrack.ViewModels
         {
             SelectedAccount = Accounts.First(c => c.Id == 0);
             SelectedCategory = Categories.First(c => c.Id == 0);
+            SelectedFamilyMember = FamilyMembers.First(c => c.Id == 0);
             IsExpenseSelected = true;
             IsIncomeSelected = true;
             IsIncomingTransferSelected = true;
@@ -202,6 +204,9 @@ namespace FinTrack.ViewModels
 
             if (IsVisibleCategories)
                 sb.AppendLine($"Выбранная категория: {SelectedCategory.Name}");
+
+            if (IsVisibleFamilyMembers)
+                sb.AppendLine($"Выбранный член семьи: {SelectedFamilyMember.User.Name}");
 
             if (IsVisibleTypeOperations)
             {
@@ -246,38 +251,43 @@ namespace FinTrack.ViewModels
                 case "Структура расходов по категориям":
                     IsVisibleAccounts = true;
                     IsVisibleCategories = false;
+                    IsVisibleFamilyMembers = true;
                     IsVisibleTypeOperations = false;                   
                     IsVisibleDetails = false;
                     IsVisibleStatus = false;
                     break;
 
                 case "Структура доходов по категориям":
-                    IsVisibleAccounts = true; ;
+                    IsVisibleAccounts = true;
                     IsVisibleCategories = false;
+                    IsVisibleFamilyMembers = true;
                     IsVisibleTypeOperations = false;
                     IsVisibleDetails = false;
                     IsVisibleStatus = false;
                     break;
 
                 case "Динамика операций":
-                    IsVisibleAccounts = true; ;
+                    IsVisibleAccounts = true;
                     IsVisibleCategories = true;
+                    IsVisibleFamilyMembers = true;
                     IsVisibleTypeOperations = true;
                     IsVisibleDetails = true;
                     IsVisibleStatus = false;
                     break;
 
                 case "Прогресс бюджета":
-                    IsVisibleAccounts = true; ;
+                    IsVisibleAccounts = true;
                     IsVisibleCategories = true;
+                    IsVisibleFamilyMembers = true;
                     IsVisibleTypeOperations = false;
                     IsVisibleDetails = false;
                     IsVisibleStatus = false;
                     break;
 
                 case "Прогресс финансовых целей":
-                    IsVisibleAccounts = false; ;
+                    IsVisibleAccounts = false;
                     IsVisibleCategories = false;
+                    IsVisibleFamilyMembers = true;
                     IsVisibleTypeOperations = false;
                     IsVisibleDetails = false;
                     IsVisibleStatus = true;
@@ -288,7 +298,7 @@ namespace FinTrack.ViewModels
         private void LoadPieChart(TypeOperation type)
         {
             var data = _reportService.GetCategoryPieData(SelectedStartDate, SelectedEndDate, 
-                SelectedAccount.Id, SelectedAccount.Id, type);
+                SelectedAccount.Id, SelectedAccount.Id, SelectedFamilyMember.Id, type);
 
             PieSeries = data
                 .Select((d, i) => new PieSeries<double>
@@ -311,7 +321,7 @@ namespace FinTrack.ViewModels
         private void LoadBarChart()
         {
             var data = _reportService.GetBarChartData(SelectedStartDate, SelectedEndDate, SelectedAccount.Id, 
-                SelectedCategory.Id, SelectedDetaile);
+                SelectedCategory.Id, SelectedFamilyMember.Id, SelectedDetaile);
             var labels = data.Select( x => x.Label).ToArray();
 
             var series = new List<ISeries>();
@@ -377,7 +387,8 @@ namespace FinTrack.ViewModels
             List<string> labels = new List<string>();
             if (isLoadBudgets)
             {
-                data = _reportService.GetBudgetProgress(SelectedStartDate, SelectedEndDate, SelectedAccount.Id, SelectedCategory.Id);
+                data = _reportService.GetBudgetProgress(SelectedStartDate, SelectedEndDate, SelectedAccount.Id, SelectedCategory.Id,
+                    SelectedFamilyMember.Id);
                 labels = data.Select(x => x.Label).ToList();
 
                 BarSeries = new ISeries[]
@@ -398,7 +409,8 @@ namespace FinTrack.ViewModels
             }
             else
             {
-                data = _reportService.GetFinancialGoalsProgress(SelectedStartDate, SelectedEndDate, SelectedStatus);
+                data = _reportService.GetFinancialGoalsProgress(SelectedStartDate, SelectedEndDate, SelectedStatus,
+                    SelectedFamilyMember.Id);
                 labels = data.Select(x => x.Label).ToList();
 
                 BarSeries = new ISeries[]
@@ -457,6 +469,19 @@ namespace FinTrack.ViewModels
             }
 
             SelectedAccount = noAccount;
+
+            FamilyMembers.Clear();
+            var noUser = new User { Name = "Все члены семьи" };
+            var noFamilyMember = new FamilyMember { User = noUser };
+            FamilyMembers.Add(noFamilyMember);
+            var familyMembers = context.FamilyMembers.Include(a => a.User)
+                .Where(c => c.FamilyId == Session.CurrentFamilyId).ToList();
+            foreach (var familyMember in familyMembers)
+            {
+                FamilyMembers.Add(familyMember);
+            }
+
+            SelectedFamilyMember = noFamilyMember;
         }
     }
 }

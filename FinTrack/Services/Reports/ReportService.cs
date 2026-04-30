@@ -1,20 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using FinTrack.Data;
+using FinTrack.DTO;
+using FinTrack.Models;
+using FinTrack.Models.Enums;
+using FinTrack.Services.Core.Budgets;
+using FinTrackLibrary.Models.Enums;
+using Microsoft.EntityFrameworkCore;
 
 namespace FinTrack.Services.Reports
 {
-    using FinTrack.Data;
-    using FinTrack.DTO;
-    using FinTrack.Models;
-    using FinTrack.Models.Enums;
-    using FinTrack.Services.Core.Budgets;
-    using FinTrackLibrary.Models.Enums;
-    using Microsoft.EntityFrameworkCore;
-    using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
-
     public class ReportService
     {
         private readonly FinTrackContext _context;
@@ -27,7 +20,7 @@ namespace FinTrack.Services.Reports
         }
 
         public List<PieChartPointDTO> GetCategoryPieData(DateTime start, DateTime end, int? accountFromId, 
-            int? accountToId, TypeOperation type)
+            int? accountToId, int? familyMemberId, TypeOperation type)
         {
             var query = _context.Operations
                 .Include(o => o.Category)
@@ -60,6 +53,11 @@ namespace FinTrack.Services.Reports
                 query = query.Where(o => o.Category.Type == TypeCategory.Expense);
             }
 
+            if(familyMemberId != 0)
+            {
+                query = query.Where(o => o.FamilyMemberId == familyMemberId);
+            }
+
             var filtered = query
                 .GroupBy(o => o.Category.ParentCategoryId ?? o.Category.Id)
                 .Select(g => new PieChartPointDTO
@@ -76,7 +74,7 @@ namespace FinTrack.Services.Reports
         }
 
         public List<BarChartPointDTO> GetBarChartData(DateTime start, DateTime end, int? accountId, int? categoryId, 
-            string groupBy)
+            int? familyMemberId, string groupBy)
         {
             var query = _context.Operations
                 .Include(o => o.Category)
@@ -94,10 +92,14 @@ namespace FinTrack.Services.Reports
             if(accountId != 0)
                 query = query.Where(o => o.AccountFromId == accountId || o.AccountToId == accountId);
 
-
             if (categoryId != 0)
                 query = query.Where(o => 
                 o.CategoryId == categoryId || o.Category.ParentCategoryId == categoryId);
+
+            if (familyMemberId != 0)
+            {
+                query = query.Where(o => o.FamilyMemberId == familyMemberId);
+            }
 
             var filtered = query.AsEnumerable()
                 .GroupBy(o => groupBy switch
@@ -124,7 +126,7 @@ namespace FinTrack.Services.Reports
         }
 
         public List<ProgressBarChartPointDTO> GetBudgetProgress(DateTime start, DateTime end,
-            int? accountId, int? categoryId)
+            int? accountId, int? categoryId, int? familyMemberId)
         {
             _budgetService = new BudgetService(_context);
 
@@ -146,6 +148,9 @@ namespace FinTrack.Services.Reports
             if (categoryId != 0)
                 query = query.Where(o => o.CategoryId == categoryId);
 
+            if (familyMemberId != 0)
+                query = query.Where(o => o.FamilyMemberId == familyMemberId);
+
             var filtered = query.AsEnumerable()
                 .Select(g => new ProgressBarChartPointDTO
                 {
@@ -162,7 +167,8 @@ namespace FinTrack.Services.Reports
             return filtered;
         }
 
-        public List<ProgressBarChartPointDTO> GetFinancialGoalsProgress(DateTime start, DateTime end, Status status)
+        public List<ProgressBarChartPointDTO> GetFinancialGoalsProgress(DateTime start, DateTime end, Status status,
+            int? familyMemberId)
         {
             var query = _context.FinancialGoals
                 .Include(b => b.Account)
@@ -176,6 +182,9 @@ namespace FinTrack.Services.Reports
                 query = query.Where(o => o.DateOfStart.Date <= end.Date);
 
             query = query.Where(o => o.Status == status);
+
+            if (familyMemberId != 0)
+                query = query.Where(o => o.FamilyMemberId == familyMemberId);
 
             var filtered = query.AsEnumerable()
                 .Select(g => new ProgressBarChartPointDTO

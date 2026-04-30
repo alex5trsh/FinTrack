@@ -5,8 +5,6 @@ namespace ServerFinTrack.Models
     {
         public int Id { get; private set; }
 
-        public DateTime LastSync { get; set; }
-
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         public DateTime UpdatedAt { get; set; }

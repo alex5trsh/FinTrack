@@ -1,9 +1,11 @@
 ﻿using FinTrackLibrary.DTO.Auth;
 using FinTrackLibrary.DTO.Email;
+using FinTrackLibrary.DTO.Family;
 using FinTrackLibrary.Services;
 using Microsoft.EntityFrameworkCore;
 using ServerFinTrack.Data;
 using ServerFinTrack.Models;
+using ServerFinTrack.Services.Confirmation;
 
 namespace ServerFinTrack.Services
 {
@@ -11,38 +13,80 @@ namespace ServerFinTrack.Services
     {
         private readonly ServerFinTrackContext _context;
 
-        private readonly EmailService _emailService;
+        private readonly NotificationService _notificationService;
 
         public AuthService(ServerFinTrackContext context, EmailService emailService)
         {
-            _emailService = emailService;
             _context = context;
+            var confirmationService = new ConfirmationService(_context);
+            _notificationService = new NotificationService(confirmationService, emailService);           
         }
 
         public async Task<AuthResponse> RegisterAsync(AuthRequest request)
         {
-            var existingUser = await _context.Users.FirstOrDefaultAsync(u => u.Name == request.Name 
-                && u.Email == request.Email
+            var existingUser = await _context.Users.FirstOrDefaultAsync(u => u.Email == request.Email
                 && !u.IsDeleted);
+
+            User user;
 
             if (existingUser != null && existingUser.IsEmailConfirmed)
             {
-                return null;
+                if(existingUser.IsEmailConfirmed)
+                    return null;
+
+                user = existingUser;
             }
-
-            var passwordHash = PasswordHelper.HashPassword(request.Password);
-            var user = new User(request.Name, request.Email, passwordHash);
-
-            if (existingUser == null)
+            else
             {
+                var passwordHash = PasswordHelper.HashPassword(request.Password);
+                user = new User(request.Name, request.Email, passwordHash);
                 user.UpdatedAt = user.CreatedAt;
                 _context.Users.Add(user);
                 await _context.SaveChangesAsync();
             }
 
+            var familyMember = await _context.FamilyMembers
+                .Include(f => f.Family)
+                .FirstOrDefaultAsync(f => f.UserId == user.Id);
+
+            Family family;
+
+            if (familyMember == null)
+            {
+                
+                    family = new Family
+                    {
+                        UpdatedAt = DateTime.UtcNow
+                    };
+
+                    _context.Families.Add(family);
+                    await _context.SaveChangesAsync();
+                try
+                {
+                    familyMember = new FamilyMember
+                    {
+                        UserId = user.Id,
+                        FamilyId = family.Id,
+                        IsAdmin = true,
+                        UpdatedAt = DateTime.UtcNow
+                    };
+
+                    _context.FamilyMembers.Add(familyMember);
+                    await _context.SaveChangesAsync();
+                }
+                catch(Exception ex)
+                {
+
+                }
+            }
+            else
+            {
+                family = familyMember.Family;
+            }
+
             try
             {
-                await SendConfirmationAsync(new EmailConfirmationDTO { UserId = user.Id, Email = user.Email });
+                await _notificationService.SendEmailConfirmationAsync(user.Id, user.Email);
             }
             catch
             {
@@ -51,142 +95,32 @@ namespace ServerFinTrack.Services
 
             return new AuthResponse
             {
-                Id = user.Id,           
+                Id = user.Id,  
+                Name = user.Name,
                 CreatedAt = user.CreatedAt,
                 UpdatedAt = user.UpdatedAt,
-                IsEmailConfirmed = user.IsEmailConfirmed
-            };
-        }
-
-        public async Task<AuthResponse> ChangeEmailAsync(EmailConfirmationDTO dto)
-        {
-            var user = await _context.Users
-                .FirstOrDefaultAsync(x => x.Id == dto.UserId 
-                && !x.IsDeleted);
-
-            if (user == null)
-                return null;
-
-            user.Email = dto.Email;
-            user.UpdatedAt = DateTime.UtcNow;
-            user.IsEmailConfirmed = false;
-            await _context.SaveChangesAsync();
-
-            try
-            {
-                await SendConfirmationAsync(new EmailConfirmationDTO { UserId = user.Id, Email = user.Email });
-            }
-            catch
-            {
-
-            }
-
-            return new AuthResponse
-            {
-                Id = user.Id,
-                CreatedAt = user.CreatedAt,
-                UpdatedAt = user.UpdatedAt,
-                IsEmailConfirmed = user.IsEmailConfirmed
-            };
-        }
-
-        public async Task<bool> SendConfirmationAsync(EmailConfirmationDTO dto)
-        {
-            var user = await _context.Users
-                .FirstOrDefaultAsync(x => x.Id == dto.UserId 
-                && x.Email == dto.Email 
-                && !x.IsDeleted);
-
-            if (user == null)
-                return false;
-
-            var oldTokens = _context.EmailConfirmations
-                .Where(x => x.UserId == user.Id && !x.IsUsed);
-
-            _context.EmailConfirmations.RemoveRange(oldTokens);
-
-            var token = TokenHelper.GenerateToken();
-            var tokenHash = TokenHelper.HashToken(token);
-
-            var confirmation = new EmailConfirmation
-            {
-                UserId = user.Id,
-                TokenHash = tokenHash,
-                ExpiresAt = DateTime.UtcNow.AddMinutes(30),
-                IsUsed = false
-            };
-
-            _context.EmailConfirmations.Add(confirmation);
-            await _context.SaveChangesAsync();
-
-            var link = $"https://your-api.com/api/auth/confirm-email?token={Uri.EscapeDataString(token)}";
-
-            try
-            {
-                await _emailService.SendAsync(
-                user.Email,
-                "Подтверждение почты",
-                $"Чтобы завершить регистрацию, подтвердите почту по ссылке:\n{link}\n" +
-                $"Если это были не вы — просто проигнорируйте письмо."
-                );
-            }
-            catch
-            {
-                return false;
-            }
-
-            return true;
-        }
-
-
-        public async Task<bool> ConfirmEmailAsync(string token)
-        {
-            var tokenHash = TokenHelper.HashToken(token);
-
-            var confirmation = await _context.EmailConfirmations
-                .FirstOrDefaultAsync(x => x.TokenHash == tokenHash);
-
-            if (confirmation == null || confirmation.IsUsed || confirmation.ExpiresAt < DateTime.UtcNow)
-                    return false;
-
-            var user = await _context.Users.FindAsync(confirmation.UserId);
-
-            if(user == null) 
-                return false;
-
-            user.IsEmailConfirmed = true;
-            user.UpdatedAt = DateTime.UtcNow;
-            confirmation.IsUsed = true;
-
-            await _context.SaveChangesAsync();
-
-            return true;
-        }
-
-        public async Task<AuthResponse> CheckConfirmationAsync(int userId)
-        {
-            var user = await _context.Users.FindAsync(userId);
-
-            if (user == null)
-                return null;
-
-            return new AuthResponse
-            {
-                Id = user.Id,
                 IsEmailConfirmed = user.IsEmailConfirmed,
-                UpdatedAt = user.UpdatedAt
+                Family = new FamilyDTO { 
+                    ServerId = family.Id, 
+                    CreatedAt = family.CreatedAt
+                },
+                FamilyMember = new FamilyMemberDTO
+                {
+                    ServerId = familyMember.Id,
+                    ServerUserId = familyMember.UserId,
+                    ServerFamilyId = familyMember.FamilyId,
+                    IsAdmin = familyMember.IsAdmin,
+                    CreatedAt = familyMember.CreatedAt,
+                    UpdatedAt = familyMember.UpdatedAt
+                }
             };
         }
 
-        public async Task<bool> CheckEmailAsync(string email)
-        {
-            return await _context.Users.AnyAsync(u => u.Email == email && !u.IsDeleted);
-        }
+        
 
         public async Task<AuthResponse> LoginAsync(AuthRequest request)
         {
-            var user = await _context.Users.FirstOrDefaultAsync(u => u.Name == request.Name 
-                && u.Email == request.Email
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == request.Email
                 && !u.IsDeleted);
 
             if (user == null)
@@ -199,12 +133,43 @@ namespace ServerFinTrack.Services
                 return null;
             }
 
+            var familyMember = await _context.FamilyMembers.FirstOrDefaultAsync(u => u.UserId == user.Id
+                && !u.IsDeleted);
+
+            if (familyMember == null)
+            {
+                return null;
+            }
+
+            var family = await _context.Families.FirstOrDefaultAsync(u => u.Id == familyMember.FamilyId
+                && !u.IsDeleted);
+
+            if (family == null)
+            {
+                return null;
+            }
+
             return new AuthResponse 
             { 
                 Id = user.Id, 
+                Name = user.Name,
                 CreatedAt = user.CreatedAt,
                 UpdatedAt = user.UpdatedAt,
-                IsEmailConfirmed = user.IsEmailConfirmed
+                IsEmailConfirmed = user.IsEmailConfirmed,
+                Family = new FamilyDTO
+                {
+                    ServerId = family.Id,
+                    CreatedAt = family.CreatedAt
+                },
+                FamilyMember = new FamilyMemberDTO
+                {
+                    ServerId = familyMember.Id,
+                    ServerUserId = familyMember.UserId,
+                    ServerFamilyId = familyMember.FamilyId,
+                    IsAdmin = familyMember.IsAdmin,
+                    CreatedAt = familyMember.CreatedAt,
+                    UpdatedAt = familyMember.UpdatedAt
+                }
             };
         }
     }

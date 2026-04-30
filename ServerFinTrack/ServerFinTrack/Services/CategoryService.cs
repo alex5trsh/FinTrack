@@ -25,11 +25,13 @@ namespace ServerFinTrack.Services
                     ServerFamilyId = a.FamilyId,
                     Name = a.Name,
                     ServerParentCategoryId = a.ParentCategoryId,
-                    Type = a.Type
+                    Type = a.Type,
+                    UpdatedAt = a.UpdatedAt,
+                    CreatedAt = a.CreatedAt
                 })
                 .ToListAsync();
         }
-
+        
         public async Task<CategoryPullDTO> GetAsync(int familyId, DateTime lastSync)
         {
             var categories = new CategoryPullDTO();
@@ -54,7 +56,7 @@ namespace ServerFinTrack.Services
 
             return categories;
         }
-
+        
         public async Task<CategoryDTO> CreateAsync(CategoryDTO dto)
         {
             if (!await IsCategoryUniqueAsync(dto.ServerFamilyId, dto.ServerParentCategoryId, dto.Name, dto.Type))
@@ -62,7 +64,8 @@ namespace ServerFinTrack.Services
                 return null;
             }
 
-            var category = new Category(dto.ServerFamilyId, dto.ServerParentCategoryId, dto.Name, dto.Type);
+            var category = new Category(dto.ServerFamilyId, dto.ServerParentCategoryId, dto.Name, dto.Type,
+                dto.CreatedAt, DateTime.UtcNow);
             _context.Categories.Add(category);
             await _context.SaveChangesAsync();
 
@@ -71,29 +74,39 @@ namespace ServerFinTrack.Services
                 ServerId = category.Id,
                 Name = category.Name,
                 ServerParentCategoryId = category.ParentCategoryId,
-                Type = category.Type
+                Type = category.Type,
+                CreatedAt = category.CreatedAt,
+                UpdatedAt = category.UpdatedAt
             };
         }
 
-        public async Task<bool> UpdateAsync(int id, CategoryDTO dto)
+        public async Task<DateTime?> UpdateAsync(CategoryDTO dto)
         {
-            var category = await _context.Categories.FindAsync(id);
+            if (dto.ServerId == null)
+            {
+                return null;
+            }
+
+            var category = await _context.Categories.FirstOrDefaultAsync(x => x.Id == dto.ServerId.Value
+                && !x.IsDeleted);
 
             if (category == null)
-                return false;
+                return null;
 
             category.Name = dto.Name;
             category.Type = dto.Type;
             category.ParentCategoryId = dto.ServerParentCategoryId;
+            category.UpdatedAt = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();
 
-            return true;
+            return category.UpdatedAt;
         }
-
+       
         public async Task<bool> DeleteAsync(int id)
         {
-            var category = await _context.Categories.FindAsync(id);
+            var category = await _context.Categories.FirstOrDefaultAsync(a => a.Id == id
+            && !a.IsDeleted);
 
             if (category == null)
                 return false;
@@ -108,7 +121,8 @@ namespace ServerFinTrack.Services
             if (hasOperations)
                 return false;
 
-            _context.Categories.Remove(category);
+            category.IsDeleted = true;
+            category.UpdatedAt = DateTime.UtcNow;
             await _context.SaveChangesAsync();
 
             return true;

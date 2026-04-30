@@ -23,18 +23,19 @@ namespace ServerFinTrack.Services
                 {
                     ServerId = a.Id,
                     ServerFamilyMemberId = a.FamilyMemberId,
-                    ServerFamilyId = a.FamilyMember.FamilyId,
                     ServerAccountId = a.AccountId,
                     Name = a.Name,
                     DateOfStart = a.DateOfStart,
                     DateOfEnd = a.DateOfEnd,
                     Sum = a.Sum,
                     Status = a.Status,
-                    Description = a.Description
+                    Description = a.Description,
+                    UpdatedAt = a.UpdatedAt,
+                    CreatedAt = a.CreatedAt
                 })
                 .ToListAsync();
         }
-
+    
         public async Task<FinancialGoalPullDTO> GetAsync(int familyId, DateTime lastSync)
         {
             var financialGoals = new FinancialGoalPullDTO();
@@ -44,7 +45,6 @@ namespace ServerFinTrack.Services
                 {
                     ServerId = a.Id,
                     ServerFamilyMemberId = a.FamilyMemberId,
-                    ServerFamilyId = a.FamilyMember.FamilyId,
                     ServerAccountId = a.AccountId,
                     Name = a.Name,
                     DateOfStart = a.DateOfStart,
@@ -64,7 +64,7 @@ namespace ServerFinTrack.Services
 
             return financialGoals;
         }
-
+        
         public async Task<FinancialGoalDTO> CreateAsync(FinancialGoalDTO dto)
         {
             if (!await IsFinancialGoalUniqueAsync(dto.ServerFamilyMemberId, dto.ServerAccountId, dto.Name, dto.DateOfStart,
@@ -74,7 +74,7 @@ namespace ServerFinTrack.Services
             }
 
             var financialGoal = new FinancialGoal(dto.ServerFamilyMemberId, dto.ServerAccountId, dto.Name,
-                dto.DateOfStart, dto.DateOfEnd, dto.Sum, dto.Status, dto.Description);
+                dto.DateOfStart, dto.DateOfEnd, dto.Sum, dto.Status, dto.Description, dto.CreatedAt, DateTime.UtcNow);
             _context.FinancialGoals.Add(financialGoal);
             await _context.SaveChangesAsync();
 
@@ -82,23 +82,30 @@ namespace ServerFinTrack.Services
             {
                 ServerId = financialGoal.Id,
                 ServerFamilyMemberId = financialGoal.FamilyMemberId,
-                ServerFamilyId = financialGoal.FamilyMember.FamilyId,
                 ServerAccountId = financialGoal.AccountId,
                 Name = financialGoal.Name,
                 DateOfStart = financialGoal.DateOfStart,
                 DateOfEnd = financialGoal.DateOfEnd,
                 Sum = financialGoal.Sum,
                 Status = financialGoal.Status,
-                Description = financialGoal.Description
+                Description = financialGoal.Description,
+                CreatedAt = financialGoal.CreatedAt,
+                UpdatedAt = financialGoal.UpdatedAt,
             };
         }
-
-        public async Task<bool> UpdateAsync(int id, FinancialGoalDTO dto)
+        
+        public async Task<DateTime?> UpdateAsync(FinancialGoalDTO dto)
         {
-            var financialGoal = await _context.FinancialGoals.FindAsync(id);
+            if (dto.ServerId == null)
+            {
+                return null;
+            }
+
+            var financialGoal = await _context.FinancialGoals.FirstOrDefaultAsync(x => x.Id == dto.ServerId.Value
+                && !x.IsDeleted);
 
             if (financialGoal == null)
-                return false;
+                return null;
 
             financialGoal.AccountId = dto.ServerAccountId;
             financialGoal.Name = dto.Name;
@@ -107,20 +114,23 @@ namespace ServerFinTrack.Services
             financialGoal.Sum = dto.Sum;
             financialGoal.Status = dto.Status;
             financialGoal.Description = dto.Description;
+            financialGoal.UpdatedAt = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();
 
-            return true;
+            return financialGoal.UpdatedAt;
         }
-
+        
         public async Task<bool> DeleteAsync(int id)
         {
-            var financialGoal = await _context.FinancialGoals.FindAsync(id);
+            var financialGoal = await _context.FinancialGoals.FirstOrDefaultAsync(a => a.Id == id
+            && !a.IsDeleted);
 
             if (financialGoal == null)
                 return false;
 
-            _context.FinancialGoals.Remove(financialGoal);
+            financialGoal.IsDeleted = true;
+            financialGoal.UpdatedAt = DateTime.UtcNow;
             await _context.SaveChangesAsync();
 
             return true;

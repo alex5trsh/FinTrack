@@ -26,18 +26,19 @@ namespace ServerFinTrack.Services
                 {
                     ServerId = a.Id,
                     ServerFamilyMemberId = a.FamilyMemberId,
-                    ServerFamilyId = a.FamilyMember.FamilyId,
                     Date = a.Date,
                     Type = a.Type,
                     ServerCategoryId = a.CategoryId,
                     Sum = a.Sum,
                     ServerAccountFromId = a.AccountFromId,
                     ServerAccountToId = a.AccountToId,
-                    Description = a.Description
+                    Description = a.Description,
+                    UpdatedAt = a.UpdatedAt,
+                    CreatedAt = a.CreatedAt
                 })
                 .ToListAsync();
         }
-
+      
         public async Task<OperationPullDTO> GetAsync(int familyId, DateTime lastSync)
         {
             var operations = new OperationPullDTO();
@@ -47,7 +48,6 @@ namespace ServerFinTrack.Services
                 {
                     ServerId = a.Id,
                     ServerFamilyMemberId = a.FamilyMemberId,
-                    ServerFamilyId = a.FamilyMember.FamilyId,
                     Date = a.Date,
                     Type = a.Type,
                     ServerCategoryId = a.CategoryId,
@@ -67,7 +67,7 @@ namespace ServerFinTrack.Services
 
             return operations;
         }
-
+        
         public async Task<OperationDTO> CreateAsync(OperationDTO dto)
         {
             if (!await IsOperationUniqueAsync(dto.ServerFamilyMemberId, dto.Date, dto.Type, dto.ServerCategoryId, dto.Sum,
@@ -76,16 +76,9 @@ namespace ServerFinTrack.Services
                 return null;
             }
 
-            var operation = new Operation {
-                FamilyMemberId = dto.ServerFamilyMemberId,
-                Date = dto.Date, 
-                Type = dto.Type, 
-                CategoryId = dto.ServerCategoryId, 
-                Sum = dto.Sum,
-                AccountFromId = dto.ServerAccountFromId, 
-                AccountToId = dto.ServerAccountToId, 
-                Description = dto.Description 
-            };
+            var operation = new Operation(dto.ServerFamilyMemberId,dto.Date, dto.Type, 
+                dto.ServerCategoryId, dto.Sum,dto.ServerAccountFromId, dto.ServerAccountToId, 
+                dto.Description,dto.CreatedAt, DateTime.UtcNow);
 
             var success = await _transactionService.AddOperationAsync(operation);
             if(!success)
@@ -97,23 +90,30 @@ namespace ServerFinTrack.Services
             {
                 ServerId = operation.Id,
                 ServerFamilyMemberId = operation.FamilyMemberId,
-                ServerFamilyId = operation.FamilyMember.FamilyId,
                 Date = operation.Date,
                 Type = operation.Type,
                 ServerCategoryId = operation.CategoryId,
                 Sum = operation.Sum,
                 ServerAccountFromId = operation.AccountFromId,
                 ServerAccountToId = operation.AccountToId,
-                Description = operation.Description
+                Description = operation.Description,
+                CreatedAt = operation.CreatedAt,
+                UpdatedAt = operation.UpdatedAt,
             };
         }
 
-        public async Task<bool> UpdateAsync(int id, OperationDTO dto)
+        public async Task<DateTime?> UpdateAsync(OperationDTO dto)
         {
-            var operation = await _context.Operations.FindAsync(id);
+            if (dto.ServerId == null)
+            {
+                return null;
+            }
+
+            var operation = await _context.Operations.FirstOrDefaultAsync(x => x.Id == dto.ServerId.Value
+                && !x.IsDeleted);
 
             if (operation == null)
-                return false;
+                return null;
 
             var updatedOperation = new Operation
             {
@@ -124,17 +124,20 @@ namespace ServerFinTrack.Services
                 Sum = dto.Sum,
                 AccountFromId = dto.ServerAccountFromId,
                 AccountToId = dto.ServerAccountToId,
-                Description = dto.Description
+                Description = dto.Description, 
+                CreatedAt = dto.CreatedAt,
+                UpdatedAt = DateTime.UtcNow
             };
 
-            var success = await _transactionService.UpdateOperationAsync(operation, updatedOperation);
+            var updatedAt = await _transactionService.UpdateOperationAsync(operation, updatedOperation);
 
-            return success;
+            return updatedAt;
         }
 
         public async Task<bool> DeleteAsync(int id)
         {
-            var operation = await _context.Operations.FindAsync(id);
+            var operation = await _context.Operations.FirstOrDefaultAsync(a => a.Id == id
+            && !a.IsDeleted);
 
             if (operation == null)
                 return false;

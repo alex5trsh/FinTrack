@@ -22,12 +22,13 @@ namespace ServerFinTrack.Services
                 {
                     ServerId = a.Id,
                     ServerFamilyMemberId = a.FamilyMemberId,
-                    ServerFamilyId = a.FamilyMember.FamilyId,
                     ServerCategoryId = a.CategoryId,    
                     ServerAccountId = a.AccountId,
                     StartOfPeriod = a.StartOfPeriod,
                     EndOfPeriod = a.EndOfPeriod,
-                    LimitAmount = a.LimitAmount
+                    LimitAmount = a.LimitAmount,
+                    UpdatedAt = a.UpdatedAt,
+                    CreatedAt = a.CreatedAt
                 })
                 .ToListAsync();
         }
@@ -41,7 +42,6 @@ namespace ServerFinTrack.Services
                 {
                     ServerId = a.Id,
                     ServerFamilyMemberId = a.FamilyMemberId,
-                    ServerFamilyId = a.FamilyMember.FamilyId,
                     ServerCategoryId = a.CategoryId,
                     ServerAccountId = a.AccountId,
                     StartOfPeriod = a.StartOfPeriod,
@@ -69,7 +69,7 @@ namespace ServerFinTrack.Services
             }
 
             var budget = new Budget(dto.ServerFamilyMemberId, dto.ServerCategoryId, dto.ServerAccountId, dto.StartOfPeriod,
-                dto.EndOfPeriod, dto.LimitAmount);
+                dto.EndOfPeriod, dto.LimitAmount,dto.CreatedAt, DateTime.UtcNow);
             _context.Budgets.Add(budget);
             await _context.SaveChangesAsync();
 
@@ -77,41 +77,51 @@ namespace ServerFinTrack.Services
             {
                 ServerId = budget.Id,
                 ServerFamilyMemberId = budget.FamilyMemberId,
-                ServerFamilyId = budget.FamilyMember.FamilyId,
                 ServerCategoryId = budget.CategoryId,
                 ServerAccountId = budget.AccountId,
                 StartOfPeriod = budget.StartOfPeriod,
                 EndOfPeriod = budget.EndOfPeriod,
-                LimitAmount = budget.LimitAmount
+                LimitAmount = budget.LimitAmount,
+                CreatedAt = budget.CreatedAt,
+                UpdatedAt = budget.UpdatedAt,
             };
         }
 
-        public async Task<bool> UpdateAsync(int id, BudgetDTO dto)
+        public async Task<DateTime?> UpdateAsync(BudgetDTO dto)
         {
-            var budget = await _context.Budgets.FindAsync(id);
+            if (dto.ServerId == null)
+            {
+                return null;
+            }
+
+            var budget = await _context.Budgets.FirstOrDefaultAsync(x => x.Id == dto.ServerId.Value
+                && !x.IsDeleted);
 
             if (budget == null)
-                return false;
+                return null;
 
             budget.CategoryId = dto.ServerCategoryId;
             budget.AccountId = dto.ServerAccountId;
             budget.StartOfPeriod = dto.StartOfPeriod;
             budget.EndOfPeriod = dto.EndOfPeriod;
             budget.LimitAmount = dto.LimitAmount;
+            budget.UpdatedAt = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();
 
-            return true;
+            return budget.UpdatedAt;
         }
 
         public async Task<bool> DeleteAsync(int id)
         {
-            var budget = await _context.Budgets.FindAsync(id);
+            var budget = await _context.Budgets.FirstOrDefaultAsync(a => a.Id == id
+            && !a.IsDeleted);
 
             if (budget == null)
                 return false;
 
-            _context.Budgets.Remove(budget);
+            budget.DeleteBudget();
+
             await _context.SaveChangesAsync();
 
             return true;

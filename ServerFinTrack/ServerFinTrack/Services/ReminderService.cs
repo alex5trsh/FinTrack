@@ -23,14 +23,15 @@ namespace ServerFinTrack.Services
                 {
                     ServerId = a.Id,
                     ServerFamilyMemberId = a.FamilyMemberId,
-                    ServerFamilyId = a.FamilyMember.FamilyId,
                     ServerAccountId = a.AccountId,
                     ServerCategoryId = a.CategoryId,
                     Type = a.Type,
                     Text = a.Text,
                     Date = a.Date,
                     Time = a.Time,
-                    IsComplete = a.IsComplete
+                    IsComplete = a.IsComplete,
+                    UpdatedAt = a.UpdatedAt,
+                    CreatedAt = a.CreatedAt
                 })
                 .ToListAsync();
         }
@@ -44,7 +45,7 @@ namespace ServerFinTrack.Services
                 {
                     ServerId = a.Id,
                     ServerFamilyMemberId = a.FamilyMemberId,
-                    ServerFamilyId = a.FamilyMember.FamilyId,
+
                     ServerAccountId = a.AccountId,
                     ServerCategoryId = a.CategoryId,
                     Type = a.Type,
@@ -74,7 +75,7 @@ namespace ServerFinTrack.Services
             }
 
             var reminder = new Reminder(dto.ServerFamilyMemberId, dto.ServerAccountId, dto.ServerCategoryId,
-                dto.Type, dto.Text, dto.Date, dto.Time, dto.IsComplete);
+                dto.Type, dto.Text, dto.Date, dto.Time, dto.IsComplete, dto.CreatedAt, DateTime.UtcNow);
             _context.Reminders.Add(reminder);
             await _context.SaveChangesAsync();
 
@@ -82,7 +83,6 @@ namespace ServerFinTrack.Services
             {
                 ServerId = reminder.Id,
                 ServerFamilyMemberId = reminder.FamilyMemberId,
-                ServerFamilyId = reminder.FamilyMember.FamilyId,
                 ServerAccountId = reminder.AccountId,
                 ServerCategoryId = reminder.CategoryId,
                 Type = reminder.Type,
@@ -90,16 +90,23 @@ namespace ServerFinTrack.Services
                 Date = reminder.Date,
                 Time = reminder.Time,
                 IsComplete = reminder.IsComplete,
-                
+                CreatedAt = reminder.CreatedAt,
+                UpdatedAt = reminder.UpdatedAt
             };
         }
 
-        public async Task<bool> UpdateAsync(int id, ReminderDTO dto)
+        public async Task<DateTime?> UpdateAsync(ReminderDTO dto)
         {
-            var reminder = await _context.Reminders.FindAsync(id);
+            if (dto.ServerId == null)
+            {
+                return null;
+            }
+
+            var reminder = await _context.Reminders.FirstOrDefaultAsync(x => x.Id == dto.ServerId.Value
+                && !x.IsDeleted);
 
             if (reminder == null)
-                return false;
+                return null;
 
             reminder.AccountId = dto.ServerAccountId;
             reminder.CategoryId = dto.ServerCategoryId;
@@ -108,20 +115,23 @@ namespace ServerFinTrack.Services
             reminder.Date = dto.Date;
             reminder.Time = dto.Time;
             reminder.IsComplete = dto.IsComplete;
+            reminder.UpdatedAt = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();
 
-            return true;
+            return reminder.UpdatedAt;
         }
-
+     
         public async Task<bool> DeleteAsync(int id)
         {
-            var reminder = await _context.Reminders.FindAsync(id);
+            var reminder = await _context.Reminders.FirstOrDefaultAsync(a => a.Id == id
+            && !a.IsDeleted);
 
             if (reminder == null)
                 return false;
 
-            _context.Reminders.Remove(reminder);
+            reminder.IsDeleted = true;
+            reminder.UpdatedAt = DateTime.UtcNow;
             await _context.SaveChangesAsync();
 
             return true;

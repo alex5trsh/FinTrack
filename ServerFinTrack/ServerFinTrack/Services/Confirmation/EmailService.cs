@@ -2,7 +2,7 @@
 using MimeKit;
 using ServerFinTrack.Models;
 
-namespace ServerFinTrack.Services
+namespace ServerFinTrack.Services.Confirmation
 {
     public class EmailService
     {

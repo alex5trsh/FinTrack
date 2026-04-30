@@ -21,6 +21,8 @@ namespace FinTrack.Models
 
         public static bool CurrentIsAdmin { get; set; }
 
+        public static bool IsEmailConfirmed { get; set; }
+
         public static void Loogout()
         {
             CurrentUserId = -1;
@@ -32,6 +34,7 @@ namespace FinTrack.Models
             CurrentUserCreatedAt = default;
             LastSync = default;
             CurrentIsAdmin = false;
+            IsEmailConfirmed = false;
         }
 
         public static void CreateSession(User user, Family family, FamilyMember familyMember)
@@ -39,6 +42,7 @@ namespace FinTrack.Models
             CurrentUserId = user.Id;
             CurrentServerUserId = user.ServerId;
             CurrentUserCreatedAt = user.CreatedAt;
+            IsEmailConfirmed = user.IsEmailConfirmed;
 
             CurrentFamilyId = family.Id;
             CurrentServerFamilyId = family.ServerId;

@@ -26,7 +26,7 @@ namespace ServerFinTrack.Services
             return true;
         }
 
-        public async Task<bool> UpdateOperationAsync(Operation oldOperation, Operation newOperation)
+        public async Task<DateTime?> UpdateOperationAsync(Operation oldOperation, Operation newOperation)
         {
             AssignAccounts(oldOperation);
             // ВЕРНУТЬ баланс по старой операции
@@ -36,12 +36,12 @@ namespace ServerFinTrack.Services
             oldOperation.CopyOperation(newOperation);
             if (!UpdateAccountBalance(oldOperation, undo: false))
             {
-                return false;
+                return null;
             }
-
+            oldOperation.UpdatedAt = DateTime.UtcNow;
             _context.Operations.Update(oldOperation);
             await _context.SaveChangesAsync();
-            return true;
+            return oldOperation.UpdatedAt;
         }
 
         public async Task<bool> DeleteOperationAsync(Operation operation)
@@ -52,8 +52,8 @@ namespace ServerFinTrack.Services
             {
                 return false;
             }
-
-            _context.Operations.Remove(operation);
+            operation.IsDeleted = true;
+            operation.UpdatedAt = DateTime.UtcNow;
             await _context.SaveChangesAsync();
             return true;
         }

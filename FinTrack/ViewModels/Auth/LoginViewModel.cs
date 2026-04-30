@@ -19,8 +19,6 @@ namespace FinTrack.ViewModels
     {
         private readonly FinTrackContext _context;
 
-        private readonly User _user;
-
         private readonly Dictionary<string, List<string>> _errors = new();
 
         private readonly AuthService _authService;
@@ -28,9 +26,6 @@ namespace FinTrack.ViewModels
         private readonly SyncService _syncService;
 
         private readonly InitialPullService _initialSyncService;
-
-        [ObservableProperty]
-        private string _name;
 
         [ObservableProperty]
         private string _email;
@@ -46,11 +41,6 @@ namespace FinTrack.ViewModels
         private void OnErrorsChanged(string propertyName)
         {
             ErrorsChanged?.Invoke(this, new DataErrorsChangedEventArgs(propertyName));
-        }
-
-        partial void OnNameChanged(string value)
-        {
-            ValidateName();
         }
 
         partial void OnEmailChanged(string value)
@@ -78,8 +68,7 @@ namespace FinTrack.ViewModels
         public LoginViewModel()
         {
             _context = new FinTrackContext();
-            _user = new User();
-            _authService = new AuthService (_context);
+            _authService = new AuthService ();
             _syncService = new SyncService(_context);
             _initialSyncService = new InitialPullService(_context);
         }
@@ -87,23 +76,18 @@ namespace FinTrack.ViewModels
         [RelayCommand]
         private async Task Login()
         {
-            //ValidateName();
-            //ValidateSurname();
-            //ValidatePassword();
+            ValidateEmail();
+            ValidatePassword();
 
-            //if (HasErrors)
-            //{
-            //    MessageBox.Show("Проверьте ошибки перед сохранением.");
-            //    return;
-            //}
-
-            _user.Name = "Александра";
-            _user.PasswordHash = "12345678";
-            Password = "12345678";
+            if (HasErrors)
+            {
+                MessageBox.Show("Проверьте ошибки перед сохранением.");
+                return;
+            }
 
             if (await NetworkHelper.IsInternetAvailable())
             {
-                var result =await _authService.LoginAsync(_user, Password);
+                var result =await _authService.LoginAsync(Email, Password);
                 if(result == null)
                 {
                     MessageBox.Show("Произошла ошибка. Попробуйте позже.");
@@ -111,6 +95,8 @@ namespace FinTrack.ViewModels
                 }
 
                 var localUser = _context.Users.FirstOrDefault(u => u.ServerId == result.Id);
+                Models.Family family;
+                FamilyMember familyMember;
                 if (localUser == null)
                 {
                     _isFirstLogin = true;
@@ -118,20 +104,34 @@ namespace FinTrack.ViewModels
                     localUser = new User
                     {
                         ServerId = result.Id,
-                        Name = _user.Name,
-                        Email = _user.Email,
-                        PasswordHash = _user.PasswordHash,
-                        DateOfRegistration = DateTime.UtcNow,
-                        //UpdatedAt = result.UpdatedAt,
-                        // CreatedAt = result.CreatedAt
+                        Name = result.Name,
+                        Email = Email,
+                        PasswordHash = PasswordHelper.HashPassword(Password),
+                        UpdatedAt = result.UpdatedAt,
+                        CreatedAt = result.CreatedAt
 
                     };
                     _context.Users.Add(localUser);
+                    await _context.SaveChangesAsync();
+
+                    family = new Models.Family(result.Family.ServerId, result.Family.CreatedAt);
+                    _context.Families.Add(family);
+                    await _context.SaveChangesAsync();
+
+                    familyMember = new FamilyMember(result.FamilyMember.ServerId, localUser.Id,
+                        result.FamilyMember.ServerUserId, family.Id, result.FamilyMember.ServerFamilyId,
+                        result.FamilyMember.IsAdmin, result.FamilyMember.CreatedAt,
+                        result.FamilyMember.UpdatedAt);
+                    _context.FamilyMembers.Add(familyMember);
+                    await _context.SaveChangesAsync();
+                }
+                else
+                {
+                    familyMember = _context.FamilyMembers.FirstOrDefault(u => u.UserId == localUser.Id);
+                    family = _context.Families.FirstOrDefault(u => u.Id == familyMember.FamilyId);
                 }
 
-                await _context.SaveChangesAsync();
-                
-                CreateSession(localUser);
+                Session.CreateSession(localUser, family, familyMember);
                 if(_isFirstLogin)
                 {
                     await _initialSyncService.PullAllAsync();
@@ -145,11 +145,13 @@ namespace FinTrack.ViewModels
             }
             else
             {
-                var user = _context.Users.FirstOrDefault(u => u.Name == Name && u.Email == Email);
+                var user = _context.Users.FirstOrDefault(u => u.Email == Email);                
 
                 if (user != null && PasswordHelper.VerifyPassword(Password, user.PasswordHash))
                 {
-                    CreateSession(user);
+                    var familyMember = _context.FamilyMembers.FirstOrDefault(u => u.UserId == user.Id);
+                    var family = _context.Families.FirstOrDefault(u => u.Id == familyMember.FamilyId);
+                    Session.CreateSession(user, family, familyMember);
                     OpenMainWindow();
                 }
                 else
@@ -165,14 +167,6 @@ namespace FinTrack.ViewModels
             Application.Current.MainWindow = mainWindow;
             mainWindow.Show();
             Application.Current.Windows.OfType<LoginWindow>().First().Close();
-        }
-
-        private void CreateSession(User user)
-        {
-            Session.CurrentUserId = user.Id;
-            Session.CurrentServerUserId = user.ServerId;
-            Session.CurrentUserDateOfRegistration = user.DateOfRegistration;
-            Session.LastSync = user.LastSync;
         }
 
         [RelayCommand]
@@ -193,24 +187,8 @@ namespace FinTrack.ViewModels
 
             //if (recoverPasswordWindow.ShowDialog() == true)
             //{
-            MessageBox.Show("Пароль восстановлен, теперь можно войти.");
+            //MessageBox.Show("Пароль восстановлен, теперь можно войти.");
             //}
-        }
-
-        private void ValidateName()
-        {
-            ClearErrors(nameof(Name));
-            if (string.IsNullOrWhiteSpace(Name))
-            {
-                AddError(nameof(Name), "Имя не должно быть пустым.");
-                return;
-            }
-            else if (!ValueValidator.CheckStringInRange(Name, 1, 50))
-            {
-                AddError(nameof(Name), "Длина имени должна быть от 1 до 50 символов.");
-                return;
-            }
-            _user.Name = Name;
         }
 
         private void ValidateEmail()
@@ -235,7 +213,6 @@ namespace FinTrack.ViewModels
                 AddError(nameof(Email), "Некорректный формат почты.");
                 return;
             }
-            _user.Email = Email;
         }
 
         private void ValidatePassword()
@@ -254,8 +231,6 @@ namespace FinTrack.ViewModels
                 PasswordError = "Длина пароля должна быть от 8 до 50 символов.";
                 return;
             }
-            _user.PasswordHash = PasswordHelper.HashPassword(Password);
-            //_user.PasswordHash = Password;
         }
 
         private void AddError(string propertyName, string error)

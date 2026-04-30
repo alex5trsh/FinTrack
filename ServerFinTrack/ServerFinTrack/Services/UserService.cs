@@ -136,7 +136,7 @@ namespace ServerFinTrack.Services
 
             return true;
         }
-     ]
+     
         public async Task<bool> DeleteAsync(int id)
         {
             var user = await _context.Users.FirstOrDefaultAsync(x => x.Id == id);

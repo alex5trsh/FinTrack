@@ -3,14 +3,8 @@ using FinTrack.Models;
 using FinTrack.Models.Enums;
 using FinTrackLibrary.DTO.Budget;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Identity.Client;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Json;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace FinTrack.Services.Sync.Pull
 {
@@ -25,10 +19,10 @@ namespace FinTrack.Services.Sync.Pull
             _context = context;
             _client = App.HttpClient;
         }
-
+        
         public async Task<BudgetPullDTO> GetBudgetsAsync()
         {
-            var response = await _client.GetAsync($"api/budget/{Session.CurrentServerUserId}" +
+            var response = await _client.GetAsync($"api/budget/{Session.CurrentServerFamilyId}" +
                 $"?lastSync={Session.LastSync:o}");
 
             if (!response.IsSuccessStatusCode)
@@ -36,7 +30,7 @@ namespace FinTrack.Services.Sync.Pull
 
             return await response.Content.ReadFromJsonAsync<BudgetPullDTO>();
         }
-
+        
         public async Task PullDeletedBudgetsAsync(List<int> budgetIds)
         {
             if (budgetIds.Count == 0)
@@ -46,7 +40,7 @@ namespace FinTrack.Services.Sync.Pull
             {
                 var local = await _context.Budgets
                     .FirstOrDefaultAsync(a => a.ServerId == id
-                    && a.UserId == Session.CurrentUserId);
+                    && a.FamilyMember.FamilyId == Session.CurrentFamilyId);
 
                 if (local != null)
                 {
@@ -57,8 +51,9 @@ namespace FinTrack.Services.Sync.Pull
             await _context.SaveChangesAsync();
 
         }
-
-        public async Task PullCreatedBudgetsAsync(Dictionary<int, int> categoryMap, Dictionary<int, int> accountMap,
+        
+        public async Task PullCreatedBudgetsAsync(Dictionary<int, int> familyMemberMap, 
+            Dictionary<int, int> categoryMap, Dictionary<int, int> accountMap,
             List<BudgetDTO> budgets)
         {
             if (budgets.Count == 0)
@@ -78,9 +73,8 @@ namespace FinTrack.Services.Sync.Pull
                     accountMap.TryGetValue(server.ServerAccountId.Value, out var mappedAccountId);
                     accountId = mappedAccountId;
                 }
-
                 var local = await _context.Budgets.FirstOrDefaultAsync(c => c.ServerId == server.ServerId
-                    && c.UserId == Session.CurrentUserId && c.SyncState != SyncState.Deleted);
+                    && c.FamilyMemberId == Session.CurrentFamilyMemberId && c.SyncState != SyncState.Deleted);
 
                 if (local != null)
                 {
@@ -92,7 +86,9 @@ namespace FinTrack.Services.Sync.Pull
                 }
                 else
                 {
-                    var newBudget = new Budget(server.ServerId, Session.CurrentUserId, server.ServerUserId, categoryId,
+                    familyMemberMap.TryGetValue(server.ServerFamilyMemberId, out var mappedFamilyMemberId);
+
+                    var newBudget = new Budget(server.ServerId, mappedFamilyMemberId, server.ServerFamilyMemberId, categoryId,
                     server.ServerCategoryId, accountId, server.ServerAccountId, server.StartOfPeriod, server.EndOfPeriod,
                     server.LimitAmount, SyncState.Synchronized, server.CreatedAt, server.UpdatedAt);
 
@@ -102,10 +98,11 @@ namespace FinTrack.Services.Sync.Pull
 
             await _context.SaveChangesAsync();
         }
-
-        public async Task PullInitialBudgetsAsync(Dictionary<int, int> categoryMap, Dictionary<int, int> accountMap)
+        
+        public async Task PullInitialBudgetsAsync(Dictionary<int, int> familyMemberMap, Dictionary<int, int> categoryMap, 
+            Dictionary<int, int> accountMap)
         {
-            var response = await _client.GetAsync($"api/budget/{Session.CurrentServerUserId}/initial");
+            var response = await _client.GetAsync($"api/budget/{Session.CurrentServerFamilyId}/initial");
 
             if (!response.IsSuccessStatusCode)
                 return;
@@ -129,7 +126,9 @@ namespace FinTrack.Services.Sync.Pull
                     accountMap.TryGetValue(server.ServerAccountId.Value, out var mappedAccountId);
                     accountId = mappedAccountId;
                 }
-                var local = new Budget(server.ServerId, Session.CurrentUserId, server.ServerUserId, categoryId,
+                familyMemberMap.TryGetValue(server.ServerFamilyMemberId, out var mappedFamilyMemberId);
+
+                var local = new Budget(server.ServerId, mappedFamilyMemberId, server.ServerFamilyMemberId, categoryId,
                     server.ServerCategoryId, accountId, server.ServerAccountId, server.StartOfPeriod,server.EndOfPeriod,
                     server.LimitAmount, SyncState.Synchronized, server.CreatedAt,server.UpdatedAt);
 

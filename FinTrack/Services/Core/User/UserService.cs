@@ -1,7 +1,7 @@
 ﻿using FinTrack.Data;
 using FinTrack.Models;
 
-namespace FinTrack.Services
+namespace FinTrack.Services.Core.User
 {
     public class UserService
     {

@@ -5,11 +5,13 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:FinTrack.Views" 
         xmlns:viewmodels="clr-namespace:FinTrack.ViewModels" 
+        xmlns:local1="clr-namespace:FinTrack.UI"
         d:DataContext="{d:DesignInstance Type=viewmodels:FinancialGoalEditorViewModel}"
         mc:Ignorable="d"
         Title="Финансовая цель" Height="550" Width="400" ResizeMode="NoResize"
         Closing="Window_Closing">
     <Window.Resources>
+        <local1:EnumDisplayConverter x:Key="EnumDisplayConverter"/>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <Style TargetType="Control" x:Key="ValidationTooltipStyle">
             <Setter Property="BorderBrush" Value="Gray"/>
@@ -45,24 +47,30 @@
                     Width="90"/>
         </StackPanel>
         <StackPanel DockPanel.Dock="Left">
-            <TextBlock Text="Название"  Margin="5" TextAlignment="Left" />
+            <TextBlock Text="Название"  Margin="5,5,5,0" TextAlignment="Left" />
             <TextBox MaxLength="250"  Margin="5" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
                      IsReadOnly="{Binding IsReadOnlyTextBox}" Style="{StaticResource ValidationTooltipStyle}"/>
-            <TextBlock Text="Дата начала"  Margin="5" TextAlignment="Left" />
+            <TextBlock Text="Дата начала"  Margin="5,5,5,0" TextAlignment="Left" />
             <DatePicker Margin="5" SelectedDate="{Binding DateOfStart, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
                         IsEnabled="{Binding IsEnabledDateOfStart}" Style="{StaticResource ValidationTooltipStyle}"/>
-            <TextBlock Text="Дата окончания"  Margin="5" TextAlignment="Left" />
+            <TextBlock Text="Дата окончания"  Margin="5,5,5,0" TextAlignment="Left" />
             <DatePicker Margin="5" SelectedDate="{Binding DateOfEnd, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" 
                         IsEnabled="{Binding IsEnabledComboBox}" Style="{StaticResource ValidationTooltipStyle}"/>
-            <TextBlock Text="Сумма"  Margin="5" TextAlignment="Left" />
+            <TextBlock Text="Сумма"  Margin="5,5,5,0" TextAlignment="Left" />
             <TextBox MaxLength="250"  Margin="5" Text="{Binding Sum, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" 
                      IsReadOnly="{Binding IsReadOnlyTextBox}" PreviewTextInput="SumTextBox_PreviewTextInput" LostFocus="SumTextBox_LostFocus"
                      Style="{StaticResource ValidationTooltipStyle}"/>
-            <TextBlock Text="Статус"  Margin="5" TextAlignment="Left" Visibility="{Binding IsVisibleStatus, Converter={StaticResource BoolToVis}}"/>
+            <TextBlock Text="Статус"  Margin="5,5,5,0" TextAlignment="Left" Visibility="{Binding IsVisibleStatus, Converter={StaticResource BoolToVis}}"/>
             <ComboBox Margin="5" ItemsSource="{Binding Statuses}" SelectedItem="{Binding Status, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True }" 
             Visibility="{Binding IsVisibleStatus, Converter={StaticResource BoolToVis}}" IsEnabled="{Binding IsEnabledComboBox}"
-                      Style="{StaticResource ValidationTooltipStyle}"/>
-            <TextBlock Text="Описание"  Margin="5" TextAlignment="Left" />
+                      Style="{StaticResource ValidationTooltipStyle}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Path=., Converter={StaticResource EnumDisplayConverter}}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Text="Описание"  Margin="5,5,5,0" TextAlignment="Left" />
             <TextBox MaxLength="250" Height="40" Margin="5" Text="{Binding Description, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" 
              IsReadOnly="{Binding IsReadOnlyTextBox}" Style="{StaticResource ValidationTooltipStyle}"/>
             <StackPanel Orientation="Horizontal" Visibility="{Binding IsVisibleStatus, Converter={StaticResource BoolToVis}}" Margin="5">
@@ -71,9 +79,14 @@
                 <TextBlock Text=" - "  TextAlignment="Left" />
                 <TextBlock Text="{Binding Account.CurrentBalance,StringFormat={}{0:N2}, UpdateSourceTrigger=PropertyChanged}"/>
             </StackPanel>
-            <TextBlock Text="Прогресс цели"  Margin="5" TextAlignment="Left" Visibility="{Binding IsVisibleStatus, Converter={StaticResource BoolToVis}}" />
-            <ProgressBar Minimum="0" Maximum="{Binding Sum}" Value="{Binding Account.CurrentBalance}" Visibility="{Binding IsVisibleStatus,
-                Converter={StaticResource BoolToVis}}" Height="20" Margin="5"/>
+            <StackPanel Visibility="{Binding IsVisibleStatus, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="Прогресс цели"  Margin="5,5,5,0" TextAlignment="Left"  />
+            <ProgressBar Minimum="0" Maximum="{Binding Sum}" Value="{Binding Account.CurrentBalance}" Height="20" Margin="5"/>
+            <StackPanel Orientation="Horizontal" Margin="5">
+                <TextBlock Text="Владелец: " TextAlignment="Left" />
+                <TextBlock Text="{Binding FamilyMemberName}" TextAlignment="Left" />
+            </StackPanel>
+            </StackPanel>
         </StackPanel>
     </DockPanel>
 </Window>

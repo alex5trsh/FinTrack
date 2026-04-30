@@ -36,6 +36,9 @@ namespace FinTrack.ViewModels
         [ObservableProperty]
         private bool _filterByAlphabet;
 
+        [ObservableProperty]
+        private FamilyMember _selectedFamilyMemberFilter;
+
         partial void OnFindFinancialGoalChanged(string value) => ApplyFilter();
 
         partial void OnSelectedStatusFilterChanged(string value) => ApplyFilter();
@@ -50,11 +53,16 @@ namespace FinTrack.ViewModels
 
         partial void OnFilterByAlphabetChanged(bool value) => ApplyFilter();
 
+        partial void OnSelectedFamilyMemberFilterChanged(FamilyMember value) => ApplyFilter();
+
         public ObservableCollection<FinancialGoal> FinancialGoals { get; } = new ObservableCollection<FinancialGoal>();
-           
+
+        public ObservableCollection<FamilyMember> FamilyMembers { get; } = new ObservableCollection<FamilyMember>();
+
         public FinancialGoalsViewModel()
         {
             LoadFinancialGoals();
+            LoadFilterCollections();
         }
 
         [RelayCommand]
@@ -89,7 +97,10 @@ namespace FinTrack.ViewModels
             FinancialGoals.Clear();
             var financialGoals = context.FinancialGoals
                 .Include(r => r.Account)
-                .Where(c => c.FamilyMember.FamilyId == Session.CurrentFamilyId && c.SyncState != SyncState.Deleted)
+                .Include(a => a.FamilyMember)
+                .ThenInclude(fm => fm.User)
+                .Where(c => c.FamilyMember.FamilyId == Session.CurrentFamilyId 
+                && c.SyncState != SyncState.Deleted)
                 .ToList();
 
             var sortedFinancialGoals= financialGoals
@@ -115,7 +126,10 @@ namespace FinTrack.ViewModels
         private void ApplyFilter()
         {
             using var context = new FinTrackContext();
-            var query = context.FinancialGoals.Where(c => c.FamilyMember.FamilyId == Session.CurrentFamilyId
+            var query = context.FinancialGoals
+                .Include(a => a.FamilyMember)
+                .ThenInclude(fm => fm.User)
+                .Where(c => c.FamilyMember.FamilyId == Session.CurrentFamilyId
                 && c.SyncState != SyncState.Deleted).AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(FindFinancialGoal))
@@ -163,6 +177,11 @@ namespace FinTrack.ViewModels
             if (FilterByAlphabet)
                 query = query.OrderBy(c => c.Name);
 
+            if (SelectedFamilyMemberFilter != null && SelectedFamilyMemberFilter.Id != 0)
+            {
+                query = query.Where(c => c.FamilyMemberId == SelectedFamilyMemberFilter.Id);
+            }
+
             var filteredFinancialGoals = query
                 .Include(r => r.Account)
                 .ToList();
@@ -175,6 +194,24 @@ namespace FinTrack.ViewModels
             FinancialGoals.Clear();
             foreach (var financialGoal in sortedFinancialGoals)
                 FinancialGoals.Add(financialGoal);
+        }
+
+        private void LoadFilterCollections()
+        {
+            using var context = new FinTrackContext();
+
+            FamilyMembers.Clear();
+            var noUser = new User { Name = "Все члены семьи" };
+            var noFamilyMember = new FamilyMember { User = noUser };
+            FamilyMembers.Add(noFamilyMember);
+            var familyMembers = context.FamilyMembers.Include(a => a.User)
+                .Where(c => c.FamilyId == Session.CurrentFamilyId).ToList();
+            foreach (var familyMember in familyMembers)
+            {
+                FamilyMembers.Add(familyMember);
+            }
+
+            SelectedFamilyMemberFilter = noFamilyMember;
         }
     }
 }

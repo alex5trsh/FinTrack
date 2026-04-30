@@ -12,6 +12,7 @@
       d:DesignHeight="450" d:DesignWidth="800"
       Title="FinancialGoalsPage">
     <Page.Resources>
+        <local1:EnumDisplayConverter x:Key="EnumDisplayConverter"/>
         <local1:EqualsConverter x:Key="EqualsConverter"/>
         <local1:SyncStateToIconConverter x:Key="SyncStateToIconConverter"/>
     </Page.Resources>
@@ -33,7 +34,7 @@
                     <ColumnDefinition Width="*"></ColumnDefinition>
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0" Margin="5,0,5,5">
-                    <TextBlock Text="Фильтр по типу:" Margin="5" TextAlignment="Left" />
+                    <TextBlock Text="Фильтр по типу:" Margin="5,5,5,0" TextAlignment="Left" />
                     <RadioButton GroupName="StatusFilter" Content="Все" IsChecked="{Binding SelectedStatusFilter,
             Converter={StaticResource EqualsConverter}, ConverterParameter=All}" Margin="5"/>
                     <RadioButton GroupName="StatusFilter" Content="Достигнуто" IsChecked="{Binding SelectedStatusFilter,
@@ -46,13 +47,13 @@
             Converter={StaticResource EqualsConverter}, ConverterParameter=Cancelled, Mode=TwoWay}" Margin="5"/>
                 </StackPanel>
                 <StackPanel Grid.Column="1" Margin="5,0,5,5">
-                    <TextBlock Text="Фильтр по датам:" Margin="5" TextAlignment="Left" />
+                    <TextBlock Text="Фильтр по датам:" Margin="5,5,5,0" TextAlignment="Left" />
                     <StackPanel Orientation="Horizontal">
                         <DatePicker SelectedDate="{Binding DateOfStartFilter, UpdateSourceTrigger=PropertyChanged}" SelectedDateFormat="Short"/>
                         <TextBlock Text=" - "/>
                         <DatePicker SelectedDate="{Binding DateOfEndFilter, UpdateSourceTrigger=PropertyChanged}" SelectedDateFormat="Short"/>
                     </StackPanel>
-                    <TextBlock Text="Фильтр по сумме:" Margin="5" TextAlignment="Left" />
+                    <TextBlock Text="Фильтр по сумме:" Margin="5,5,5,0" TextAlignment="Left" />
                     <StackPanel Orientation="Horizontal">
                         <TextBox Text="{Binding MinSumFilter, UpdateSourceTrigger=PropertyChanged}" Width="120"
                          PreviewTextInput="MinSumTextBox_PreviewTextInput" LostFocus="MinSumTextBox_LostFocus"/>
@@ -62,8 +63,11 @@
                     </StackPanel>
                 </StackPanel>
                 <StackPanel Grid.Column="3" Grid.Row="1" Margin="5,0,5,5">
-                    <TextBlock Grid.Column="3" Grid.Row="0" Text="Фильтр:" Margin="5" TextAlignment="Left" />
+                    <TextBlock Grid.Column="3" Grid.Row="0" Text="Фильтр:" Margin="5,5,5,0" TextAlignment="Left" />
                     <CheckBox Content="По алфавиту" IsChecked="{Binding FilterByAlphabet, Mode=TwoWay}" Margin="5" />
+                    <TextBlock Text="Фильтр по члену семьи:" Margin="5,5,5,0" TextAlignment="Left" />
+                    <ComboBox ItemsSource="{Binding FamilyMembers}" DisplayMemberPath="User.Name" SelectedItem="{Binding SelectedFamilyMemberFilter, 
+                        UpdateSourceTrigger=PropertyChanged }"/>
                 </StackPanel>
 
             </Grid>
@@ -102,22 +106,26 @@
                                 <TextBlock Text=" -" FontSize="14"/>
                                 <TextBlock Text="{Binding DateOfEnd, StringFormat={} {0:dd.MM.yyyy}}" FontSize="14"/>
                             </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Владелец: " TextAlignment="Left" />
+                                <TextBlock Text="{Binding FamilyMember.User.Name}"  TextAlignment="Left" />
+                            </StackPanel>
                         </StackPanel>
                         <StackPanel Grid.Column="2" Grid.Row="0" Grid.RowSpan="1" HorizontalAlignment="Center" >
-                            <TextBlock Text="{Binding Status}" FontWeight="Bold" FontSize="14" >
+                            <TextBlock Text="{Binding Status, Converter={StaticResource EnumDisplayConverter}}" FontWeight="Bold" FontSize="14" >
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <Style.Triggers>
-                                            <DataTrigger Binding="{Binding Status}" Value="В_процессе">
+                                            <DataTrigger Binding="{Binding Status}" Value="InProcess">
                                                 <Setter Property="Foreground" Value="DarkGoldenrod"/>
                                             </DataTrigger>
-                                            <DataTrigger Binding="{Binding Status}" Value="Достигнуто">
+                                            <DataTrigger Binding="{Binding Status}" Value="Achieved">
                                                 <Setter Property="Foreground" Value="Green"/>
                                             </DataTrigger>
-                                            <DataTrigger Binding="{Binding Status}" Value="Отменено">
+                                            <DataTrigger Binding="{Binding Status}" Value="Canceled">
                                                 <Setter Property="Foreground" Value="Gray"/>
                                             </DataTrigger>
-                                            <DataTrigger Binding="{Binding Status}" Value="Приостановлено">
+                                            <DataTrigger Binding="{Binding Status}" Value="Paused">
                                                 <Setter Property="Foreground" Value="Red"/>
                                             </DataTrigger>
                                         </Style.Triggers>

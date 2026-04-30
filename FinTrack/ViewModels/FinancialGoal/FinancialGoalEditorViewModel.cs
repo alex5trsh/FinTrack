@@ -51,6 +51,9 @@ namespace FinTrack.ViewModels
         private string? _description;
 
         [ObservableProperty]
+        private string _familyMemberName;
+
+        [ObservableProperty]
         private bool _isVisibleSaveButtons;
 
         [ObservableProperty]
@@ -150,21 +153,24 @@ namespace FinTrack.ViewModels
             }
             else
             {
-                _oldFinancialGoal = _context.FinancialGoals.First(o => o.Id == financialGoal.Id 
-                    && o.FamilyMemberId == Session.CurrentFamilyMemberId);
+                _oldFinancialGoal = _context.FinancialGoals.Include(a => a.FamilyMember)
+                    .ThenInclude(fm => fm.User)
+                    .First(o => o.Id == financialGoal.Id 
+                    && o.FamilyMember.FamilyId == Session.CurrentFamilyId);
                 _financialGoal.CopyFinancialGoal(financialGoal);
                 if (_financialGoal.SyncState != SyncState.Created)
                 {
                     _financialGoal.SyncState = SyncState.Updated;
                 }
                 Account = _context.Accounts.First(c => c.Id == financialGoal.AccountId 
-                    && c.FamilyMemberId == Session.CurrentFamilyMemberId);
+                    && c.FamilyMember.FamilyId == Session.CurrentFamilyId);
                 Name = _financialGoal.Name;
                 DateOfStart = _financialGoal.DateOfStart;
                 DateOfEnd = _financialGoal.DateOfEnd;
                 Sum = _financialGoal.Sum.ToString("F2", CultureInfo.CurrentCulture);
                 Status = _financialGoal.Status;
                 Description = _financialGoal.Description;
+                FamilyMemberName = _oldFinancialGoal.FamilyMember.User.Name;
                 NameWork = "Редактирование финансовой цели";
                 CheckFinancialGoalAchieved();
                 SetAccessControl(false);
@@ -313,9 +319,19 @@ namespace FinTrack.ViewModels
 
         private void SetAccessControl(bool isEdit)
         {
-            IsReadOnlyTextBox = !isEdit;
-            IsEnabledComboBox = isEdit;
-            IsVisibleSaveButtons = isEdit;
+            if (_financialGoal.FamilyMemberId != Session.CurrentFamilyMemberId)
+            {
+                IsReadOnlyTextBox = true;
+                IsEnabledComboBox = false;
+                IsVisibleSaveButtons = false;
+            }
+            else
+            {
+                IsReadOnlyTextBox = !isEdit;
+                IsEnabledComboBox = isEdit;
+                IsVisibleSaveButtons = isEdit;
+            }
+
             SetVisibilityByStatus(isEdit);
             if (_oldFinancialGoal != null)
             {
@@ -331,7 +347,7 @@ namespace FinTrack.ViewModels
 
         private void SetVisibilityByStatus(bool isEdit)
         {
-            if (!isEdit)
+            if (_financialGoal.FamilyMemberId == Session.CurrentFamilyMemberId && !isEdit)
             {
                 switch (Status)
                 {

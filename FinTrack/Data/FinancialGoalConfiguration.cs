@@ -65,7 +65,7 @@ namespace FinTrack.Data
             builder.Property(u => u.SyncState)
                 .IsRequired()
                 .HasConversion<string>()
-                .HasMaxLength(20);
+                .HasMaxLength(10);
 
             builder.Property(u => u.CreatedAt)
                 .IsRequired();

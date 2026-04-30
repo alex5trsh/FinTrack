@@ -2,15 +2,16 @@
 using CommunityToolkit.Mvvm.Input;
 using FinTrack.Data;
 using FinTrack.Models;
-using FinTrack.Models.Enums;
 using FinTrack.Services.Auth;
 using FinTrack.Services.Infrastructure;
+using FinTrack.Services.Sync.Push;
 using FinTrack.Services.Validation;
 using FinTrack.Views;
 using FinTrackLibrary.Services;
 using System.Collections;
 using System.ComponentModel;
 using System.Windows;
+
 
 namespace FinTrack.ViewModels
 {
@@ -74,7 +75,7 @@ namespace FinTrack.ViewModels
         {
             _context = new FinTrackContext();
             _user = new User();
-            _authService = new AuthService(_context);
+            _authService = new AuthService();
         }
 
         [RelayCommand]
@@ -96,7 +97,8 @@ namespace FinTrack.ViewModels
                 return;
             }
 
-            var isEmailExist = await _authService.CheckEmailAsync(_user.Email);
+            var userPushService = new UserPushService();
+            var isEmailExist = await userPushService.CheckEmailAsync(_user.Email);
             if (isEmailExist)
             {
                 MessageBox.Show("Эта почта уже используется.");
@@ -109,20 +111,31 @@ namespace FinTrack.ViewModels
                 MessageBox.Show("Произошла ошибка. Попробуйте позже.");
                 return;
             }
-            _user.ServerId = result.Id;
-            _user.DateOfRegistration = DateTime.UtcNow;
-            _user.LastSync = DateTime.Now;
 
+            _user.ServerId = result.Id;
+            _user.CreatedAt = result.CreatedAt;
+            _user.UpdatedAt = result.UpdatedAt;
+            _user.IsEmailConfirmed = result.IsEmailConfirmed;
             _context.Users.Add(_user);
             await _context.SaveChangesAsync();
 
-            var emailConfirmationWindow = new EmailConfirmationWindow(_authService, _user);
+            var family = new Models.Family(result.Family.ServerId, result.Family.CreatedAt);
+            _context.Families.Add(family);
+            await _context.SaveChangesAsync();
+
+            var familyMember = new FamilyMember(result.FamilyMember.ServerId,_user.Id,
+                result.FamilyMember.ServerUserId, family.Id, result.FamilyMember.ServerFamilyId,
+                result.FamilyMember.IsAdmin, result.FamilyMember.CreatedAt, result.FamilyMember.UpdatedAt);
+            _context.FamilyMembers.Add(familyMember);
+            await _context.SaveChangesAsync();
+
+            var emailConfirmationWindow = new EmailConfirmationWindow(_user);
 
             if (emailConfirmationWindow.ShowDialog() == true)
             {
                 RequestClose?.Invoke(true);
                 _context.Dispose();
-            }                     
+            }
         }
 
         private void ValidateName()

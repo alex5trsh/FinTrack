@@ -1,5 +1,6 @@
 ﻿using FinTrack.UI;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Globalization;
 
 namespace FinTrack.Models
 {
@@ -22,30 +23,6 @@ namespace FinTrack.Models
         public DateTime CreatedAt { get; set; }
 
         public DateTime UpdatedAt { get; set; }
-
-        [NotMapped]
-        public string Name
-        {
-            get
-            {
-                if (User != null)
-                    return $"{User.Name}";
-                else
-                    return "";
-            }
-        }
-
-        [NotMapped]
-        public string Email
-        {
-            get
-            {
-                if (User != null)
-                    return $"{EmailMasker.MaskEmail(User.Email)}";
-                else
-                    return "";
-            }
-        }
 
         public User? User { get; set; }
 

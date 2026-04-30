@@ -1,0 +1,78 @@
+﻿<UserControl x:Class="FinTrack.Views.User.FamilyControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:FinTrack.Views.User" 
+             xmlns:local1="clr-namespace:FinTrack.UI"
+             xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+             xmlns:viewmodels="clr-namespace:FinTrack.ViewModels" 
+             xmlns:ui="clr-namespace:FinTrack.UI"
+             d:DataContext="{d:DesignInstance Type=viewmodels:FamilyViewModel}"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="700">
+    <UserControl.Resources>
+        <local1:EmailMaskConverter x:Key="EmailMaskConverter"/>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <local1:CanDeleteConverter x:Key="CanDeleteConverter"/>
+        <ui:AdminToRoleConverter x:Key="AdminToRoleConverter"/>
+    </UserControl.Resources>
+    <StackPanel>
+        <TextBlock Text="Семья"  Margin="5" TextAlignment="Left" FontWeight="Bold" FontSize="16"/>
+        <StackPanel Orientation="Horizontal">
+            <Button Grid.Column="0" Margin="5" Content="Пригласить в семью" Command="{Binding InviteToFamilyCommand}" 
+        Visibility="{Binding IsVisibleInviteButton, Converter={StaticResource BoolToVis}}" Width ="150" />
+            <Button Grid.Column="1" Margin="5" Content="Присоединиться к семье" Command="{Binding JoinFamilyCommand}" 
+        Visibility="{Binding IsVisibleJoinButton, Converter={StaticResource BoolToVis}}" Width ="150" />
+            <Button Grid.Column="2"  Margin="5" Content="Выйти из семьи" Command="{Binding LeaveFamilyCommand}"
+        Visibility="{Binding IsVisibleLeaveButton, Converter={StaticResource BoolToVis}}" Width ="150" />
+        </StackPanel>
+        <ListView ItemsSource="{Binding FamilyMembers}" SelectedItem="{Binding SelectedFamilyMember, Mode=TwoWay}" 
+            Margin="5">
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="4*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="{Binding User.Name}" FontWeight="Bold" FontSize="14"/>
+                            <TextBlock Text="{Binding User.Email, Converter={StaticResource EmailMaskConverter}}" FontSize="12"/>
+                            <TextBlock Text="{Binding IsAdmin, Converter={StaticResource AdminToRoleConverter}}"
+                                       FontStyle="Italic" FontSize="12"/>
+                        </StackPanel>
+
+                        <Button Grid.Column="1"
+                        Margin="10,0,0,0"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Opacity="0.5"
+                        ToolTip="Удалить из семьи"
+
+                        Command="{Binding DataContext.RemoveFromFamilyCommand,
+                                 RelativeSource={RelativeSource AncestorType=ListView}}"
+
+                        CommandParameter="{Binding}">
+                            <Button.Visibility>
+                                <MultiBinding Converter="{StaticResource CanDeleteConverter}">
+                                    <Binding Path="DataContext.HasInternet"
+                                             RelativeSource="{RelativeSource AncestorType=ListView}" />
+                                    <Binding Path="DataContext.IsAdmin"
+                                             RelativeSource="{RelativeSource AncestorType=ListView}" />
+                                    <Binding Path="Id"/>
+                                    <Binding Path="DataContext.CurrentUserFamilyMemberId" 
+                                             RelativeSource="{RelativeSource AncestorType=ListView}" />
+                                </MultiBinding>
+                            </Button.Visibility>
+
+                            <TextBlock Text=""
+                               FontFamily="Segoe MDL2 Assets"
+                               FontSize="14"/>
+                        </Button>
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+    </StackPanel>
+</UserControl>

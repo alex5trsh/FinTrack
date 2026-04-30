@@ -4,7 +4,9 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:FinTrack.Views" 
-      xmlns:viewmodels="clr-namespace:FinTrack.ViewModels" xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+      xmlns:viewmodels="clr-namespace:FinTrack.ViewModels" 
+      xmlns:i="http://schemas.microsoft.com/xaml/behaviors" 
+      xmlns:UserControl="clr-namespace:FinTrack.Views.User"
       d:DataContext="{d:DesignInstance Type=viewmodels:UserViewModel}"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
@@ -26,19 +28,21 @@
             </Style.Triggers>
         </Style>
     </Page.Resources>
-    <StackPanel Orientation="Horizontal">
-        <StackPanel HorizontalAlignment="Left">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Left">
             <TextBlock Text="Информация о пользователе"  Margin="5" TextAlignment="Left" FontWeight="Bold" FontSize="16"/>
             <TextBlock Text="Имя"  Margin="5" />
-            <TextBox MaxLength="250"  Margin="5" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" 
-                IsReadOnly="{Binding IsReadOnlyTextBox}" Width="200" Style="{StaticResource ValidationTooltipStyle}"/>
-            <TextBlock Text="Фамилия"  Margin="5" />
-            <TextBox MaxLength="250"  Margin="5" Text="{Binding Surname, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" 
-                IsReadOnly="{Binding IsReadOnlyTextBox}" Width="200" Style="{StaticResource ValidationTooltipStyle}"/>
+            <TextBox   Margin="5" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" 
+                IsReadOnly="{Binding IsReadOnlyTextBox}" Width="250" Style="{StaticResource ValidationTooltipStyle}"
+                     HorizontalAlignment="Left"/>
+            <TextBlock Text="Электронная почта"  Margin="5" />
+            <TextBox MaxLength="250"  Margin="5" Text="{Binding Email, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" 
+                IsReadOnly="{Binding IsReadOnlyTextBox}" Width="250" Style="{StaticResource ValidationTooltipStyle}"
+                     HorizontalAlignment="Left"/>
             <StackPanel Visibility="{Binding IsVisiblePassword, Converter={StaticResource BoolToVis}}">
                 <TextBlock Text="Пароль"  Margin="5" />
                 <PasswordBox MaxLength="250"  Margin="5" PasswordChanged="PasswordBox_PasswordChanged" 
-                Width="200" />
+                Width="250" HorizontalAlignment="Left"/>
                 <TextBlock  Margin="5,0,5,5" Text="{Binding PasswordError}" Foreground="Red" FontSize="11" TextWrapping="Wrap"
                             Width="200"/>
             </StackPanel>
@@ -46,6 +50,9 @@
                 <TextBlock Text="Дата регистрации:"  Margin="5"/>
                 <TextBlock Text="{Binding CreatedAt, StringFormat={} {0:dd.MM.yyyy}}"  Margin="0,5,5,5"/>
             </StackPanel>
+            <TextBlock Text="Данные доступны только для просмотра. Для редактирования подключитесь к Интернету."  Margin="5" 
+           TextAlignment="Left" FontSize="12" TextWrapping="Wrap" FontStyle="Italic" Width=" 250"
+           Visibility="{Binding InternetNotAvailableTextVisibility, Converter={StaticResource BoolToVis}}"/>
             <Button Grid.Column="1" Grid.Row="0" x:Name="SaveButton" Content="Сохранить"  Margin="5" Command="{Binding SaveCommand}"
                 Visibility="{Binding IsVisibleSaveButtons, Converter={StaticResource BoolToVis}}" />
             <Button Grid.Column="0" Grid.Row="0" x:Name="CancelButton" Content="Отмена"  Margin="5" Command="{Binding CancelCommand}"
@@ -58,38 +65,9 @@
             <Button Margin="5" Content="Удалить аккаунт" Command="{Binding DeleteCommand}" 
                     Visibility="{Binding IsVisibleEditButton, Converter={StaticResource BoolToVis}}" />
         </StackPanel>
-        <StackPanel HorizontalAlignment="Right">
-            <!--<Button Margin="5" Content="Добавить семью" Command="{Binding AddMemberCommand}" />
-            <ListView DockPanel.Dock="Bottom" ItemsSource="{Binding Accounts}" SelectedItem="{Binding SelectedAccount, Mode=TwoWay}" 
-       Margin="5">
-                <i:Interaction.Triggers>
-                    <i:EventTrigger EventName="MouseDoubleClick">
-                        <i:InvokeCommandAction 
-                            Command="{Binding EditAccountCommand}"
-                            CommandParameter="{Binding SelectedAccount}" />
-                    </i:EventTrigger>
-                </i:Interaction.Triggers>
-                <ListView.ItemTemplate>
-                    <DataTemplate >
-                        <StackPanel >
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock FontFamily="Segoe MDL2 Assets" 
-                                   Text="{Binding SyncState, Converter={StaticResource SyncStateToIconConverter}}" FontSize="14"/>
-                                <TextBlock Text=" " FontWeight="Bold" FontSize="14"/>
-                                <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="14"/>
-                                <TextBlock Text=" - " FontWeight="Bold" FontSize="14"/>
-                                <TextBlock Text="{Binding Type}" FontWeight="Bold" FontSize="14"/>
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="Баланс: " FontSize="14"/>
-                                <TextBlock Text="{Binding CurrentBalance, StringFormat={}{0:N2}}" FontSize="14"/>
-                            </StackPanel>
-                        </StackPanel>
-                    </DataTemplate>
-                </ListView.ItemTemplate>
-            </ListView>-->
-
+        <StackPanel DockPanel.Dock="Right">
+            <UserControl:FamilyControl/>
 
         </StackPanel>
-    </StackPanel>
+    </DockPanel>
 </Page>

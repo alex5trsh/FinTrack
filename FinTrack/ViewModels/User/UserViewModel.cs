@@ -2,16 +2,14 @@
 using CommunityToolkit.Mvvm.Input;
 using FinTrack.Data;
 using FinTrack.Models;
+using FinTrack.Services;
 using FinTrack.Services.Infrastructure;
+using FinTrack.Services.Sync.Push;
 using FinTrack.Services.Validation;
-using FinTrackLibrary.DTO;
-using FinTrackLibrary.DTO.User;
 using FinTrackLibrary.Services;
 using System.Collections;
 using System.ComponentModel;
-using System.ComponentModel.DataAnnotations;
 using System.Net.Http;
-using System.Net.Http.Json;
 using System.Windows;
 
 namespace FinTrack.ViewModels
@@ -26,11 +24,10 @@ namespace FinTrack.ViewModels
 
         private readonly HttpClient _client;
 
-        [ObservableProperty]
-        private string _name;
+        private readonly UserPushService _userPushService;
 
         [ObservableProperty]
-        private string _surname;
+        private string _name;
 
         [ObservableProperty]
         private string _password;
@@ -52,6 +49,9 @@ namespace FinTrack.ViewModels
 
         [ObservableProperty]
         private bool _isReadOnlyTextBox;
+
+        [ObservableProperty]
+        private bool _internetNotAvailableTextVisibility;
 
         [ObservableProperty]
         private string? _passwordError;
@@ -96,6 +96,7 @@ namespace FinTrack.ViewModels
         {
             using var context = new FinTrackContext();
             _client = App.HttpClient;
+            _userPushService = new UserPushService();
             _user = new User();     
             _oldUser = context.Users.First(o => o.Id == Session.CurrentUserId);
             _user.CopyUser(_oldUser);
@@ -110,11 +111,6 @@ namespace FinTrack.ViewModels
         {
             if(! await NetworkHelper.IsInternetAvailable())
             {
-                string messageBoxText = "Для изменения данных пользователя необходимо подключение к интернету.";
-                string caption = "Нет подключения к интернету";
-                MessageBoxButton button = MessageBoxButton.OK;
-                MessageBoxImage icon = MessageBoxImage.Warning;
-                MessageBox.Show(messageBoxText, caption, button, icon);
                 return;
             }
             SetAccessControl(true);
@@ -125,11 +121,6 @@ namespace FinTrack.ViewModels
         {
             if (! await NetworkHelper.IsInternetAvailable())
             {
-                string messageBoxText = "Для изменения пароля пользователя необходимо подключение к интернету.";
-                string caption = "Нет подключения к интернету";
-                MessageBoxButton button = MessageBoxButton.OK;
-                MessageBoxImage icon = MessageBoxImage.Warning;
-                MessageBox.Show(messageBoxText, caption, button, icon);
                 return;
             }
             _isPasswordEdit = true;
@@ -140,6 +131,11 @@ namespace FinTrack.ViewModels
         [RelayCommand]
         private async Task Save()
         {
+            if (! await NetworkHelper.IsInternetAvailable())
+            {
+                return;
+            }
+
             if (_isPasswordEdit)
             {
                 ValidatePassword();
@@ -148,6 +144,12 @@ namespace FinTrack.ViewModels
             {
                 ValidateName();
                 ValidateEmail();
+                var isEmailExist = await _userPushService.CheckEmailAsync(_user.Email);
+                if (isEmailExist)
+                {
+                    MessageBox.Show("Эта почта уже используется.");
+                    return;
+                }
             }
 
             if (HasErrors)
@@ -161,27 +163,16 @@ namespace FinTrack.ViewModels
             context.Users.Update(_oldUser);
             await context.SaveChangesAsync();
 
-            if (await NetworkHelper.IsInternetAvailable())
-            {
-                var dto = new UserDTO
-                {
-                    ServerId = _oldUser.ServerId,
-                    Name = _oldUser.Name,
-                    Email = _oldUser.Email,
-                    Password = _isPasswordEdit ? Password : null
-                };
-
-                await _client.PutAsJsonAsync($"api/user/{_oldUser.ServerId}", dto);
-            }
+            await _userPushService.UpdateUser(_oldUser, Password, _isPasswordEdit);
 
             context.Dispose();
 
-            SetAccessControl(false);
+            await SetAccessControl(false);
             _isPasswordEdit = false;
         }
 
         [RelayCommand]
-        private void Cancel()
+        private async Task Cancel()
         {
             string messageBoxText = "При отмене все введенные изменения не будут сохранены. Продолжить?";
             string caption = "Word Processor";
@@ -195,7 +186,7 @@ namespace FinTrack.ViewModels
             {
                 Name = _oldUser.Name;
                 Email = _oldUser.Email;
-                SetAccessControl(false);
+                await SetAccessControl(false);
                 _isPasswordEdit = false;
             }
         }
@@ -205,11 +196,13 @@ namespace FinTrack.ViewModels
         {
             if (! await NetworkHelper.IsInternetAvailable())
             {
-                string messageBoxTextNoInternet = "Для удаления пользователя из системы необходимо подключение к интернету.";
-                string captionNoInternet = "Нет подключения к интернету";
-                MessageBoxButton buttonNoInternet = MessageBoxButton.OK;
-                MessageBoxImage iconNoInternet = MessageBoxImage.Warning;
-                MessageBox.Show(messageBoxTextNoInternet, captionNoInternet, buttonNoInternet, iconNoInternet);
+                return;
+            }
+            var context = new FinTrackContext();
+            var familyMembers = context.FamilyMembers.Where(x => x.FamilyId == Session.CurrentFamilyId).Count();
+            if (familyMembers > 1)
+            {
+                MessageBox.Show("Вы не можете удалить свой аккаунт, поскольку вы не одни в семье.");
                 return;
             }
 
@@ -218,48 +211,39 @@ namespace FinTrack.ViewModels
             string caption = "Удаление учетной записи";
             MessageBoxButton button = MessageBoxButton.YesNo;
             MessageBoxImage icon = MessageBoxImage.Warning;
-            MessageBoxResult result;
+            MessageBoxResult message;
 
-            result = MessageBox.Show(messageBoxText, caption, button, icon, MessageBoxResult.No);
+            message = MessageBox.Show(messageBoxText, caption, button, icon, MessageBoxResult.No);
 
-            if (result == MessageBoxResult.Yes)
+            if (message == MessageBoxResult.Yes)
             {
-                var deleteResponse = await _client.DeleteAsync($"api/user/{Session.CurrentServerUserId}");
-                if (deleteResponse.IsSuccessStatusCode)
+                var result = await _userPushService.DeleteUser();
+                if (!result)
                 {
-                    using var context = new FinTrackContext();
-                    var reminders = context.Reminders.Where(o => o.UserId == Session.CurrentUserId).ToList();
-                    context.Reminders.RemoveRange(reminders);
-
-                    var budgets = context.Budgets.Where(o => o.UserId == Session.CurrentUserId).ToList();
-                    context.Budgets.RemoveRange(budgets);
-
-                    var financialGoals = context.FinancialGoals.Where(o => o.UserId == Session.CurrentUserId).ToList();
-                    context.FinancialGoals.RemoveRange(financialGoals);
-
-                    var operations = context.Operations.Where(o => o.UserId == Session.CurrentUserId).ToList();
-                    context.Operations.RemoveRange(operations);
-
-                    var categories = context.Categories.Where(o => o.UserId == Session.CurrentUserId).ToList();
-                    context.Categories.RemoveRange(categories);
-
-                    var accounts = context.Accounts.Where(o => o.UserId == Session.CurrentUserId).ToList();
-                    context.Accounts.RemoveRange(accounts);
-
-                    var user = context.Users.First(o => o.Id == Session.CurrentUserId);
-                    context.Users.Remove(user);
-
-                    context.SaveChanges();
-                    context.Dispose();
-
+                    MessageBox.Show("Не удалось удалить пользователя");
+                    return;
+                }
+                var userService = new UserService();
+                if (userService.DeleteUser())
+                {
                     Session.Loogout();
                     LogoutRequested?.Invoke();
-                }                             
+                }
             }
         }
 
-        private void SetAccessControl(bool isEdit)
+        private async Task SetAccessControl(bool isEdit)
         {
+            if (!await NetworkHelper.IsInternetAvailable())
+            {
+                IsVisibleEditButton = false;
+                IsVisibleSaveButtons = false;
+                IsVisiblePassword = false;
+                IsReadOnlyTextBox = false;
+                InternetNotAvailableTextVisibility = true;
+                return;
+            }
+
             IsVisibleEditButton = !isEdit;
             IsVisibleSaveButtons = isEdit;
             if (_isPasswordEdit)
@@ -269,7 +253,8 @@ namespace FinTrack.ViewModels
             else
             {
                 IsReadOnlyTextBox = !isEdit;
-            }            
+            }
+            InternetNotAvailableTextVisibility = false;
         }
 
         private void ValidateName()
@@ -310,7 +295,6 @@ namespace FinTrack.ViewModels
         private void ValidateEmail()
         {
             ClearErrors(nameof(Email));
-            PasswordError = null;
             if (string.IsNullOrWhiteSpace(Email))
             {
                 AddError(nameof(Email), "Почта не должна быть пустой.");
